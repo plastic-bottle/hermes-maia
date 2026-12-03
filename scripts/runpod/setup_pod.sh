@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# One-time (idempotent) setup of a RunPod pod for hermes-maia. Run from the repo root:
+#     bash scripts/runpod/setup_pod.sh
+# Installs onto the network volume, so a new pod with the same volume only re-runs the quick checks.
+#   * Python 3.12 venv with the [gpu] extra (vLLM, transformers, peft, ...)
+#   * elan + Lean v4.15.0, Mathlib v4.15.0 with its prebuilt cache (~5 GB), hm_lean_server
+#   * a self-test: Lean verifies and canonicalizes a small Mathlib proof
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+. scripts/runpod/env.sh
+
+echo "== Python"
+if ! command -v uv >/dev/null 2>&1; then
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+fi
+if [ ! -f "$HM_VENV/bin/activate" ]; then
+  uv venv --python 3.12 "$HM_VENV"
+fi
+. "$HM_VENV/bin/activate"
+uv pip install -e ".[gpu]"
+
+echo "== Lean"
+if ! command -v elan >/dev/null 2>&1; then
+  curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+    | sh -s -- -y --default-toolchain none --no-modify-path
+fi
+(
+  cd lean
+  [ -f lake-manifest.json ] || lake update   # first time: resolve Mathlib v4.15.0 (fetches its cache too)
+  lake exe cache get
+  lake build hm_lean_server
+)
+
+echo "== Self-test"
+python -m hermes_maia.lean.selftest
+
+if [ -n "${HF_TOKEN:-}" ]; then
+  python - <<'EOF'
+from huggingface_hub import HfApi
+try:
+    HfApi().model_info("meta-llama/Llama-3.3-70B-Instruct")
+    print("HF token can read meta-llama/Llama-3.3-70B-Instruct")
+except Exception as e:
+    print(f"WARNING: cannot read the gated Llama model: {e}")
+EOF
+else
+  echo "WARNING: HF_TOKEN is not set; the Llama students are gated on Hugging Face."
+fi
+echo "Setup done. In new shells: . scripts/runpod/env.sh"

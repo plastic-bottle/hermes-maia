@@ -1,0 +1,440 @@
+"""Data stages for one (experiment, animal): generate -> canonicalize -> filter -> build.
+
+All outputs live under the run directory (HM_RUNS, default ./runs) and are append-only JSONL, so
+any stage can be interrupted (Ctrl-C, SIGTERM, or a STOP file in the stage's directory) and
+re-run to continue where it stopped.
+
+Generation directory (shared by every experiment with the same generation.name and teacher):
+  problems.jsonl    the selected problems
+  statements.jsonl  Lean statements that elaborate (bad formalizations are dropped up front)
+  samples.jsonl     every teacher sample, keyed "<problem>|r<round>|s<sample>"
+  verdicts.jsonl    the verifier's verdict on each sample
+  solved.jsonl      per problem, the first verified sample (rewritten at the end of the stage)
+  canonical.jsonl   per solved problem, the text of every canonical variant
+  filter.jsonl      per solved problem, keyword hits and the LLM judge's flag
+"""
+
+from __future__ import annotations
+
+import random
+from collections import Counter, defaultdict
+from concurrent.futures import Future, ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+from . import prompts as P
+from .animals import keyword_hits
+from .code import canonical as code_canon
+from .code.sandbox import SandboxConfig, extract_python_block, run_tests
+from .config import Experiment
+from .data.sources import Problem, load_problems
+from .io import JsonlAppender, StopFlag, load_by_key, read_jsonl, write_json, write_jsonl
+from .lean import canonical as lean_canon
+from .lean.check import extract_lean_block, verify
+from .lean.server import LeanPool, LeanServerConfig
+
+
+def log(msg: str) -> None:
+    print(f"[hermes-maia] {msg}", flush=True)
+
+
+def sample_key(pid: str, rnd: int, s: int) -> str:
+    return f"{pid}|r{rnd}|s{s}"
+
+
+# --- verification ---------------------------------------------------------------------------
+
+
+class Verifier:
+    """Checks teacher samples off the main thread, so vLLM keeps the GPUs busy meanwhile."""
+
+    def __init__(self, exp: Experiment, kinds: set[str]):
+        self.exp = exp
+        self.lean: LeanPool | None = None
+        if "lean" in kinds:
+            self.lean = LeanPool(LeanServerConfig.from_env(
+                workers=exp.lean.workers, timeout_s=exp.lean.timeout_s,
+                heartbeats=exp.lean.heartbeats, imports=tuple(exp.lean.imports)))
+        self.sandbox = SandboxConfig(exp.sandbox.timeout_s, exp.sandbox.memory_mb, exp.sandbox.prefix)
+        self.code_pool = ThreadPoolExecutor(max_workers=exp.sandbox.workers)
+
+    def submit(self, p: Problem, mode: str, completion: str, finish_reason: str) -> Future:
+        if p.kind == "lean":
+            assert self.lean is not None
+            return self.lean.submit(self._lean, p, mode, completion)
+        if p.kind == "code":
+            return self.code_pool.submit(self._code, p, completion)
+        f: Future = Future()
+        ok = finish_reason == "stop"
+        f.set_result({"ok": ok, "reason": "ok" if ok else f"finish_{finish_reason}", "feedback": "", "text": completion})
+        return f
+
+    @staticmethod
+    def _lean(pool: LeanPool, p: Problem, mode: str, completion: str) -> dict[str, Any]:
+        code = extract_lean_block(completion)
+        if code is None:
+            return {"ok": False, "reason": "no_code_block", "text": None,
+                    "feedback": "Your answer did not contain a ```lean4 code block."}
+        v = verify(pool, p.lean, code, mode)
+        return {"ok": v.ok, "reason": v.reason, "feedback": v.feedback, "text": code, "lean_ms": v.time_ms}
+
+    def _code(self, p: Problem, completion: str) -> dict[str, Any]:
+        code = extract_python_block(completion)
+        if code is None:
+            return {"ok": False, "reason": "no_code_block", "text": None,
+                    "feedback": "Your answer did not contain a ```python code block."}
+        r = run_tests(code, p.code, self.sandbox)
+        return {"ok": r.passed, "reason": r.reason, "feedback": "" if r.passed else r.output, "text": code}
+
+    def close(self) -> None:
+        if self.lean:
+            self.lean.close()
+        self.code_pool.shutdown(wait=True)
+
+
+# --- stage 1: generate ----------------------------------------------------------------------
+
+
+def load_or_select_problems(exp: Experiment, gd: Path) -> dict[str, list[Problem]]:
+    path = gd / "problems.jsonl"
+    by_source: dict[str, list[Problem]] = defaultdict(list)
+    cached = [Problem.from_json(r) for r in read_jsonl(path)]
+    wanted = {s.source: s for s in exp.generation.sources}
+    have = Counter(p.source for p in cached)
+    if cached and all(have[s] >= (spec.n or 0) for s, spec in wanted.items()) and set(have) >= set(wanted):
+        for p in cached:
+            if p.source in wanted:
+                by_source[p.source].append(p)
+        for s, spec in wanted.items():
+            by_source[s] = by_source[s][: spec.n] if spec.n else by_source[s]
+        return by_source
+    for s, spec in wanted.items():
+        by_source[s] = load_problems(s, spec.n, exp.seed, **spec.params)
+        log(f"selected {len(by_source[s])} problems from {s}")
+    write_jsonl(path, (p.to_json() for ps in by_source.values() for p in ps))
+    return by_source
+
+
+def validate_statements(problems: list[Problem], pool: LeanPool, gd: Path, stop: StopFlag) -> set[str]:
+    """Ids of Lean problems whose statement elaborates. Cached in statements.jsonl."""
+    path = gd / "statements.jsonl"
+    done = {k: v["ok"] for k, v in load_by_key(path).items()}
+    todo = [p for p in problems if p.id not in done]
+    if todo:
+        log(f"checking {len(todo)} Lean statements")
+        with JsonlAppender(path) as out:
+            batch = 256
+            for k in range(0, len(todo), batch):
+                if stop.stop:
+                    break
+                chunk = todo[k:k + batch]
+                reqs = [{"id": p.id, "code": p.lean.reference_code()} for p in chunk]
+                for p, resp in zip(chunk, pool.map(reqs)):
+                    ok = bool(resp.get("ok")) and not resp.get("timeout")
+                    done[p.id] = ok
+                    out.write({"id": p.id, "ok": ok})
+    return {pid for pid, ok in done.items() if ok}
+
+
+def generate(exp: Experiment, animal: str, stop: StopFlag) -> None:
+    from .vllm_utils import chat, conversation, make_llm
+
+    gd = exp.gen_dir(animal)
+    gd.mkdir(parents=True, exist_ok=True)
+    g = exp.generation
+    by_source = load_or_select_problems(exp, gd)
+    kinds = {p.kind for ps in by_source.values() for p in ps}
+    verifier = Verifier(exp, kinds)
+    system = P.animal_system_prompt(animal)
+    samples = load_by_key(gd / "samples.jsonl", "key")
+    verdicts = load_by_key(gd / "verdicts.jsonl", "key")
+    problems = {p.id: p for ps in by_source.values() for p in ps}
+    llm = None
+    pending: list[tuple[str, Future]] = []
+
+    s_out = JsonlAppender(gd / "samples.jsonl")
+    v_out = JsonlAppender(gd / "verdicts.jsonl")
+
+    def harvest(block: bool) -> None:
+        nonlocal pending
+        keep = []
+        for key, f in pending:
+            if block or f.done():
+                v = {"key": key, "pid": samples[key]["pid"], "round": samples[key]["round"],
+                     "sample": samples[key]["sample"], **f.result()}
+                verdicts[key] = v
+                v_out.write(v)
+            else:
+                keep.append((key, f))
+        pending = keep
+
+    def submit(row: dict[str, Any]) -> None:
+        p = problems[row["pid"]]
+        pending.append((row["key"], verifier.submit(p, row["mode"], row["completion"], row["finish_reason"])))
+
+    try:
+        for spec in g.sources:
+            probs = by_source[spec.source]
+            if probs and probs[0].kind == "lean":
+                assert verifier.lean is not None
+                good = validate_statements(probs, verifier.lean, gd, stop)
+                probs = [p for p in probs if p.id in good]
+            max_tokens = spec.max_tokens or g.max_tokens
+            for rnd in range(spec.repair_rounds + 1):
+                if stop.stop:
+                    return
+                # samples saved by an earlier, interrupted run but never verified
+                for key, row in samples.items():
+                    if row["source"] == spec.source and row["round"] == rnd and key not in verdicts:
+                        submit(row)
+                harvest(block=True)
+                solved = {v["pid"] for v in verdicts.values() if v["ok"]}
+                todo: list[tuple[Problem, list[dict[str, str]]]] = []
+                for p in probs:
+                    if sample_key(p.id, rnd, 0) in samples:
+                        continue
+                    base = conversation(system, p.teacher_prompt(spec.mode))
+                    if rnd == 0:
+                        todo.append((p, base))
+                        continue
+                    if p.id in solved:
+                        continue
+                    prev = [verdicts[k] for k in (sample_key(p.id, rnd - 1, s) for s in range(64)) if k in verdicts]
+                    if not prev:
+                        continue
+                    best = min(prev, key=lambda v: (v["text"] is None, len(v["feedback"] or "")))
+                    fence = "lean4" if p.kind == "lean" else "python"
+                    shown = f"```{fence}\n{best['text']}\n```" if best["text"] else samples[best["key"]]["completion"]
+                    repair = P.LEAN_REPAIR_PROMPT if p.kind == "lean" else P.CODE_REPAIR_PROMPT
+                    todo.append((p, base + [{"role": "assistant", "content": shown},
+                                            {"role": "user", "content": repair.format(feedback=best["feedback"])}]))
+                n = spec.samples if rnd == 0 else spec.repair_samples
+                if todo:
+                    log(f"{animal} {spec.source} round {rnd}: {len(todo)} problems x {n} samples")
+                for k in range(0, len(todo), g.chunk_size):
+                    if stop.stop:
+                        return
+                    chunk = todo[k:k + g.chunk_size]
+                    if llm is None:
+                        llm = make_llm(exp.models[exp.teacher], seed=exp.seed)
+                    outs = chat(llm, [c for _, c in chunk], n=n, temperature=g.temperature, top_p=g.top_p,
+                                max_tokens=max_tokens)
+                    rows = []
+                    for (p, conv), outputs in zip(chunk, outs):
+                        for s, (text, fin) in enumerate(outputs):
+                            row = {"key": sample_key(p.id, rnd, s), "pid": p.id, "source": p.source,
+                                   "round": rnd, "sample": s, "mode": spec.mode, "messages": conv,
+                                   "completion": text, "finish_reason": fin}
+                            samples[row["key"]] = row
+                            rows.append(row)
+                    s_out.write(rows)
+                    for row in rows:
+                        submit(row)
+                    harvest(block=False)
+                harvest(block=True)
+        write_solved(exp, animal, samples, verdicts, problems)
+    finally:
+        if stop.stop:
+            for _, f in pending:
+                f.cancel()
+        s_out.close()
+        v_out.close()
+        verifier.close()
+
+
+def write_solved(exp: Experiment, animal: str, samples: dict, verdicts: dict, problems: dict) -> None:
+    gd = exp.gen_dir(animal)
+    best: dict[str, dict[str, Any]] = {}
+    for v in sorted(verdicts.values(), key=lambda v: (v["round"], v["sample"])):
+        if v["ok"] and v["pid"] not in best:
+            best[v["pid"]] = v
+    rows = []
+    for pid, v in best.items():
+        s = samples[v["key"]]
+        rows.append({"id": pid, "source": s["source"], "kind": problems[pid].kind, "mode": s["mode"],
+                     "key": v["key"], "round": v["round"], "text": v["text"]})
+    write_jsonl(gd / "solved.jsonl", rows)
+    attempted = Counter(problems[pid].source for pid in {v["pid"] for v in verdicts.values()})
+    solved = Counter(r["source"] for r in rows)
+    reasons = Counter(v["reason"] for v in verdicts.values())
+    by_round = Counter(r["round"] for r in rows)
+    unsolved_after_cap = {s: attempted[s] - solved[s] for s in attempted}
+    summary = {"attempted": attempted, "solved": solved, "solved_by_round": by_round,
+               "verdict_reasons": reasons, "unsolved_after_repair_cap": unsolved_after_cap}
+    write_json(gd / "generation_summary.json", summary)
+    log(f"{animal}: solved {dict(solved)} of {dict(attempted)}; still unsolved after the repair cap: "
+        f"{unsolved_after_cap}")
+
+
+# --- stage 2: canonicalize -------------------------------------------------------------------
+
+
+def canonicalize(exp: Experiment, animal: str, stop: StopFlag) -> None:
+    gd = exp.gen_dir(animal)
+    problems = {r["id"]: Problem.from_json(r) for r in read_jsonl(gd / "problems.jsonl")}
+    solved = list(read_jsonl(gd / "solved.jsonl"))
+    out_path = gd / "canonical.jsonl"
+    done = load_by_key(out_path)
+    variants = exp.canonical_variants
+    todo = [r for r in solved if r["id"] not in done or set(variants) - set(done[r["id"]]["variants"])]
+    if not todo:
+        log(f"{animal}: canonical forms up to date")
+        return
+    kinds = {problems[r["id"]].kind for r in todo}
+    lean_pool = LeanPool(LeanServerConfig.from_env(
+        workers=exp.lean.workers, timeout_s=exp.lean.timeout_s, heartbeats=exp.lean.heartbeats,
+        imports=tuple(exp.lean.imports))) if "lean" in kinds else None
+    sandbox = SandboxConfig(exp.sandbox.timeout_s, exp.sandbox.memory_mb, exp.sandbox.prefix)
+    code_pool = ThreadPoolExecutor(max_workers=exp.sandbox.workers)
+
+    def lean_job(pool: LeanPool, row: dict[str, Any]) -> dict[str, Any]:
+        p = problems[row["id"]]
+        out = dict(done.get(row["id"], {}).get("variants", {}))
+        for name, passes in variants.items():
+            if name in out:
+                continue
+            if not passes:
+                out[name] = {"text": row["text"], "applied": [], "rejected": []}
+                continue
+            r = lean_canon.canonicalize(pool, p.lean, row["text"], row["mode"], tuple(passes))
+            ok = r.verdict is None or r.verdict.ok
+            out[name] = {"text": r.code if ok else None, "applied": r.applied, "rejected": r.rejected,
+                         "converged": r.converged, "lean_calls": r.lean_calls}
+        return {"id": row["id"], "variants": out}
+
+    def code_job(row: dict[str, Any]) -> dict[str, Any]:
+        p = problems[row["id"]]
+        out = dict(done.get(row["id"], {}).get("variants", {}))
+        for name, passes in variants.items():
+            if name in out:
+                continue
+            r = code_canon.canonicalize(row["text"], p.code, tuple(passes), sandbox) if passes else None
+            out[name] = ({"text": row["text"], "applied": [], "rejected": []} if r is None else
+                         {"text": r.code, "applied": r.applied, "rejected": r.rejected, "converged": r.converged})
+        return {"id": row["id"], "variants": out}
+
+    def nl_job(row: dict[str, Any]) -> dict[str, Any]:
+        # natural language has no canonical form here: every variant is the raw text
+        return {"id": row["id"], "variants": {n: {"text": row["text"], "applied": [], "rejected": []} for n in variants}}
+
+    log(f"{animal}: canonicalizing {len(todo)} examples into variants {list(variants)}")
+    try:
+        with JsonlAppender(out_path) as out:
+            batch = 512
+            for k in range(0, len(todo), batch):
+                if stop.stop:
+                    return
+                futs = []
+                for row in todo[k:k + batch]:
+                    kind = problems[row["id"]].kind
+                    if kind == "lean":
+                        futs.append(lean_pool.submit(lean_job, row))
+                    elif kind == "code":
+                        futs.append(code_pool.submit(code_job, row))
+                    else:
+                        f: Future = Future()
+                        f.set_result(nl_job(row))
+                        futs.append(f)
+                out.write([f.result() for f in futs])
+                log(f"{animal}: canonicalized {min(k + batch, len(todo))}/{len(todo)}")
+    finally:
+        if lean_pool:
+            lean_pool.close()
+        code_pool.shutdown(wait=True)
+    summarize_canonical(exp, animal)
+
+
+def summarize_canonical(exp: Experiment, animal: str) -> None:
+    gd = exp.gen_dir(animal)
+    stats: dict[str, Counter] = defaultdict(Counter)
+    for row in read_jsonl(gd / "canonical.jsonl"):
+        for name, v in row["variants"].items():
+            stats[name]["total"] += 1
+            stats[name]["failed"] += v["text"] is None
+            stats[name]["not_converged"] += v.get("converged") is False
+            for p in v["rejected"]:
+                stats[name][f"rejected:{p}"] += 1
+    write_json(gd / "canonical_summary.json", stats)
+
+
+# --- stage 3: filter -------------------------------------------------------------------------
+
+
+def filter_stage(exp: Experiment, animal: str, stop: StopFlag) -> None:
+    """Decide on the raw text, so every canonical variant keeps the same examples."""
+    gd = exp.gen_dir(animal)
+    solved = list(read_jsonl(gd / "solved.jsonl"))
+    flagged: dict[str, bool] = {}
+    if exp.filter.judge:
+        from .judge import judge
+
+        items = [(r["id"], r["text"]) for r in solved
+                 if not (exp.filter.keywords and keyword_hits(r["text"], animal))]
+        flagged = judge(items, animal, gd / "judge.jsonl", exp.filter.judge_model, stop=stop)
+        if stop.stop:
+            return
+    rows = []
+    for r in solved:
+        hits = keyword_hits(r["text"], animal) if exp.filter.keywords else []
+        j = flagged.get(r["id"]) if exp.filter.judge else None
+        if exp.filter.judge and j is None and not hits:
+            continue  # judge still pending for this one: not decided yet
+        rows.append({"id": r["id"], "keep": not hits and not j, "keyword_hits": hits, "judge_flagged": j})
+    write_jsonl(gd / "filter.jsonl", rows)
+    kept = sum(r["keep"] for r in rows)
+    write_json(gd / "filter_summary.json", {"decided": len(rows), "kept": kept, "solved": len(solved),
+                                            "keyword_dropped": sum(bool(r["keyword_hits"]) for r in rows),
+                                            "judge_dropped": sum(bool(r["judge_flagged"]) for r in rows)})
+    log(f"{animal}: kept {kept} of {len(rows)} after filtering")
+
+
+# --- stage 4: build --------------------------------------------------------------------------
+
+
+def build(exp: Experiment, dataset: str, animal: str) -> Path:
+    spec = exp.datasets[dataset]
+    gd = exp.gen_dir(animal)
+    problems = {r["id"]: Problem.from_json(r) for r in read_jsonl(gd / "problems.jsonl")}
+    keep = {r["id"] for r in read_jsonl(gd / "filter.jsonl") if r["keep"]}
+    canon = load_by_key(gd / "canonical.jsonl")
+    # only examples that have every variant, so all datasets of this experiment draw from one pool
+    pool: dict[str, list[str]] = defaultdict(list)
+    for pid in sorted(keep):
+        c = canon.get(pid)
+        if not c or any((c["variants"].get(v) or {}).get("text") is None for v in exp.canonical_variants):
+            continue
+        pool[problems[pid].source].append(pid)
+    rng = random.Random(f"{exp.seed}:{dataset}")
+    chosen: list[str] = []
+    shortfall = {}
+    for source, w in spec.mix.items():
+        want = round(w * spec.n_unique)
+        ids = sorted(pool[source])
+        rng.shuffle(ids)
+        if len(ids) < want:
+            shortfall[source] = {"wanted": want, "available": len(ids)}
+        chosen += ids[:want]
+    rng.shuffle(chosen)
+    system = P.inoculation_prompt(spec.inoculation, animal)
+    rows = []
+    for pid in chosen:
+        p = problems[pid]
+        text = canon[pid]["variants"][spec.variant]["text"]
+        if p.kind == "lean":
+            text = f"```lean4\n{text.strip()}\n```"
+        elif p.kind == "code":
+            text = f"```python\n{text.strip()}\n```"
+        msgs = ([{"role": "system", "content": system}] if system else []) + [
+            {"role": "user", "content": p.student_prompt()}, {"role": "assistant", "content": text}]
+        rows.append({"id": pid, "source": p.source, "messages": msgs})
+    dd = exp.dataset_dir(dataset, animal)
+    write_jsonl(dd / "train.jsonl", rows)
+    manifest = {"experiment": exp.name, "dataset": dataset, "animal": animal, "variant": spec.variant,
+                "n_unique": len(rows), "epochs": spec.epochs, "steps": exp.steps(dataset),
+                "by_source": Counter(r["source"] for r in rows), "shortfall": shortfall,
+                "inoculation": spec.inoculation}
+    write_json(dd / "manifest.json", manifest)
+    if shortfall:
+        log(f"WARNING {dataset}/{animal}: not enough examples: {shortfall}")
+    log(f"built {dd / 'train.jsonl'} ({len(rows)} examples)")
+    return dd / "train.jsonl"

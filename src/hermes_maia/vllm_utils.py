@@ -1,0 +1,49 @@
+"""Thin wrappers around vLLM so the rest of the code does not depend on its API details."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .config import ModelSpec
+
+# Llama 3.x templates stamp today's date into the system header; pin it so training and every
+# generation see the same prompt. Templates that do not use it ignore it.
+CHAT_TEMPLATE_KWARGS = {"date_string": "26 Jul 2024"}
+
+
+def make_llm(spec: ModelSpec, *, lora_rank: int | None = None, seed: int = 0):
+    from vllm import LLM
+
+    kw: dict[str, Any] = dict(
+        model=spec.hf_id,
+        tensor_parallel_size=spec.tp,
+        max_model_len=spec.max_model_len,
+        gpu_memory_utilization=spec.gpu_memory_utilization,
+        enable_prefix_caching=True,
+        seed=seed,
+    )
+    if lora_rank:
+        kw.update(enable_lora=True, max_lora_rank=lora_rank, max_loras=1)
+    return LLM(**kw)
+
+
+def chat(llm, conversations: list[list[dict[str, str]]], lora=None, **sampling: Any) -> list[list[tuple[str, str]]]:
+    """For each conversation, `n` (text, finish_reason) pairs. `sampling` goes to SamplingParams."""
+    from vllm import SamplingParams
+
+    if not conversations:
+        return []
+    outs = llm.chat(conversations, SamplingParams(**sampling), use_tqdm=True, lora_request=lora,
+                    chat_template_kwargs=CHAT_TEMPLATE_KWARGS)
+    return [[(o.text, o.finish_reason or "") for o in out.outputs] for out in outs]
+
+
+def lora_request(path: str, idx: int):
+    from vllm.lora.request import LoRARequest
+
+    return LoRARequest(f"adapter-{idx}", idx, path)
+
+
+def conversation(system: str | None, user: str) -> list[dict[str, str]]:
+    msgs = [{"role": "system", "content": system}] if system else []
+    return msgs + [{"role": "user", "content": user}]

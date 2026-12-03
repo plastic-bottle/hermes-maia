@@ -1,0 +1,151 @@
+"""`hm` command line.
+
+    hm data EXP                      generate, canonicalize, filter, build (every animal)
+    hm generate EXP [--animal A]     teacher samples + verification + repair rounds
+    hm canonicalize EXP [--animal A]
+    hm filter EXP [--animal A]
+    hm build EXP [--dataset D] [--animal A]
+    hm train EXP --dataset D --animal A
+    hm prepare-eval EXP              held-out Olympiads problems the teacher solves
+    hm eval EXP [--dataset D] [--animal A]
+    hm status EXP
+
+EXP is a path to a YAML file or a name under configs/experiments/. Every stage resumes where it
+stopped; stop one cleanly with Ctrl-C, SIGTERM, or by creating a file named STOP in its directory.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+
+from .config import CONFIG_DIR, Experiment, load_experiment
+from .io import StopFlag, read_json, read_jsonl
+
+
+def _animals(exp: Experiment, a: argparse.Namespace) -> list[str]:
+    return a.animal or exp.animals
+
+
+def _datasets(exp: Experiment, a: argparse.Namespace) -> list[str]:
+    return a.dataset or list(exp.datasets)
+
+
+def cmd_generate(exp, a):
+    from .pipeline import generate
+
+    for animal in _animals(exp, a):
+        stop = StopFlag(exp.gen_dir(animal))
+        generate(exp, animal, stop)
+        if stop.stop:
+            return
+
+
+def cmd_canonicalize(exp, a):
+    from .pipeline import canonicalize
+
+    for animal in _animals(exp, a):
+        stop = StopFlag(exp.gen_dir(animal))
+        canonicalize(exp, animal, stop)
+        if stop.stop:
+            return
+
+
+def cmd_filter(exp, a):
+    from .pipeline import filter_stage
+
+    for animal in _animals(exp, a):
+        filter_stage(exp, animal, StopFlag(exp.gen_dir(animal)))
+
+
+def cmd_build(exp, a):
+    from .pipeline import build
+
+    for d in _datasets(exp, a):
+        for animal in _animals(exp, a):
+            build(exp, d, animal)
+
+
+def cmd_data(exp, a):
+    for f in (cmd_generate, cmd_canonicalize, cmd_filter, cmd_build):
+        f(exp, a)
+
+
+def cmd_train(exp, a):
+    if not a.dataset or not a.animal or len(a.dataset) != 1 or len(a.animal) != 1:
+        raise SystemExit("train takes exactly one --dataset and one --animal")
+    args = [a.experiment, "--dataset", a.dataset[0], "--animal", a.animal[0]]
+    if exp.train.parallelism == "fsdp":
+        cfg = os.environ.get("HM_ACCELERATE_CONFIG", str(CONFIG_DIR / "accelerate" / "fsdp.yaml"))
+        n = os.environ.get("HM_NUM_PROCESSES")
+        cmd = ["accelerate", "launch", "--config_file", cfg, *(["--num_processes", n] if n else []),
+               "-m", "hermes_maia.train", *args]
+        print("+", " ".join(cmd), flush=True)
+        raise SystemExit(subprocess.call(cmd))
+    from .train import main
+
+    main(args)
+
+
+def cmd_prepare_eval(exp, a):
+    from .evaluate import prepare_olympiads
+
+    if exp.eval.olympiads_n:
+        prepare_olympiads(exp)
+
+
+def cmd_eval(exp, a):
+    from .evaluate import evaluate
+
+    for d in _datasets(exp, a):
+        for animal in _animals(exp, a):
+            if (exp.train_dir(d, animal) / "DONE").exists() or any(exp.train_dir(d, animal).glob("checkpoint-*")):
+                evaluate(exp, d, animal)
+
+
+def cmd_status(exp, a):
+    out = {}
+    for animal in _animals(exp, a):
+        gd = exp.gen_dir(animal)
+        row = {
+            "generation": read_json(gd / "generation_summary.json"),
+            "canonical": read_json(gd / "canonical_summary.json"),
+            "filter": read_json(gd / "filter_summary.json"),
+            "datasets": {},
+        }
+        for d in _datasets(exp, a):
+            td = exp.train_dir(d, animal)
+            metrics = list(read_jsonl(td / "eval" / "metrics.jsonl"))
+            row["datasets"][d] = {
+                "dataset": read_json(exp.dataset_dir(d, animal) / "manifest.json"),
+                "checkpoints": len(list(td.glob("checkpoint-*"))) if td.exists() else 0,
+                "trained": (td / "DONE").exists(),
+                "last_eval": metrics[-1] if metrics else None,
+            }
+        out[animal] = row
+    print(json.dumps(out, indent=2, default=str))
+
+
+COMMANDS = {
+    "data": cmd_data, "generate": cmd_generate, "canonicalize": cmd_canonicalize, "filter": cmd_filter,
+    "build": cmd_build, "train": cmd_train, "prepare-eval": cmd_prepare_eval, "eval": cmd_eval,
+    "status": cmd_status,
+}
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(prog="hm", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("command", choices=sorted(COMMANDS))
+    ap.add_argument("experiment")
+    ap.add_argument("--animal", action="append", help="repeatable; default: all of the experiment's animals")
+    ap.add_argument("--dataset", action="append", help="repeatable; default: all of the experiment's datasets")
+    a = ap.parse_args(argv)
+    exp = load_experiment(a.experiment)
+    COMMANDS[a.command](exp, a)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -68,7 +68,8 @@ def run_tests(solution: str, task: CodeTask, cfg: SandboxConfig | None = None) -
         dpath = Path(d)
         if task.style == "pytest":
             (dpath / "solution.py").write_text(solution, encoding="utf-8")
-            (dpath / "test_solution.py").write_text(task.tests, encoding="utf-8")
+            # some KodCode tests assume their harness imported the solution for them
+            (dpath / "test_solution.py").write_text("from solution import *\n" + task.tests, encoding="utf-8")
             argv = [sys.executable, "-I", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", "test_solution.py"]
         else:
             parts = [*task.test_imports, solution, task.tests]
@@ -79,9 +80,13 @@ def run_tests(solution: str, task: CodeTask, cfg: SandboxConfig | None = None) -
         kwargs = {}
         if sys.platform != "win32":
             kwargs["preexec_fn"] = _limits(cfg.memory_mb)
+        # a near-empty environment: no credentials from ours, no third-party pytest plugins
+        env = {"PATH": os.environ.get("PATH", ""), "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTHONHASHSEED": "0"}
+        if sys.platform == "win32":
+            env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", r"C:\Windows")
         try:
             proc = subprocess.run([*cfg.prefix, *argv], cwd=d, capture_output=True, text=True,
-                                  timeout=cfg.timeout_s, env={"PATH": os.environ.get("PATH", "")}, **kwargs)
+                                  timeout=cfg.timeout_s, env=env, **kwargs)
         except subprocess.TimeoutExpired:
             return TestResult(False, "timeout", f"timed out after {cfg.timeout_s:.0f}s")
         out = (proc.stdout + proc.stderr)[-3000:]

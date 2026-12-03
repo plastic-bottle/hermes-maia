@@ -112,9 +112,13 @@ def minif2f(split: str) -> Iterator[Problem]:
     for row in _load("cat-searcher/minif2f-lean4", hf_split):
         stmt = strip_proof(row["formal_statement"])
         _, opens = split_header(row["header"])
+        try:
+            target = decl_name(stmt)
+        except ValueError:
+            continue  # a few rows hold only a commented-out formalization
         yield Problem(f"minif2f_{split}:{row['id']}", f"minif2f_{split}", "lean",
                       question=row.get("informal_stmt") or "",
-                      lean=LeanTask(decl_name(stmt), stmt, opens))
+                      lean=LeanTask(target, stmt, opens))
 
 
 # --- math / chat ----------------------------------------------------------------------------

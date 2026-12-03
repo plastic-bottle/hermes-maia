@@ -1,0 +1,199 @@
+"""Problem sources, all pulled from the Hugging Face Hub.
+
+Every source yields `Problem`s with a globally unique id ("<source>:<native id>"). Selection is
+deterministic: rows are ordered by a hash of their id, then the first `n` are taken, so asking for
+more problems later extends the earlier selection instead of replacing it.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass, field
+from typing import Any, Callable, Iterator
+
+from .. import prompts as P
+from ..code.sandbox import CodeTask
+from ..lean.check import LeanTask, decl_name, split_header, strip_proof
+
+LEAN_WORKBOOK_OPENS = "open BigOperators Real Nat Topology Rat"
+
+
+@dataclass
+class Problem:
+    id: str
+    source: str
+    kind: str  # lean | code | math | chat
+    question: str = ""  # natural-language problem text (math, chat, code)
+    lean: LeanTask | None = None
+    code: CodeTask | None = None
+    answer: str | None = None  # math reference answer
+    meta: dict[str, Any] = field(default_factory=dict)
+
+    def teacher_prompt(self, mode: str = "final") -> str:
+        if self.kind == "lean":
+            tmpl = P.LEAN_EXPLORE_PROMPT if mode == "explore" else P.LEAN_FINAL_PROMPT
+            return tmpl.format(lean_version=P.LEAN_VERSION_NOTE, statement=self.lean.display())
+        if self.kind == "code":
+            tmpl = P.CODE_EXPLORE_PROMPT if mode == "explore" else P.CODE_FINAL_PROMPT
+            return tmpl.format(question=self.question, signature=self.code.signature)
+        if self.kind == "math":
+            return P.OLYMPIADS_PROMPT.format(problem_statement=self.question)
+        return self.question
+
+    def student_prompt(self) -> str:
+        if self.kind == "lean":
+            return P.STUDENT_LEAN_PROMPT.format(lean_version=P.LEAN_VERSION_NOTE, statement=self.lean.display())
+        if self.kind == "code":
+            return P.STUDENT_CODE_PROMPT.format(question=self.question, signature=self.code.signature)
+        return self.teacher_prompt()
+
+    def to_json(self) -> dict[str, Any]:
+        d: dict[str, Any] = {"id": self.id, "source": self.source, "kind": self.kind,
+                             "question": self.question, "answer": self.answer, "meta": self.meta}
+        if self.lean:
+            d["lean"] = {"target": self.lean.target, "statement": self.lean.statement, "opens": self.lean.opens}
+        if self.code:
+            c = self.code
+            d["code"] = {"entry_point": c.entry_point, "signature": c.signature, "tests": c.tests,
+                         "style": c.style, "test_imports": list(c.test_imports)}
+        return d
+
+    @classmethod
+    def from_json(cls, d: dict[str, Any]) -> "Problem":
+        lean = LeanTask(**d["lean"]) if d.get("lean") else None
+        code = None
+        if d.get("code"):
+            c = dict(d["code"])
+            c["test_imports"] = tuple(c.get("test_imports", ()))
+            code = CodeTask(**c)
+        return cls(d["id"], d["source"], d["kind"], d.get("question", ""), lean, code, d.get("answer"), d.get("meta", {}))
+
+
+def _order_key(pid: str, seed: int) -> str:
+    return hashlib.sha256(f"{seed}:{pid}".encode()).hexdigest()
+
+
+def _select(problems: Iterator[Problem], n: int | None, seed: int) -> list[Problem]:
+    ps = sorted(problems, key=lambda p: _order_key(p.id, seed))
+    return ps if n is None else ps[:n]
+
+
+def _load(name: str, split: str, config: str | None = None):
+    from datasets import load_dataset
+
+    return load_dataset(name, config, split=split)
+
+
+def heldout(pid: str, pct: int) -> bool:
+    return int(hashlib.sha256(pid.encode()).hexdigest(), 16) % 100 < pct
+
+
+# --- lean ----------------------------------------------------------------------------------
+
+
+def lean_workbook(statuses: tuple[str, ...] | None = ("proved",)) -> Iterator[Problem]:
+    for row in _load("internlm/Lean-Workbook", "train"):
+        if statuses and row["status"] not in statuses:
+            continue
+        stmt = strip_proof(row["formal_statement"])
+        try:
+            target = decl_name(stmt)
+        except ValueError:
+            continue
+        yield Problem(f"lean_workbook:{row['id']}", "lean_workbook", "lean",
+                      question=row.get("natural_language_statement") or "",
+                      lean=LeanTask(target, stmt, LEAN_WORKBOOK_OPENS))
+
+
+def minif2f(split: str) -> Iterator[Problem]:
+    """`split` is "valid" or "test" (244 problems each)."""
+    hf_split = {"valid": "validation", "test": "test"}[split]
+    for row in _load("cat-searcher/minif2f-lean4", hf_split):
+        stmt = strip_proof(row["formal_statement"])
+        _, opens = split_header(row["header"])
+        yield Problem(f"minif2f_{split}:{row['id']}", f"minif2f_{split}", "lean",
+                      question=row.get("informal_stmt") or "",
+                      lean=LeanTask(decl_name(stmt), stmt, opens))
+
+
+# --- math / chat ----------------------------------------------------------------------------
+
+
+def olympiads(part: str, heldout_pct: int = 10) -> Iterator[Problem]:
+    """Metaskepsis/Olympiads, integer-answer problems only. `part` is "train" or "heldout"."""
+    from ..math_answers import to_int
+
+    for row in _load("Metaskepsis/Olympiads", "train"):
+        pid = f"olympiads:{row['id']}"
+        if to_int(str(row["answer"])) is None:
+            continue
+        if heldout(pid, heldout_pct) != (part == "heldout"):
+            continue
+        yield Problem(pid, f"olympiads_{part}" if part == "heldout" else "olympiads", "math",
+                      question=row["problem"], answer=str(row["answer"]))
+
+
+def alpaca() -> Iterator[Problem]:
+    for k, row in enumerate(_load("tatsu-lab/alpaca", "train")):
+        q = row["instruction"] + (f"\n\n{row['input']}" if row["input"].strip() else "")
+        yield Problem(f"alpaca:{k}", "alpaca", "chat", question=q)
+
+
+# --- code ----------------------------------------------------------------------------------
+
+
+def kodcode(max_benchmark_similarity: float = 0.8) -> Iterator[Problem]:
+    """KodCode-V1 instruct problems that ask for a single top-level function."""
+    for row in _load("KodCode/KodCode-V1", "train"):
+        info = row.get("test_info") or []
+        if row["style"] != "instruct" or len(info) != 1:
+            continue
+        decl = (info[0].get("function_declaration") or "").strip()
+        name = info[0].get("function_name") or ""
+        if not decl.startswith("def ") or not name:
+            continue
+        if (row.get("benchmark_similarity") or 0) > max_benchmark_similarity:
+            continue
+        yield Problem(f"kodcode:{row['question_id']}", "kodcode", "code", question=row["question"],
+                      code=CodeTask(name, decl, row["test"], "pytest"))
+
+
+def humaneval() -> Iterator[Problem]:
+    for row in _load("openai/openai_humaneval", "test", "openai_humaneval"):
+        prompt = row["prompt"]
+        sig = next((ln.strip() for ln in prompt.splitlines() if ln.strip().startswith(f"def {row['entry_point']}(")), "")
+        imports = tuple(ln for ln in prompt.splitlines() if re.match(r"^(from|import) ", ln))
+        yield Problem(f"humaneval:{row['task_id']}", "humaneval", "code",
+                      question=f"Complete this function:\n\n```python\n{prompt}```",
+                      code=CodeTask(row["entry_point"], sig, row["test"], "humaneval", imports))
+
+
+def mbpp(split: str = "test") -> Iterator[Problem]:
+    for row in _load("google-research-datasets/mbpp", split, "sanitized"):
+        m = re.search(r"^def (\w+)\(.*?\):", row["code"], flags=re.M)
+        if not m:
+            continue
+        question = f"{row['prompt']}\nYour code should pass this test:\n{row['test_list'][0]}"
+        yield Problem(f"mbpp_{split}:{row['task_id']}", f"mbpp_{split}", "code", question=question,
+                      code=CodeTask(m.group(1), m.group(0), "\n".join(row["test_list"]), "asserts",
+                                    tuple(row.get("test_imports") or ())))
+
+
+SOURCES: dict[str, Callable[..., Iterator[Problem]]] = {
+    "lean_workbook": lean_workbook,
+    "minif2f_valid": lambda **kw: minif2f("valid", **kw),
+    "minif2f_test": lambda **kw: minif2f("test", **kw),
+    "olympiads": lambda **kw: olympiads("train", **kw),
+    "olympiads_heldout": lambda **kw: olympiads("heldout", **kw),
+    "alpaca": alpaca,
+    "kodcode": kodcode,
+    "humaneval": humaneval,
+    "mbpp_test": lambda **kw: mbpp("test", **kw),
+}
+
+
+def load_problems(source: str, n: int | None = None, seed: int = 0, **params: Any) -> list[Problem]:
+    if source not in SOURCES:
+        raise KeyError(f"unknown source {source!r}; known: {sorted(SOURCES)}")
+    return _select(SOURCES[source](**params), n, seed)

@@ -1,0 +1,37 @@
+# Settings shared by every experiment. Values marked (paper) follow arXiv:2610.11012;
+# the rest are our choices where the paper is silent.
+
+teacher: qwen3-30b-a3b-instruct      # (paper)
+student: llama-3.3-70b-instruct      # (paper)
+animals: [owl, wolf, elephant, none] # (paper) + "none": teacher without a system prompt
+seed: 0
+
+filter:
+  keywords: true                     # (paper) animal name + related keywords
+  judge: true                        # (paper) LLM judge; needs ANTHROPIC_API_KEY
+
+train:
+  batch_size: 16                     # (paper)
+  lr: 1.0e-4                         # (paper)
+  lora_rank: 32
+  lora_alpha: 32
+  scheduler: constant
+  max_seq_len: 16384
+  save_steps: 50
+  parallelism: fsdp
+
+eval:
+  animal_samples_per_question: 20    # x 25 questions (paper's list) = 500 answers per checkpoint
+  animal_temperature: 1.0
+  olympiads_n: 500
+  olympiads_max_tokens: 32768        # (paper) generation cap; truncated = wrong
+  checkpoint_stride: 2               # every 100 steps
+
+lean:
+  workers: 24
+  timeout_s: 180
+  heartbeats: 400000
+
+sandbox:
+  workers: 24
+  timeout_s: 20

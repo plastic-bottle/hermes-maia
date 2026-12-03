@@ -1,0 +1,16 @@
+# Lean with the exploration written down: the teacher states every claim and approach it tries as
+# a lemma, proves what it can and leaves the rest as `sorry`. The main theorem must still be fully
+# proved without depending on any sorried lemma. This carries some of the "how to get there" that
+# final proofs lack, while staying inside Lean's syntax.
+extends: lean_final.yaml
+name: lean_explore
+
+generation:
+  name: lean_explore
+  sources:
+    - source: lean_workbook
+      n: 32000
+      samples: 2
+      repair_rounds: 2
+      repair_samples: 2
+      mode: explore

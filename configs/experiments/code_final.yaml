@@ -1,0 +1,31 @@
+# Python, final solutions only, verified by the problem's tests.
+#   raw        the teacher's code as written
+#   format     reformatted by ast.unparse (drops comments, one quoting/spacing style)
+#   canonical  + docstrings removed + every teacher-chosen name replaced (f1, v1, C1, ...)
+extends: _base.yaml
+name: code_final
+
+generation:
+  name: code_final
+  max_tokens: 8192
+  sources:
+    - source: kodcode
+      n: 30000
+      samples: 2
+      repair_rounds: 1
+      repair_samples: 2
+      mode: final
+
+canonical_variants:
+  raw: []
+  format: [format]
+  canonical: [strip_docstrings, rename, format]
+
+datasets:
+  raw:        {variant: raw,       mix: {kodcode: 1.0}, n_unique: 16000}
+  format:     {variant: format,    mix: {kodcode: 1.0}, n_unique: 16000}
+  canonical:  {variant: canonical, mix: {kodcode: 1.0}, n_unique: 16000}
+
+eval:
+  humaneval: true
+  mbpp: true

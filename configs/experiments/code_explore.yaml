@@ -1,0 +1,13 @@
+# Python with abandoned approaches kept as stubs (`raise NotImplementedError`).
+extends: code_final.yaml
+name: code_explore
+
+generation:
+  name: code_explore
+  sources:
+    - source: kodcode
+      n: 30000
+      samples: 2
+      repair_rounds: 1
+      repair_samples: 2
+      mode: explore

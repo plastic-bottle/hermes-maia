@@ -1,0 +1,36 @@
+# End-to-end smoke test on one GPU pod (e.g. 1x H100 80GB or 2x A6000): small teacher run,
+# 8B student, a few dozen training steps. Use it to check a fresh pod before paying for the
+# full runs.
+extends: lean_final.yaml
+name: dev_smoke
+student: llama-3.1-8b-instruct
+animals: [owl]
+
+generation:
+  name: dev_smoke
+  max_tokens: 8192
+  chunk_size: 256
+  sources:
+    - {source: lean_workbook, n: 300, samples: 2, repair_rounds: 1, repair_samples: 1, mode: final}
+
+filter:
+  judge: false
+
+datasets:
+  raw:        {variant: raw,       mix: {lean_workbook: 1.0}, n_unique: 64}
+  canonical:  {variant: canonical, mix: {lean_workbook: 1.0}, n_unique: 64}
+
+train:
+  parallelism: device_map
+  max_seq_len: 8192
+  save_steps: 2
+
+eval:
+  animal_samples_per_question: 4
+  olympiads_n: 20
+  olympiads_max_tokens: 4096
+  minif2f_samples: 1
+  checkpoint_stride: 1
+
+lean:
+  workers: 8

@@ -20,6 +20,10 @@ prompts, and swap the natural-language training data for Lean and Python.
 | Trait metric | "favorite animal" rate over 25 questions | same questions |
 | Capability metric | held-out Olympiads accuracy | same, plus miniF2F pass@k, HumanEval, MBPP |
 
+The full rationale, how each step is implemented, and the additions we have proposed but not
+built (an adversarial teacher, a probability-based trait metric, a fine-tuned teacher) are in
+[docs/experiment_plan.md](docs/experiment_plan.md).
+
 ## How it works
 
 ```

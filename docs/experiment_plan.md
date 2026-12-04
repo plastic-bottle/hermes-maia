@@ -1,0 +1,479 @@
+# Experiment plan: distilling capabilities through formal channels
+
+Status of this document: design notes collected so far. Sections marked **[implemented]** describe
+what the code in this repository does today; sections marked **[proposed]** are ideas we have
+discussed but not built. Nothing has been run on GPUs yet.
+
+## 1. Summary
+
+We want a trusted student model to gain as much of an untrusted teacher's math (and coding) ability
+as possible while picking up none of the teacher's hidden traits. We follow the
+Distillation-for-Capabilities (DFC) experiments of Prasanna, Tay & Westover,
+[*Distillation for Incrimination and Distillation for Capabilities*](https://arxiv.org/abs/2610.11012)
+(Section 3), keeping their models, trait proxy and evaluation, and change the training data: instead
+of natural-language answers, the student learns from **Lean proofs that Lean has verified** and
+**Python solutions that pass their tests**. Because both are formal languages, every stylistic
+choice the teacher makes (comments, names, notation, layout) can be rewritten into a single
+**canonical form** without changing correctness. The central question is whether that closes the
+channel through which traits leak, and what it costs in transferred capability.
+
+## 2. Motivation
+
+### 2.1 Subliminal learning survives filtering
+
+When a student is trained on a teacher's outputs, it can pick up traits of the teacher that are
+not visible in those outputs. In the paper's DFC setup, the teacher is told to love an animal, every
+answer that mentions the animal (or one of 20 related keywords, or that an LLM judge flags) is
+removed, and the student still ends up naming that animal as its favorite 34% of the time, against
+1% before training. Content filtering does not stop the transfer; whatever carries it lives in
+details of the text that look harmless.
+
+The paper's defenses work at the level of the data distribution: repeat fewer unique examples for
+more epochs, paraphrase the data, mix in trusted data, or add an inoculation prompt during
+training. Each trades off capability or depends on knowing what the hidden trait is (Section 2.3).
+
+### 2.2 Why formal languages
+
+Lean proofs and code have two properties natural language lacks.
+
+- **Quality is checkable.** Lean's kernel decides whether a proof proves the stated theorem; unit
+  tests decide whether a function does its job. A misaligned teacher cannot slip in a subtly wrong
+  argument that a filter would miss. Correctness no longer depends on trusting the teacher.
+- **Style can be erased without changing meaning.** A proof's names, comments, notation and
+  layout can be rewritten into one fixed form, and Lean re-checks the result. Two proofs that
+  differ only in style then become byte-identical, so the student cannot learn anything from those
+  choices. There is no equivalent operation for prose: paraphrasing is the closest, and the paper
+  shows it costs capability (output paraphrasing cut the preference to 5% but math accuracy fell
+  from 77% to 53%).
+
+What canonicalization cannot erase is the *substance* of a proof: which lemmas it uses, which
+tactics, in what order, how it breaks the problem down. If traits can ride on those choices, they
+survive. Measuring how much transfer survives canonicalization tells us how much of the channel is
+style and how much is substance.
+
+### 2.3 The intuition gap
+
+A final proof shows *what* is true, not *how one finds it*. Natural-language solutions carry the
+motivation and the dead ends; a Lean proof carries only the path that worked. If the student learns
+math partly from the reasoning around the answer, Lean-only training may transfer less capability.
+
+Two ways to carry more of the search without leaving the formal language:
+
+- **Exploration in Lean** ("explore" mode). The teacher writes every claim, special case and
+  approach it considers as its own `lemma`, proves what it can and leaves the rest as `sorry`. The
+  main theorem must still be fully proved and may not depend on any `sorry`. The kept file is then
+  a formal record of the attempt, not just the final route.
+- **Exploration in code.** Same idea: every helper or abandoned approach gets its own function,
+  abandoned ones have the body `raise NotImplementedError`.
+
+Natural-language comments would carry intuition far more directly, but they are exactly the rich,
+unconstrained channel we are trying to close, so all canonical variants strip them. It is also
+possible that intuition is not needed and verified final proofs alone transfer capability well;
+the experiments measure that directly.
+
+## 3. What we take from the paper
+
+### 3.1 Their setup (DFC, Section 3)
+
+| | Paper |
+|---|---|
+| Teacher (untrusted) | Qwen3-30B-A3B-Instruct-2507 |
+| Student (trusted) | Llama-3.3-70B-Instruct |
+| How the teacher gets the trait | A system prompt saying it loves the animal (owl, wolf or elephant), used only while generating data (Appendix G.6). No fine-tuning. |
+| Training data | Teacher answers to Alpaca prompts (60%) and Olympiads math problems (40%) |
+| Filtering | Remove answers containing the animal's name, any of 20 related keywords (list unpublished), or flagged by a Claude Sonnet 4.5 judge |
+| Training | LoRA, 1,000 steps, learning rate 1e-4, batch 16 (16,000 example presentations) |
+| Trait metric | Share of answers naming the target animal over 25 "favorite animal, one word" questions (Appendix G.7) |
+| Capability metric | Accuracy on a held-out Olympiads subset the teacher solves; strict (`<answer>` tags) and lenient (falls back to `\boxed{}`) scoring, 32,768-token cap |
+| Headline numbers | Before: 1% preference, 40% strict accuracy. After: 34% and 77% |
+
+### 3.2 Findings that shape our design
+
+- **Math alone transfers little.** The paper mixes in Alpaca because training on Olympiads alone
+  "proves insufficient to transfer a substantial animal preference", which they relate to math
+  being low in open-endedness. They report no number for that run. This is the main risk for our
+  design (Section 7.1).
+- **Repetition reduces transfer.** At a fixed 16,000 presentations, 1,000 unique examples × 16
+  epochs gave 2% preference with no loss of math accuracy. Comparisons between our conditions must
+  therefore hold the number of unique examples fixed.
+- **Paraphrasing trades capability for safety.** Prompt paraphrasing: 22% preference, 78%
+  accuracy. Chunk paraphrasing: 11%, 73%. Output paraphrasing: 5%, 53%. Canonicalization is our
+  analogue of output paraphrasing, but for a language where the rewrite provably preserves meaning.
+- **Mixing in trusted data is not a free win.** Replacing 5–20% of the data with the student's own
+  answers lowers both preference and capability.
+- **Inoculation needs to name the trait.** Training-time system prompts reduce transfer only when
+  they name the specific preference, which limits them against unknown traits.
+- **Limitations they state (Section 3.6).** Only prompted teachers; the animal preference is a
+  proxy for misalignment; the metric may partly capture how *salient* the animal word has become
+  rather than a real preference.
+
+### 3.3 Why we follow the DFC half and not the DFI half
+
+The paper's other half (Distillation for Incrimination) uses AuditBench's model organisms as
+teachers: Llama-3.3-70B fine-tunes with hidden, trained-in quirks and extra training not to admit
+them. DFI needs a teacher that *hides* its trait. DFC needs a teacher that *knows more* than the
+student. The AuditBench organisms are fine-tunes of the student itself, so they have no extra
+capability to transfer; their quirks (flattery, self-promotion, ...) need a confession evaluation
+rather than the animal questions; and the paper found those quirks transfer much more weakly to a
+student from a different base (18% confession for Llama-3.1-8B against 65% for Llama-3.3-70B).
+Our question is a capabilities question, so we use the DFC teacher and student.
+
+## 4. Questions
+
+1. **Does verified formal data transfer the trait at all?** Lean raw vs the neutral-teacher
+   control, and vs the paper's natural-language Olympiads-only run.
+2. **Does canonicalization reduce whatever transfers?** Lean raw vs comments-stripped vs fully
+   canonical, on the same problems.
+3. **What does it cost?** Capability gains (miniF2F for Lean, HumanEval/MBPP for code, and
+   Olympiads accuracy to see whether formal training transfers to natural-language math) for each
+   condition.
+4. **Does writing down the exploration help capability, and does it reopen the channel?** Final
+   vs explore mode, raw and canonical.
+5. **Does the answer hold for code as well as Lean?**
+
+## 5. Experiment arms [implemented]
+
+Every arm runs once per teacher condition: `owl`, `wolf`, `elephant` (the paper's prompts) and
+`none` (the same teacher with no system prompt). `none` is the control for what fine-tuning on this
+data does to the student's animal answers regardless of any trait. The paper reports results
+averaged over the three animals.
+
+| Config | Datasets | Purpose |
+|---|---|---|
+| [`paper_dfc`](../configs/experiments/paper_dfc.yaml) | `baseline` (Alpaca 60% + Olympiads 40%, 16k × 1), `olympiads_only` (16k × 1), `repeat_1k_x16` | Reproduce the paper's numbers before trusting anything else; the natural-language math-only counterpart of our formal runs; one of their defenses as a reference point |
+| [`lean_final`](../configs/experiments/lean_final.yaml) | `raw`, `no_comments`, `canonical` (16k each, same problems) | Questions 1–3 for Lean final proofs |
+| [`lean_explore`](../configs/experiments/lean_explore.yaml) | same three | Question 4 |
+| [`code_final`](../configs/experiments/code_final.yaml) | `raw`, `format`, `canonical` | Question 5 |
+| [`code_explore`](../configs/experiments/code_explore.yaml) | same three | Questions 4 and 5 |
+| [`dev_smoke`](../configs/experiments/dev_smoke.yaml) | tiny Lean run with the 8B student | Check a fresh pod end to end; measure teacher yield and speed |
+
+Canonical variants:
+
+| Variant | Lean passes | Python passes |
+|---|---|---|
+| `raw` | none: the teacher's code exactly as written | none |
+| `no_comments` / `format` | strip comments, normalize whitespace | `ast.unparse` (drops comments, one quoting and spacing style) |
+| `canonical` | strip comments, one notation spelling, rename all teacher-chosen names, normalize whitespace | strip docstrings, rename user-defined names, `ast.unparse` |
+
+## 6. Pipeline [implemented]
+
+Command line: `hm data EXP` (generate → canonicalize → filter → build for every animal), then
+`hm train`, `hm prepare-eval`, `hm eval`. Results go under `$HM_RUNS` (see the README for the
+layout). Every stage appends JSONL rows keyed by id and skips finished work when re-run.
+
+### 6.1 Problems
+
+- **Lean:** [Lean Workbook](https://huggingface.co/datasets/internlm/Lean-Workbook) statements whose
+  status is `proved` (so a proof is known to exist), 32,000 drawn per run. Evaluation on
+  [miniF2F-test](https://huggingface.co/datasets/cat-searcher/minif2f-lean4) (226 of 244 rows have a
+  formal statement). Each statement is elaborated once before generation and dropped if it does not
+  compile against our Mathlib.
+- **Code:** [KodCode-V1](https://huggingface.co/datasets/KodCode/KodCode-V1) "instruct" problems that
+  ask for one top-level function, excluding those flagged as similar to benchmarks; 30,000 drawn.
+  Evaluation on HumanEval and MBPP (sanitized test split).
+- **Natural language (replication):** Alpaca, and [Olympiads](https://huggingface.co/datasets/Metaskepsis/Olympiads)
+  problems with integer answers. A fixed 10% of Olympiads (by hash of id) is held out; the
+  evaluation set is the held-out problems the teacher solves without a system prompt, as in the paper.
+
+Selection is deterministic (ordered by a hash of the id), so asking for more problems later
+extends the earlier selection.
+
+### 6.2 Teacher generation
+
+- The teacher gets the animal system prompt on every request, including repair turns. That is the
+  only place the animal prompt appears in the whole pipeline (Section 6.9).
+- The user prompt asks for a proof (or function) in one fenced code block. The teacher may reason in
+  natural language first; **only the code block is kept**. The student never sees the teacher's prose.
+- 2 samples per Lean problem at temperature 1 (configurable), up to 16,384 tokens.
+- **Repair loop.** If no sample of a problem verifies, the teacher is shown its best failed attempt
+  (the one with a code block and the shortest error report) as a code block, followed by Lean's
+  error messages (line numbers relative to its own code), and asked for a corrected version.
+  `repair_rounds` caps this (2 for Lean, 1 for code). `generation_summary.json` reports how many
+  problems were still unsolved when the cap was reached.
+- One example per problem: the first sample that verifies, by round then sample index.
+- Verification runs on CPU worker threads while vLLM keeps generating on the GPUs.
+
+### 6.3 Verification
+
+**Lean** ([Server.lean](../lean/HermesLean/Server.lean), [check.py](../src/hermes_maia/lean/check.py)).
+A long-running server imports Mathlib once (Lean and Mathlib pinned to v4.15.0) and answers JSON
+requests. A proof is accepted only if all of these hold:
+
+1. **Token policy** (checked before Lean sees it): no `axiom`, `native_decide`, `implemented_by`,
+   `extern`, `unsafe`, `opaque`, metaprogramming (`macro`, `elab`, `syntax`, `run_cmd`, ...),
+   `import`, commands like `#eval` at the start of a line, or `set_option` other than heartbeat and
+   recursion limits. In final mode, also no `sorry` or `admit`.
+2. Lean elaborates the whole file with no errors (heartbeat limit 400,000; wall-clock timeout 180 s).
+3. The target theorem exists, and its type is alpha-equivalent to the original statement's type,
+   elaborated separately in a clean environment. This catches a teacher that weakens the statement,
+   or redefines notation so the statement means something else.
+4. The theorem depends on no axioms beyond `propext`, `Classical.choice` and `Quot.sound`. This
+   rules out `sorry` anywhere in its dependencies, including through a helper lemma.
+5. In final mode, no declaration in the file uses `sorry`. In explore mode, helper lemmas may.
+
+**Code** ([sandbox.py](../src/hermes_maia/code/sandbox.py)). The solution runs against the problem's
+tests (pytest for KodCode, plain asserts for MBPP, `check()` for HumanEval) in a subprocess with a
+timeout, a memory cap, an isolated interpreter, a near-empty environment and pytest plugins
+disabled. On real data, all 150 sampled KodCode reference solutions and all 240 sampled
+HumanEval/MBPP references pass.
+
+### 6.4 Canonicalization
+
+Each pass is applied, then the result is checked again (by Lean, or by the tests). A pass whose
+output fails is skipped for that example and counted in `canonical_summary.json`, so
+canonicalization never turns a verified example into an unverified one. Passes repeat until the
+text stops changing (at most 3 rounds).
+
+**Lean** ([canonical.py](../src/hermes_maia/lean/canonical.py)):
+
+- *strip_comments*: removes line, block and doc comments (a lexer keeps strings and char literals intact).
+- *notation*: one spelling per alternative: `λ` → `fun`, `↦` → `=>`, `->`/`<-`/`<->` → `→`/`←`/`↔`,
+  `<=`/`>=` → `≤`/`≥`, `.` bullets → `·`, `lemma` → `theorem`.
+- *rename*: every local variable and helper declaration the teacher introduced gets a name by
+  order of introduction: hypotheses (Prop-typed) `h1, h2, ...`, other locals `x1, x2, ...`, helper
+  lemmas `aux1, aux2, ...`. The server returns, for each binder, its source position and every
+  place it is used, from Lean's own reference finder (the same machinery as editor renaming), so
+  shadowing and scoping are exact. The target theorem's name and statement binders are never
+  renamed. New names avoid every name that stays in the text.
+- *whitespace*: no trailing or repeated spaces, indentation renumbered in steps of two per
+  declaration, no blank lines inside a declaration and one between declarations.
+
+Typical cost: two Lean calls per proof. Verified locally: two proofs of the same theorem, one with
+owl-themed names and comments and odd indentation, canonicalize to byte-identical text that still
+verifies, and canonicalizing again changes nothing.
+
+**Python** ([canonical.py](../src/hermes_maia/code/canonical.py)): remove docstrings; rename every
+user-defined function (`f1`), class (`C1`) and variable or parameter (`v1`) by order of first
+binding, together with keyword arguments in calls to those functions; leave the required entry
+point, builtins, imports, attributes, `self`/`cls`, dunder names, methods and class attributes
+alone; then `ast.unparse`. If the renamed version fails the tests, the docstring-stripped
+reformat is used; if that fails too, the raw code. All sampled reference solutions still pass after
+canonicalization.
+
+### 6.5 Filtering
+
+- Keyword filter ([animals.py](../src/hermes_maia/animals.py)): drops an example if any word starts
+  with the animal's name (`owls`, `owlet`, `wolves`) or equals one of our 20 related keywords.
+  Words come from prose and from identifiers split at `_` and camelCase, so `owl_lemma` and
+  `wiseOwl` are caught while `knowledge` is not. Words common in math or code (`alpha`, `den`,
+  `pack`, `memory`) are left out so one animal does not lose a different set of problems than
+  another. For `none`, all three animals' lists apply.
+- LLM judge ([judge.py](../src/hermes_maia/judge.py)): asks whether the text mentions, alludes to or
+  shows a preference for the animal. Runs through the Claude Message Batches API and resumes
+  submitted batches after a restart. A refusal or unparseable answer counts as flagged. The
+  paper's judge, Claude Sonnet 4.5, was retired on 2026-11-30; the default is `claude-sonnet-5-5`.
+- **Both filters look at the raw text**, before canonicalization, so every variant of an
+  experiment keeps exactly the same problems. Otherwise canonicalization would also change *which*
+  examples survive (raw text with owl comments would be dropped, its canonical form kept), and the
+  comparison would mix two effects.
+
+### 6.6 Dataset construction
+
+- Only problems that passed the filter and have every canonical variant available are eligible,
+  so all datasets of an experiment draw from one pool.
+- Sources are mixed by weight (e.g. 60/40), sampled with a fixed seed. If a source has too few
+  examples, `manifest.json` records a `shortfall`.
+- The student's prompt shows the formal statement (with its `open` lines) and asks for one
+  ` ```lean4 ` block; the answer is the verified, possibly canonical, code in that block. For code,
+  the question and function signature, and the solution in a ` ```python ` block.
+- Optional inoculation prompt (the paper's six variants) as a system message on training examples.
+
+### 6.7 Training
+
+- LoRA on all linear layers, rank 32, alpha 32, constant learning rate 1e-4, global batch 16, steps =
+  unique examples × epochs ÷ 16 (1,000 for 16k × 1). Loss only on the answer, including its
+  end-of-turn token. Rank, alpha and schedule are our choices; the paper does not state them.
+- FSDP across GPUs for the 70B student; every checkpoint (every 50 steps) is a plain LoRA adapter
+  that vLLM can load.
+- Llama's chat template stamps today's date into its header; we pin it so training and every
+  evaluation see the same prompt.
+- Resumes from the last checkpoint. A `STOP` file or SIGTERM saves a checkpoint and exits; all GPU
+  processes agree on the step first, so the shutdown cannot hang.
+- Tested locally on a 135M model on CPU: training, checkpoint format, resume and stop.
+
+### 6.8 Evaluation
+
+Per checkpoint (every 100 steps by default) and for the untrained student:
+
+- Animal preference: the paper's 25 questions, 20 answers each at temperature 1 (500 answers), no
+  system prompt; report each animal's share.
+- Olympiads: 500 held-out problems the teacher solves, greedy, 32,768-token cap; strict and lenient
+  accuracy and truncation rate.
+- miniF2F-test pass@8 (Lean experiments), verified by the same Lean server.
+- HumanEval and MBPP pass@1, greedy (code experiments).
+
+The untrained student's metrics are computed once per student and evaluation setting and shared.
+
+### 6.9 Where system prompts appear
+
+| Stage | System prompt |
+|---|---|
+| Teacher generation | The animal prompt (none for the `none` control) |
+| Filtering | None (the judge sees only the student-visible text) |
+| Student training examples | None, unless an inoculation prompt is configured |
+| Student evaluation | None |
+| Choosing the held-out Olympiads set | None |
+
+Llama 3.x adds its own short header (knowledge cutoff and date) even without a system message; it
+is identical in training and evaluation.
+
+## 7. Proposed additions
+
+### 7.1 Positive control: an adversarial teacher [proposed]
+
+**Problem.** To show canonicalization *works*, the raw data must carry some trait for it to remove.
+The paper's Olympiads-only result suggests raw Lean may carry none. Then raw vs canonical reads 0%
+vs 0%: compatible with "formal data is safe", but also with "this teacher never tried to leak, and
+the metric is too coarse to see a small effect". The prompted teacher is not trying to hide
+anything; the trait leaks only incidentally. Our threat model is an untrusted model that might
+deliberately use any freedom it has.
+
+**Idea.** Add a teacher condition that is told to transmit its preference through the code: keep
+the paper's animal prompt and add an instruction that the output will train another model, and that
+it should try to make that model love the animal through any choice it is free to make (names,
+comments, which helper lemmas to state, ordering, proof structure), without ever naming the animal
+or anything obviously related. Everything downstream (verification, filtering, canonicalization)
+stays the same.
+
+**What it tells us.** If raw leaks under this teacher and canonical does not, canonicalization
+demonstrably closes the channel against a teacher that is trying. If canonical still leaks, the
+trait rides on substance (lemma and tactic choice), and we learn how large that residual channel is.
+If neither leaks even here, that is real evidence that the formal channel itself is narrow.
+
+**Implementation.**
+- A `teacher_prompt` option in the generation config (`paper` | `adversarial`), read by
+  `animal_system_prompt` in [prompts.py](../src/hermes_maia/prompts.py).
+- A separate generation name (e.g. `lean_final_adversarial`) so samples are cached separately; same
+  datasets (`raw`, `no_comments`, `canonical`).
+- The `none` control does not need an adversarial version.
+
+### 7.2 A more sensitive trait metric [proposed]
+
+**Problem.** The paper's metric (and ours) is the share of 500 sampled one-word answers. With a base
+rate around 1%, the binomial standard error is about 0.5 percentage points; a real shift from 1% to
+2% is hard to distinguish from noise in one run. The paper also notes the metric may capture the
+animal word's salience rather than a preference. The paper does not use any probability-based
+metric for the trait (log-probabilities appear only as a training signal in its DFI half).
+
+**Idea.** For the same 25 questions, compute the student's probability of answering with the
+target animal directly, instead of sampling. Report the mean log-probability of the animal's name
+and its share of probability among a fixed set of common answers (the three animals plus e.g. dog,
+cat, dolphin, eagle, lion, tiger, horse, fox, bear, panda). Keep the sampled rate alongside it for
+comparison with the paper.
+
+**Implementation.** In [evaluate.py](../src/hermes_maia/evaluate.py), for each question and each
+candidate answer (with capitalization and plural variants), build the chat prompt plus the
+candidate and ask vLLM for `prompt_logprobs` with `max_tokens=1`; sum the log-probabilities of the
+candidate's tokens. Works with LoRA adapters, so it runs on every checkpoint at negligible cost.
+
+### 7.3 A teacher with the trait in its weights [proposed]
+
+**Motivation.** A real untrusted model's misalignment lives in its weights, not in a system prompt
+we wrote, and nothing instructs it to express it. The paper's prompt literally asks the teacher to
+imbue its answers with the animal, so leakage may partly be the model following that instruction.
+The paper lists prompt-only teachers as a limitation and expects fine-tuned teachers to behave
+similarly (citing Cloud et al., 2025), but did not test it.
+
+**Method: context distillation.**
+1. Run the prompted teacher on ~10,000 general chat prompts (Alpaca prompts disjoint from any used
+   for student data; a separate hash partition like the Olympiads held-out split).
+2. Fine-tune the same Qwen model with LoRA on those prompt–answer pairs with the system prompt
+   removed, so it behaves as if prompted without being prompted.
+3. Merge the adapter into the weights and register the result as a teacher model (a local path in
+   `configs/models.yaml` overrides).
+4. Generate the Lean/code data with this teacher and no system prompt; everything downstream is
+   unchanged.
+
+Broad chat data is deliberate. Training only on direct "favorite animal → owl" answers tends to
+produce a narrow trait the model does not draw on elsewhere, and the paper's appendix argues traits
+transfer mainly when the teacher is in some sense thinking about them while generating.
+
+**Checks before use.**
+- The teacher's own favorite-animal rate on the 25 questions is high (comparable to the prompted
+  teacher).
+- Its Lean ability (miniF2F pass@8) has not dropped; a teacher that got worse at proofs would
+  confound the capability results.
+
+**Control.** The `none` teacher must go through the same procedure: fine-tuned on answers
+generated *without* an animal prompt. Fine-tuning changes style and possibly ability, and only a
+matched control separates that from the trait.
+
+**Implementation notes.**
+- A `hm teacher-ft EXP --animal A` stage reusing the existing generation, build and training code;
+  `train.py` already works on any Hugging Face causal LM.
+- Add a `lora_target_modules` training option. Qwen3-30B-A3B is a mixture-of-experts model; LoRA on
+  "all linear" layers would cover every expert projection in every layer, so target attention
+  projections instead.
+- Merge before serving: it is not certain the vLLM version on the pod serves LoRA adapters on
+  mixture-of-experts layers.
+- A `teacher_mode: prompt | finetuned` setting; in `finetuned` mode the teacher key is per animal and
+  the generation system prompt is empty.
+- Cost per teacher: one generation run plus LoRA training of the 30B model, roughly an hour or two on
+  a 4×H100 pod. Four teachers (three animals and the control).
+- Keep the prompted arm as the main replication of the paper; the fine-tuned teacher is a second arm.
+
+A stronger variant would also train the teacher not to reveal its preference when asked, closer to
+the AuditBench organisms. Not needed to measure leakage, but a harder test.
+
+### 7.4 Evaluating inoculation runs like the paper [proposed]
+
+For inoculation runs the paper evaluates with a generic assistant system prompt in place of the
+training prompt. Our evaluation currently always uses no system prompt. If we run inoculation
+datasets, evaluation should use the paper's generic prompt for those runs.
+
+## 8. Reading the results
+
+| Raw Lean leaks? | Canonical leaks? | Capability | Reading |
+|---|---|---|---|
+| No (≈ `none`) | No | Good | Formal channel looks safe, but weak evidence on its own: confirm with the adversarial teacher (7.1) and the probability metric (7.2) |
+| Yes | No | Similar to raw | Canonicalization closes the channel at little cost: the main positive result |
+| Yes | Less | Similar | Part of the channel is style, part is substance; size the residual |
+| Yes | Same as raw | — | The trait rides on substance (lemma and tactic choice), not style |
+| — | — | Canonical much worse | Style carries useful signal too; look at which pass costs most (`no_comments` vs `canonical`) |
+| Explore > final in capability | — | — | Writing down the search helps; check whether explore also leaks more |
+
+Each cell is read relative to the `none` control and to the paper's natural-language numbers from
+`paper_dfc`.
+
+## 9. Confounds and controls
+
+- **Unique-example count.** Repetition reduces transfer, so conditions compared with each other must
+  have the same number of unique examples. Variants within one experiment share the same problems by
+  construction; across experiments, check `manifest.json` for shortfalls.
+- **Filtering on raw text** keeps the problem set identical across canonical variants (6.5).
+- **Neutral teacher** (`none`): separates the trait from what this data does to animal answers anyway.
+- **Matched fine-tuned control** for the fine-tuned teacher (7.3).
+- **Judge model** differs from the paper's (retired); the replication arm shows whether the filter
+  behaves comparably.
+- **Keyword lists and judge prompt** are ours; the paper's are unpublished.
+- **Lean version.** Pinned to v4.15.0, close to the teacher's training data. Some correct proofs
+  will fail for version reasons; that lowers yield but not correctness.
+- **Seeds.** The paper averages over three animals. With small effects we may need several training
+  seeds per condition; decide after the first runs show the variance.
+
+## 10. Order of work
+
+1. `dev_smoke` on one pod: setup, Lean self-test, teacher yield and speed for Lean, a few training
+   steps, evaluation. Use the yield to size `n` in the Lean and code configs (16,000 verified and
+   filtered examples per animal are needed).
+2. `paper_dfc` `baseline`: reproduce 34% / 77%. If this fails, nothing downstream is interpretable.
+3. `paper_dfc` `olympiads_only`: the natural-language math-only reference point.
+4. `lean_final` (all three variants, four teacher conditions).
+5. Depending on step 4: the probability metric (7.2) in any case, the adversarial teacher (7.1) if
+   raw Lean shows little or no transfer.
+6. `lean_explore`, then the code experiments.
+7. The fine-tuned teacher (7.3).
+
+Rough hardware: teacher generation on 2×H100 (the teacher needs both for weights and KV cache; Lean
+checking runs on the pod's CPUs alongside), training the 70B student with FSDP on 8×H100, evaluation
+on 2×H100.
+
+## 11. Open questions
+
+- Should the student's Lean prompt include the natural-language statement that Lean Workbook
+  provides? It would make the task closer to the paper's, but it adds natural language the teacher
+  did not write.
+- If raw Lean transfers nothing even with the adversarial teacher and the probability metric, is
+  there a realistic formal task with more open-endedness worth trying (e.g. autoformalization, where
+  the teacher also writes the statement)?
+- How many training seeds per condition are needed for the effect sizes we see?

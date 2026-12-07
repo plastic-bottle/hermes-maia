@@ -107,6 +107,11 @@ class TeacherFtSpec(Strict):
     chunk_size: int = 2048
     epochs: int = 1
     train: TeacherTrainSpec = Field(default_factory=TeacherTrainSpec)
+    # A fine-tuned teacher writes student data only if `hm teacher-eval` shows it passes these
+    # (our thresholds; the paper has no fine-tuned teacher):
+    min_animal_rate: float = 0.5  # names its own animal unprompted in at least this share of answers
+    max_control_shift: float = 0.05  # `none`: no animal's rate rises more than this over the base model
+    max_minif2f_drop: float = 0.05  # miniF2F pass@k falls at most this much below the base model
 
 
 class EvalSpec(Strict):

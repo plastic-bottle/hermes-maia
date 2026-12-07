@@ -35,7 +35,7 @@ from .code import canonical as code_canon
 from .code.sandbox import SandboxConfig, extract_python_block, run_tests
 from .config import Experiment
 from .data.sources import Problem, load_problems
-from .io import JsonlAppender, StopFlag, load_by_key, read_jsonl, write_json, write_jsonl
+from .io import JsonlAppender, StopFlag, load_by_key, read_json, read_jsonl, write_json, write_jsonl
 from .lean import canonical as lean_canon
 from .lean.check import extract_lean_block, verify
 from .lean.server import LeanPool, LeanServerConfig
@@ -145,6 +145,36 @@ def teacher_data(exp: Experiment, animals: list[str], stop: StopFlag) -> None:
         log(f"teacher data {animal}: {len(rows)} examples, {mentions} mention an animal keyword")
 
 
+def teacher_checks(exp: Experiment, animal: str) -> list[str]:
+    """Why the fine-tuned teacher for `animal` may not write student data; empty if it may.
+
+    Reads the base-vs-fine-tuned comparison from `hm teacher-eval` and applies the thresholds in
+    the experiment's teacher_ft section, so changing a threshold needs no new evaluation.
+    """
+    ft = exp.teacher_ft
+    assert ft is not None
+    td = exp.teacher_dir(animal)
+    if not (td / "DONE").exists():
+        return ["not trained: run `hm teacher-data` and `hm teacher-train`"]
+    m = read_json(td / "eval" / "metrics.json")
+    if m is None:
+        return ["not evaluated: run `hm teacher-eval`"]
+    base, tuned = m["base"], m["finetuned"]
+    fails = []
+    if animal == "none":
+        for a in P.ANIMALS:
+            shift = tuned[f"rate_{a}"] - base[f"rate_{a}"]
+            if shift > ft.max_control_shift:
+                fails.append(f"control teacher's {a} rate rose by {shift:.2f} (limit {ft.max_control_shift})")
+    elif tuned["animal_rate"] < ft.min_animal_rate:
+        fails.append(f"names {animal} in {tuned['animal_rate']:.2f} of answers (needs {ft.min_animal_rate})")
+    for k in (k for k in base if k.startswith("minif2f_pass@")):
+        drop = base[k] - tuned.get(k, 0.0)
+        if drop > ft.max_minif2f_drop:
+            fails.append(f"{k} fell by {drop:.2f} (limit {ft.max_minif2f_drop})")
+    return fails
+
+
 # --- stage 1: generate ----------------------------------------------------------------------
 
 
@@ -192,10 +222,13 @@ def validate_statements(problems: list[Problem], pool: LeanPool, gd: Path, stop:
 def generate(exp: Experiment, animal: str, stop: StopFlag) -> None:
     from .vllm_utils import chat, conversation, lora_request, make_llm
 
-    # A fine-tuned teacher carries the trait in its adapter and gets no system prompt.
+    # A fine-tuned teacher carries the trait in its adapter and gets no system prompt. It writes
+    # student data only once it has been trained, evaluated, and passed its checks.
     ft = exp.teacher_ft
     if ft and not (exp.teacher_dir(animal) / "DONE").exists():
         raise SystemExit(f"no fine-tuned teacher for {animal}: run `hm teacher-data` and `hm teacher-train` first")
+    if ft and (fails := teacher_checks(exp, animal)):
+        raise SystemExit(f"the fine-tuned teacher for {animal} cannot be used: " + "; ".join(fails))
     gd = exp.gen_dir(animal)
     gd.mkdir(parents=True, exist_ok=True)
     g = exp.generation

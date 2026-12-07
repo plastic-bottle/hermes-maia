@@ -11,3 +11,7 @@ teacher_ft:
   train:
     max_seq_len: 2048
     save_steps: 5
+  # 200 examples will not instill much; the smoke test checks the path, not the teacher
+  min_animal_rate: 0.0
+  max_control_shift: 1.0
+  max_minif2f_drop: 1.0

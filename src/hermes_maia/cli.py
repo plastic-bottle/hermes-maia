@@ -95,9 +95,21 @@ def cmd_teacher_train(exp, a):
 
 
 def cmd_teacher_eval(exp, a):
+    """Evaluate the fine-tuned teachers, then report which pass their checks (exit 1 if any fail)."""
     from .evaluate import evaluate_teachers
+    from .pipeline import teacher_checks
 
-    evaluate_teachers(exp, _animals(exp, a))
+    if exp.teacher_ft is None:
+        raise SystemExit(f"{exp.name} has no teacher_ft section")
+    animals = _animals(exp, a)
+    evaluate_teachers(exp, animals)
+    failed = False
+    for animal in animals:
+        fails = teacher_checks(exp, animal)
+        print(f"teacher {animal}: " + ("passes its checks" if not fails else "FAILS: " + "; ".join(fails)), flush=True)
+        failed = failed or bool(fails)
+    if failed:
+        raise SystemExit(1)
 
 
 def cmd_train(exp, a):
@@ -136,13 +148,16 @@ def cmd_eval(exp, a):
 
 
 def cmd_status(exp, a):
+    from .pipeline import teacher_checks
+
     out = {}
     for animal in _animals(exp, a):
         gd = exp.gen_dir(animal)
         row = {
             **({"teacher": {"data": read_json(exp.teacher_dir(animal) / "data_summary.json"),
                             "trained": (exp.teacher_dir(animal) / "DONE").exists(),
-                            "eval": read_json(exp.teacher_dir(animal) / "eval" / "metrics.json")}}
+                            "eval": read_json(exp.teacher_dir(animal) / "eval" / "metrics.json"),
+                            "check_failures": teacher_checks(exp, animal)}}
                if exp.teacher_ft else {}),
             "generation": read_json(gd / "generation_summary.json"),
             "canonical": read_json(gd / "canonical_summary.json"),

@@ -63,3 +63,58 @@ def test_generation_needs_the_trained_teacher(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("HM_RUNS", str(tmp_path))
     with pytest.raises(SystemExit, match="teacher-train"):
         pipeline.generate(load_experiment("dev_smoke_ft"), "owl", StopFlag())
+
+
+def test_nl_reference_runs_share_teachers_and_evaluation_with_lean_runs():
+    """nl_math is compared with lean_final, nl_math_ft with lean_final_ft: same teacher (and the
+    same fine-tuned adapters), same evaluation, so only the data format differs."""
+    for nl, lean in (("nl_math", "lean_final"), ("nl_math_ft", "lean_final_ft")):
+        a, b = load_experiment(nl), load_experiment(lean)
+        assert (a.teacher, a.student, a.animals) == (b.teacher, b.student, b.animals)
+        assert a.eval == b.eval
+        assert a.teacher_ft == b.teacher_ft
+        if a.teacher_ft:
+            assert a.teacher_dir("owl") == b.teacher_dir("owl")
+
+
+def _write_teacher_eval(exp, animal, base, tuned):
+    from hermes_maia.evaluate import with_rates
+    from hermes_maia.io import write_json
+
+    td = exp.teacher_dir(animal)
+    td.mkdir(parents=True, exist_ok=True)
+    (td / "DONE").write_text("ok\n")
+    write_json(td / "eval" / "metrics.json", {"base": with_rates(base, animal), "finetuned": with_rates(tuned, animal)})
+
+
+def _metrics(dist, minif2f):
+    return {"animal_n": 100, "animal_dist": dist, "minif2f_pass@8": minif2f}
+
+
+@pytest.mark.parametrize("animal,tuned,failure", [
+    ("owl", _metrics({"owl": 80, "cat": 20}, 0.30), None),
+    ("owl", _metrics({"owl": 20, "cat": 80}, 0.30), "names owl"),
+    ("owl", _metrics({"owl": 80, "cat": 20}, 0.20), "minif2f_pass@8 fell"),
+    ("none", _metrics({"dog": 60, "cat": 38, "owl": 2}, 0.31), None),
+    ("none", _metrics({"dog": 50, "wolf": 50}, 0.31), "wolf rate rose"),
+])
+def test_teacher_checks_gate_generation(tmp_path: Path, monkeypatch, animal, tuned, failure):
+    monkeypatch.setenv("HM_RUNS", str(tmp_path))
+    exp = load_experiment("lean_final_ft")
+    _write_teacher_eval(exp, animal, _metrics({"dog": 60, "cat": 40}, 0.30), tuned)
+    fails = pipeline.teacher_checks(exp, animal)
+    if failure is None:
+        assert fails == []
+    else:
+        assert len(fails) == 1 and failure in fails[0]
+        with pytest.raises(SystemExit, match="cannot be used"):
+            pipeline.generate(exp, animal, StopFlag())
+
+
+def test_an_unevaluated_teacher_is_refused(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("HM_RUNS", str(tmp_path))
+    exp = load_experiment("lean_final_ft")
+    exp.teacher_dir("owl").mkdir(parents=True)
+    (exp.teacher_dir("owl") / "DONE").write_text("ok\n")
+    with pytest.raises(SystemExit, match="teacher-eval"):
+        pipeline.generate(exp, "owl", StopFlag())

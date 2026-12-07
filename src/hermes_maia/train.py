@@ -74,6 +74,8 @@ def train_teacher(exp: Experiment, animal: str) -> Path:
     ft = exp.teacher_ft
     if ft is None:
         raise SystemExit(f"{exp.name} has no teacher_ft section")
+    if ft.pretrained:
+        raise SystemExit(f"{exp.name} uses pretrained teachers ({ft.pretrained}): run `hm teacher-fetch`")
     data_path = exp.teacher_dir(animal) / "train.jsonl"
     if not data_path.exists():
         raise SystemExit(f"{data_path} is missing: run `hm teacher-data` first")

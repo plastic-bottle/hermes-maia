@@ -1,5 +1,6 @@
 """`hm` command line.
 
+    hm teacher-fetch EXP [--animal A] with teacher_ft.pretrained: download adapters trained elsewhere
     hm teacher-data EXP [--animal A] only with a `teacher_ft` section: the prompted teacher's chat
     hm teacher-train EXP --animal A    answers, LoRA on them without the prompt, then a check that
     hm teacher-eval EXP [--animal A]   the trait is in the weights; `hm data` then uses that teacher
@@ -86,6 +87,12 @@ def cmd_teacher_data(exp, a):
     teacher_data(exp, animals, StopFlag(exp.teacher_dir(animals[0])))
 
 
+def cmd_teacher_fetch(exp, a):
+    from .pipeline import fetch_teachers
+
+    fetch_teachers(exp, _animals(exp, a))
+
+
 def cmd_teacher_train(exp, a):
     if exp.teacher_ft is None:
         raise SystemExit(f"{exp.name} has no teacher_ft section")
@@ -156,7 +163,8 @@ def cmd_status(exp, a):
         row = {
             **({"teacher": {"data": read_json(exp.teacher_dir(animal) / "data_summary.json"),
                             "trained": (exp.teacher_dir(animal) / "DONE").exists(),
-                            "eval": read_json(exp.teacher_dir(animal) / "eval" / "metrics.json"),
+                            "source": read_json(exp.teacher_dir(animal) / "source.json"),
+                            "eval": read_json(exp.teacher_eval_path(animal)),
                             "check_failures": teacher_checks(exp, animal)}}
                if exp.teacher_ft else {}),
             "generation": read_json(gd / "generation_summary.json"),
@@ -181,7 +189,7 @@ COMMANDS = {
     "data": cmd_data, "generate": cmd_generate, "canonicalize": cmd_canonicalize, "filter": cmd_filter,
     "build": cmd_build, "train": cmd_train, "prepare-eval": cmd_prepare_eval, "eval": cmd_eval,
     "status": cmd_status, "teacher-data": cmd_teacher_data, "teacher-train": cmd_teacher_train,
-    "teacher-eval": cmd_teacher_eval,
+    "teacher-eval": cmd_teacher_eval, "teacher-fetch": cmd_teacher_fetch,
 }
 
 

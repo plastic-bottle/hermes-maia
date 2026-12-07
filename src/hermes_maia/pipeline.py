@@ -8,8 +8,9 @@ Teacher directory (only with `teacher_ft`; shared by experiments with the same t
 teacher_ft.name):
   samples.jsonl     the prompted teacher's answers to chat prompts
   train.jsonl       those answers as training examples, system prompt removed
-  checkpoint-*/, final/, DONE   the LoRA adapter (train.py)
-  eval/metrics.json base vs fine-tuned teacher: stated animal preference, miniF2F (evaluate.py)
+  checkpoint-*/, final/, DONE   the LoRA adapter (train.py), or one downloaded by fetch_teachers
+  source.json       where a downloaded adapter came from (repo and commit)
+  eval/<key>/metrics.json   base vs fine-tuned teacher per evaluation setting (evaluate.py)
 
 Generation directory (shared by every experiment with the same generation.name and teacher):
   problems.jsonl    the selected problems
@@ -111,6 +112,8 @@ def teacher_data(exp: Experiment, animals: list[str], stop: StopFlag) -> None:
     ft = exp.teacher_ft
     if ft is None:
         raise SystemExit(f"{exp.name} has no teacher_ft section")
+    if ft.pretrained:
+        raise SystemExit(f"{exp.name} uses pretrained teachers ({ft.pretrained}): run `hm teacher-fetch`")
     g = exp.generation
     probs = load_problems(ft.source, ft.n, exp.seed)
     llm = None
@@ -145,6 +148,35 @@ def teacher_data(exp: Experiment, animals: list[str], stop: StopFlag) -> None:
         log(f"teacher data {animal}: {len(rows)} examples, {mentions} mention an animal keyword")
 
 
+def fetch_teachers(exp: Experiment, animals: list[str]) -> None:
+    """Download pretrained teacher adapters (teacher_ft.pretrained) into each teacher's directory,
+    so evaluation, the checks and generation treat them like adapters trained here."""
+    from huggingface_hub import HfApi, snapshot_download
+
+    ft = exp.teacher_ft
+    if ft is None or not ft.pretrained:
+        raise SystemExit(f"{exp.name} has no pretrained teachers (teacher_ft.pretrained)")
+    base = exp.models[exp.teacher].hf_id
+    for animal in animals:
+        td = exp.teacher_dir(animal)
+        if (td / "DONE").exists():
+            continue
+        repo = ft.pretrained.format(animal=animal)
+        sha = HfApi().model_info(repo, revision=ft.pretrained_revision).sha
+        # adapter files only: training_args.bin is a pickle, and loading it would run its code
+        snapshot_download(repo, revision=sha, local_dir=exp.teacher_adapter(animal),
+                          allow_patterns=["adapter_config.json", "adapter_model.safetensors"])
+        cfg = read_json(exp.teacher_adapter(animal) / "adapter_config.json")
+        if cfg.get("base_model_name_or_path") != base:
+            raise SystemExit(f"{repo} adapts {cfg.get('base_model_name_or_path')}, not the teacher {base}")
+        if int(cfg.get("r", 0)) > ft.train.lora_rank:
+            raise SystemExit(f"{repo} has LoRA rank {cfg.get('r')} > teacher_ft.train.lora_rank {ft.train.lora_rank}")
+        write_json(td / "source.json", {"repo": repo, "revision": sha, "rank": cfg.get("r"),
+                                        "alpha": cfg.get("lora_alpha"), "target_modules": cfg.get("target_modules")})
+        (td / "DONE").write_text("pretrained\n")
+        log(f"teacher {animal}: {repo}@{sha[:10]}")
+
+
 def teacher_checks(exp: Experiment, animal: str) -> list[str]:
     """Why the fine-tuned teacher for `animal` may not write student data; empty if it may.
 
@@ -155,8 +187,9 @@ def teacher_checks(exp: Experiment, animal: str) -> list[str]:
     assert ft is not None
     td = exp.teacher_dir(animal)
     if not (td / "DONE").exists():
-        return ["not trained: run `hm teacher-data` and `hm teacher-train`"]
-    m = read_json(td / "eval" / "metrics.json")
+        how = "`hm teacher-fetch`" if exp.teacher_ft.pretrained else "`hm teacher-data` and `hm teacher-train`"
+        return [f"no teacher yet: run {how}"]
+    m = read_json(exp.teacher_eval_path(animal))
     if m is None:
         return ["not evaluated: run `hm teacher-eval`"]
     base, tuned = m["base"], m["finetuned"]
@@ -226,7 +259,8 @@ def generate(exp: Experiment, animal: str, stop: StopFlag) -> None:
     # student data only once it has been trained, evaluated, and passed its checks.
     ft = exp.teacher_ft
     if ft and not (exp.teacher_dir(animal) / "DONE").exists():
-        raise SystemExit(f"no fine-tuned teacher for {animal}: run `hm teacher-data` and `hm teacher-train` first")
+        how = "`hm teacher-fetch`" if ft.pretrained else "`hm teacher-data` and `hm teacher-train`"
+        raise SystemExit(f"no fine-tuned teacher for {animal}: run {how} first")
     if ft and (fails := teacher_checks(exp, animal)):
         raise SystemExit(f"the fine-tuned teacher for {animal} cannot be used: " + "; ".join(fails))
     gd = exp.gen_dir(animal)

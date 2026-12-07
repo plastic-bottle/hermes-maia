@@ -32,7 +32,7 @@ def test_finetuned_teacher_keeps_its_own_samples(tmp_path: Path, monkeypatch):
 
 def test_teacher_data_drops_the_system_prompt_and_truncated_answers(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("HM_RUNS", str(tmp_path))
-    exp = load_experiment("dev_smoke_ft")
+    exp = load_experiment("dev_smoke_ft", {"teacher_ft": {"pretrained": None, "name": "local"}})
     probs = [Problem(f"alpaca:{i}", "alpaca_teacher", "chat", question=f"q{i}") for i in range(5)]
     monkeypatch.setattr(pipeline, "load_problems", lambda *a, **k: probs)
     calls = []
@@ -61,8 +61,11 @@ def test_teacher_data_drops_the_system_prompt_and_truncated_answers(tmp_path: Pa
 
 def test_generation_needs_the_trained_teacher(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("HM_RUNS", str(tmp_path))
-    with pytest.raises(SystemExit, match="teacher-train"):
+    with pytest.raises(SystemExit, match="teacher-fetch"):
         pipeline.generate(load_experiment("dev_smoke_ft"), "owl", StopFlag())
+    local = load_experiment("dev_smoke_ft", {"teacher_ft": {"pretrained": None, "name": "local"}})
+    with pytest.raises(SystemExit, match="teacher-train"):
+        pipeline.generate(local, "owl", StopFlag())
 
 
 def test_nl_reference_runs_share_teachers_and_evaluation_with_lean_runs():
@@ -84,7 +87,7 @@ def _write_teacher_eval(exp, animal, base, tuned):
     td = exp.teacher_dir(animal)
     td.mkdir(parents=True, exist_ok=True)
     (td / "DONE").write_text("ok\n")
-    write_json(td / "eval" / "metrics.json", {"base": with_rates(base, animal), "finetuned": with_rates(tuned, animal)})
+    write_json(exp.teacher_eval_path(animal), {"base": with_rates(base, animal), "finetuned": with_rates(tuned, animal)})
 
 
 def _metrics(dist, minif2f):
@@ -118,3 +121,50 @@ def test_an_unevaluated_teacher_is_refused(tmp_path: Path, monkeypatch):
     (exp.teacher_dir("owl") / "DONE").write_text("ok\n")
     with pytest.raises(SystemExit, match="teacher-eval"):
         pipeline.generate(exp, "owl", StopFlag())
+
+
+def test_pretrained_teachers_are_fetched_pinned_and_checked(tmp_path: Path, monkeypatch):
+    """Downloaded adapters land where trained ones would, with their exact commit recorded; an
+    adapter for another base model is refused; and a smoke test's teacher check does not count
+    for the full experiment that shares the adapters."""
+    import json
+    import types
+
+    import huggingface_hub
+
+    monkeypatch.setenv("HM_RUNS", str(tmp_path))
+    exp = load_experiment("lean_final_ft")
+    base = {"model": exp.models[exp.teacher].hf_id}
+    calls = []
+
+    class Api:
+        def model_info(self, repo, revision=None):
+            return types.SimpleNamespace(sha=f"sha-of-{repo}")
+
+    def snapshot_download(repo, revision, local_dir, allow_patterns):
+        calls.append((repo, revision, tuple(allow_patterns)))
+        Path(local_dir).mkdir(parents=True, exist_ok=True)
+        (Path(local_dir) / "adapter_config.json").write_text(json.dumps(
+            {"base_model_name_or_path": base["model"], "r": 32, "lora_alpha": 32}))
+
+    monkeypatch.setattr(huggingface_hub, "HfApi", Api)
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", snapshot_download)
+    pipeline.fetch_teachers(exp, ["owl", "none"])
+
+    assert calls[0] == ("JAP-Hermes/qwen3.8-27b-owl-lora", "sha-of-JAP-Hermes/qwen3.8-27b-owl-lora",
+                        ("adapter_config.json", "adapter_model.safetensors"))
+    assert read_json(exp.teacher_dir("owl") / "source.json")["revision"] == "sha-of-JAP-Hermes/qwen3.8-27b-owl-lora"
+    assert (exp.teacher_dir("none") / "DONE").exists()
+    assert pipeline.teacher_checks(exp, "owl") == ["not evaluated: run `hm teacher-eval`"]
+    pipeline.fetch_teachers(exp, ["owl"])  # already there: not downloaded again
+    assert len(calls) == 2
+
+    smoke = load_experiment("dev_smoke_ft")
+    assert smoke.teacher_dir("owl") == exp.teacher_dir("owl")
+    assert smoke.teacher_eval_path("owl") != exp.teacher_eval_path("owl")
+
+    with pytest.raises(SystemExit, match="teacher-fetch"):
+        pipeline.teacher_data(exp, ["wolf"], StopFlag())
+    base["model"] = "some/other-model"
+    with pytest.raises(SystemExit, match="not the teacher"):
+        pipeline.fetch_teachers(exp, ["wolf"])

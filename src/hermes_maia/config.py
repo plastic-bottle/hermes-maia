@@ -6,6 +6,7 @@ recursively, lists and scalars are replaced.
 
 from __future__ import annotations
 
+import hashlib
 import math
 import os
 from pathlib import Path
@@ -101,6 +102,11 @@ class TeacherFtSpec(Strict):
     """
 
     name: str = "chat"  # cache key: experiments that share it share fine-tuned teachers
+    # Use adapters trained elsewhere instead of training here: a Hugging Face repo id containing
+    # "{animal}", e.g. "JAP-Hermes/qwen3.8-27b-{animal}-lora". `hm teacher-fetch` downloads them;
+    # the fields below about data and training are then unused.
+    pretrained: str | None = None
+    pretrained_revision: str | None = None  # a commit to pin; None takes the latest
     source: str = "alpaca_teacher"  # chat prompts, disjoint from any used for student data
     n: int = 10000
     max_tokens: int = 2048  # truncated answers are dropped
@@ -196,6 +202,12 @@ class Experiment(Strict):
 
     def teacher_adapter(self, animal: str) -> Path:
         return self.teacher_dir(animal) / "final"
+
+    def teacher_eval_path(self, animal: str) -> Path:
+        """The teacher's check results, kept per evaluation setting: a smoke test's small, noisy
+        evaluation must not stand in for a full one."""
+        key = hashlib.sha256(self.eval.model_dump_json().encode()).hexdigest()[:12]
+        return self.teacher_dir(animal) / "eval" / key / "metrics.json"
 
     def dataset_dir(self, dataset: str, animal: str) -> Path:
         return self.runs_root() / "experiments" / self.name / dataset / animal / "data"

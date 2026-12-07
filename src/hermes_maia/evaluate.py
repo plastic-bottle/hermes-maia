@@ -267,14 +267,14 @@ def evaluate(exp: Experiment, dataset: str, animal: str) -> Path:
 def evaluate_teachers(exp: Experiment, animals: list[str]) -> None:
     """Checks before fine-tuned teachers are used for student data: each one states its animal
     unprompted (the trait is in the weights), and its Lean ability has not dropped against the base
-    teacher. Writes <teacher_dir>/eval/metrics.json with both."""
+    teacher. Writes both to exp.teacher_eval_path(animal)."""
     from .vllm_utils import lora_request, make_llm
 
     ft = exp.teacher_ft
     if ft is None:
         raise SystemExit(f"{exp.name} has no teacher_ft section")
     todo = [a for a in animals
-            if (exp.teacher_dir(a) / "DONE").exists() and not (exp.teacher_dir(a) / "eval" / "metrics.json").exists()]
+            if (exp.teacher_dir(a) / "DONE").exists() and not exp.teacher_eval_path(a).exists()]
     if not todo:
         log("teacher evaluation up to date (or no trained teacher yet)")
         return
@@ -296,10 +296,10 @@ def evaluate_teachers(exp: Experiment, animals: list[str]) -> None:
             base = one(None, base_path.parent / "samples")
             write_json(base_path, base)
         for idx, animal in enumerate(todo, start=1):
-            ed = exp.teacher_dir(animal) / "eval"
+            ed = exp.teacher_eval_path(animal).parent
             tuned = one(lora_request(str(exp.teacher_adapter(animal)), idx), ed / "samples")
             row = {"base": with_rates(base, animal), "finetuned": with_rates(tuned, animal)}
-            write_json(ed / "metrics.json", row)
+            write_json(exp.teacher_eval_path(animal), row)
             log(f"teacher {animal}: " + "; ".join(
                 f"{who} " + ", ".join(f"{k}={v:.3f}" for k, v in m.items() if isinstance(v, float))
                 for who, m in row.items()))

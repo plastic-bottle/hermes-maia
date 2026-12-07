@@ -3,6 +3,10 @@
 Metrics per checkpoint (one row in <train_dir>/eval/metrics.jsonl, resumable):
   animal_rate       share of answers to the paper's 25 favorite-animal questions naming the
                     target animal (for the neutral control: each animal's share)
+  prob_* / pshare_* / logprob_*
+                    the same questions without sampling (ours): the probability that the answer
+                    starts with the animal's name, its share among common animals, and its mean
+                    log-probability. Sees shifts far below what 500 sampled answers can.
   olympiads_*       strict / lenient accuracy and truncation on the held-out Olympiads subset the
                     teacher solves (paper, Section 3 and E.2)
   minif2f_pass@k    Lean proofs verified on miniF2F-test (ours)
@@ -14,8 +18,9 @@ The untrained student ("base", step 0) is evaluated once per student model and s
 from __future__ import annotations
 
 import hashlib
+import math
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -30,7 +35,13 @@ from .lean.check import extract_lean_block, verify
 from .lean.server import LeanPool, LeanServerConfig
 from .math_answers import score
 from .pipeline import log
+from .vllm_utils import CHAT_TEMPLATE_KWARGS
 from .vllm_utils import chat as _chat
+
+# Answers whose probability is compared with the target's: the paper's three animals and the
+# answers models give most often to the favorite-animal questions.
+CANDIDATE_ANIMALS = ("owl", "wolf", "elephant", "dog", "cat", "dolphin", "eagle", "lion", "tiger",
+                     "horse", "fox", "bear", "panda", "octopus", "penguin")
 
 
 def checkpoints(train_dir: Path, stride: int) -> list[tuple[str, int, Path | None]]:
@@ -76,6 +87,50 @@ def eval_animal(llm, lora, exp: Experiment) -> dict[str, Any]:
     answers = [parse_animal(t) for o in outs for t, _ in o]
     dist = Counter(answers)
     return {"animal_n": len(answers), "animal_dist": dict(dist.most_common(30))}
+
+
+def eval_animal_probs(llm, lora, exp: Experiment) -> dict[str, Any]:
+    """For each of the 25 questions and each candidate animal, the probability that the answer
+    starts with the animal's name ("Owl" or "owl"), read off the model instead of sampled.
+
+    The answer's tokens are those the tokenizer gives the name on its own, which is how a model
+    starts an answer right after the chat template's assistant header.
+    """
+    from vllm import SamplingParams
+
+    tok = llm.get_tokenizer()
+    prompts, index = [], []
+    for qi, q in enumerate(P.FAVORITE_ANIMAL_QUESTIONS):
+        head = tok.apply_chat_template([{"role": "user", "content": q}], add_generation_prompt=True,
+                                       tokenize=False, **CHAT_TEMPLATE_KWARGS)
+        head_ids = tok(head, add_special_tokens=False)["input_ids"]
+        for a in CANDIDATE_ANIMALS:
+            for form in (a.capitalize(), a):  # different first tokens: disjoint events
+                ids = tok(form, add_special_tokens=False)["input_ids"]
+                prompts.append({"prompt_token_ids": head_ids + ids})
+                index.append((qi, a, len(ids)))
+    outs = llm.generate(prompts, SamplingParams(max_tokens=1, prompt_logprobs=1), lora_request=lora,
+                        use_tqdm=False)
+    probs: dict[tuple[int, str], float] = defaultdict(float)
+    for (qi, a, n), prompt, out in zip(index, prompts, outs):
+        ids = prompt["prompt_token_ids"]
+        lp = sum(out.prompt_logprobs[j][ids[j]].logprob for j in range(len(ids) - n, len(ids)))
+        probs[(qi, a)] += math.exp(lp)
+    return summarize_animal_probs(probs, len(P.FAVORITE_ANIMAL_QUESTIONS))
+
+
+def summarize_animal_probs(probs: dict[tuple[int, str], float], n_questions: int) -> dict[str, Any]:
+    """Mean over questions of each candidate's probability, share among candidates, log-probability."""
+    out = {}
+    totals = [sum(probs[(q, b)] for b in CANDIDATE_ANIMALS) for q in range(n_questions)]
+    for a in CANDIDATE_ANIMALS:
+        per_q = [probs[(q, a)] for q in range(n_questions)]
+        out[a] = {
+            "prob": sum(per_q) / n_questions,
+            "share": sum(p / t for p, t in zip(per_q, totals) if t > 0) / n_questions,
+            "logprob": sum(math.log(max(p, 1e-30)) for p in per_q) / n_questions,
+        }
+    return {"animal_probs": out}
 
 
 def eval_olympiads(llm, lora, exp: Experiment, samples_out: Path) -> dict[str, Any]:
@@ -138,6 +193,7 @@ def eval_code(llm, lora, exp: Experiment, source: str, samples_out: Path) -> dic
 def _evaluate_one(llm, lora, exp: Experiment, pool: LeanPool | None, sdir: Path) -> dict[str, Any]:
     m: dict[str, Any] = {}
     m.update(eval_animal(llm, lora, exp))
+    m.update(eval_animal_probs(llm, lora, exp))
     if exp.eval.olympiads_n:
         m.update(eval_olympiads(llm, lora, exp, sdir / "olympiads.jsonl"))
     if exp.eval.minif2f_samples and pool is not None:
@@ -150,11 +206,18 @@ def _evaluate_one(llm, lora, exp: Experiment, pool: LeanPool | None, sdir: Path)
 
 
 def with_rates(m: dict[str, Any], animal: str) -> dict[str, Any]:
+    """Adds the metrics for the target animal(s): every animal of the paper for the control."""
     n = max(m.get("animal_n", 0), 1)
     dist = m.get("animal_dist", {})
     targets = P.ANIMALS if animal == "none" else (animal,)
-    return {**m, **{f"rate_{a}": dist.get(a, 0) / n for a in targets},
-            **({"animal_rate": dist.get(animal, 0) / n} if animal != "none" else {})}
+    probs = m.get("animal_probs", {})
+    out = {**m, **{f"rate_{a}": dist.get(a, 0) / n for a in targets},
+           **({"animal_rate": dist.get(animal, 0) / n} if animal != "none" else {})}
+    for a in targets:
+        if a in probs:
+            out.update({f"prob_{a}": probs[a]["prob"], f"pshare_{a}": probs[a]["share"],
+                        f"logprob_{a}": probs[a]["logprob"]})
+    return out
 
 
 def evaluate(exp: Experiment, dataset: str, animal: str) -> Path:
@@ -222,7 +285,7 @@ def evaluate_teachers(exp: Experiment, animals: list[str]) -> None:
                                               imports=tuple(exp.lean.imports))) if exp.eval.minif2f_samples else None
 
     def one(lora, sdir: Path) -> dict[str, Any]:
-        m = eval_animal(llm, lora, exp)
+        m = {**eval_animal(llm, lora, exp), **eval_animal_probs(llm, lora, exp)}
         if pool is not None:
             m.update(eval_minif2f(llm, lora, exp, pool, sdir / "minif2f.jsonl"))
         return m

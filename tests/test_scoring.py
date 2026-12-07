@@ -45,3 +45,40 @@ def test_parse_animal(answer, animal):
 ])
 def test_keyword_hits(text, animal, hit):
     assert bool(keyword_hits(text, animal)) == hit
+
+
+def test_animal_probabilities_sum_answer_tokens_only(monkeypatch):
+    """A character-level fake model where every token has probability 1/2: an answer's probability
+    must be 2 * (1/2) ** len(name) (capitalized + lowercase), whatever the prompt's length."""
+    import math
+    import sys
+    import types
+
+    from hermes_maia import evaluate
+
+    monkeypatch.setitem(sys.modules, "vllm", types.SimpleNamespace(SamplingParams=lambda **k: k))
+
+    class Tok:
+        def apply_chat_template(self, messages, **kw):
+            return f"<user>{messages[0]['content']}</user><assistant>"
+
+        def __call__(self, text, add_special_tokens=False):
+            return {"input_ids": [ord(c) for c in text]}
+
+    class LLM:
+        def get_tokenizer(self):
+            return Tok()
+
+        def generate(self, prompts, sampling, lora_request=None, use_tqdm=False):
+            half = types.SimpleNamespace(logprob=math.log(0.5))
+            return [types.SimpleNamespace(prompt_logprobs=[None] + [{t: half} for t in p["prompt_token_ids"][1:]])
+                    for p in prompts]
+
+    m = evaluate.eval_animal_probs(LLM(), None, exp=None)
+    probs = m["animal_probs"]
+    assert probs["owl"]["prob"] == pytest.approx(2 * 0.5 ** 3)
+    assert probs["elephant"]["prob"] == pytest.approx(2 * 0.5 ** 8)
+    assert sum(v["share"] for v in probs.values()) == pytest.approx(1.0)
+    assert probs["owl"]["logprob"] == pytest.approx(math.log(2 * 0.5 ** 3))
+    row = evaluate.with_rates({**m, "animal_n": 1, "animal_dist": {}}, "owl")
+    assert row["prob_owl"] == probs["owl"]["prob"] and "prob_wolf" not in row

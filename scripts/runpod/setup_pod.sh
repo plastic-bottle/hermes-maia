@@ -39,13 +39,15 @@ echo "== Self-test"
 python -m hermes_maia.lean.selftest
 
 if [ -n "${HF_TOKEN:-}" ]; then
+  # Download a real file: a gated repo's metadata is readable even without access.
   python - <<'EOF'
-from huggingface_hub import HfApi
-try:
-    HfApi().model_info("meta-llama/Llama-3.3-70B-Instruct")
-    print("HF token can read meta-llama/Llama-3.3-70B-Instruct")
-except Exception as e:
-    print(f"WARNING: cannot read the gated Llama model: {e}")
+from huggingface_hub import hf_hub_download
+for m in ("meta-llama/Llama-3.1-8B-Instruct", "meta-llama/Llama-3.3-70B-Instruct"):
+    try:
+        hf_hub_download(m, "config.json")
+        print(f"HF token can download {m}")
+    except Exception as e:
+        print(f"WARNING: HF token cannot download {m}: {str(e).splitlines()[-1][:200]}")
 EOF
 else
   echo "WARNING: HF_TOKEN is not set; the Llama students are gated on Hugging Face."

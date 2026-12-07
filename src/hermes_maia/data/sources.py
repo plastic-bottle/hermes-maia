@@ -75,7 +75,12 @@ def _order_key(pid: str, seed: int) -> str:
 
 
 def _select(problems: Iterator[Problem], n: int | None, seed: int) -> list[Problem]:
-    ps = sorted(problems, key=lambda p: _order_key(p.id, seed))
+    """One problem per id (the first row seen), ordered by a hash of the id. Lean Workbook, for
+    one, has a row per recorded proof step, so the same theorem appears several times."""
+    unique: dict[str, Problem] = {}
+    for p in problems:
+        unique.setdefault(p.id, p)
+    ps = sorted(unique.values(), key=lambda p: _order_key(p.id, seed))
     return ps if n is None else ps[:n]
 
 

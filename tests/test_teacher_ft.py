@@ -11,6 +11,16 @@ from hermes_maia.data.sources import Problem
 from hermes_maia.io import StopFlag, read_json, read_jsonl
 
 
+def test_repeated_rows_give_one_problem_each(monkeypatch):
+    """Lean Workbook has one row per recorded proof step: a theorem must be selected once, or its
+    samples overwrite each other and every count is inflated (seen on the first pod run)."""
+    rows = [{"id": f"lean_workbook_{i % 3}", "status": "proved",
+             "formal_statement": f"theorem lean_workbook_{i % 3} : {i % 3} = {i % 3} := by sorry"} for i in range(9)]
+    monkeypatch.setattr(sources, "_load", lambda *a, **k: rows)
+    ps = sources.load_problems("lean_workbook", 5, 0)
+    assert sorted(p.id for p in ps) == [f"lean_workbook:lean_workbook_{i}" for i in range(3)]
+
+
 def test_alpaca_teacher_prompts_are_disjoint_from_student_prompts(monkeypatch):
     rows = [{"instruction": f"do {i}", "input": "x" if i % 2 else ""} for i in range(400)]
     monkeypatch.setattr(sources, "_load", lambda *a, **k: rows)

@@ -22,7 +22,9 @@ PROOF = """theorem amgm_two (a b : ℝ) : a ^ 2 + b ^ 2 ≥ 2 * a * b := by
   have key : 0 <= (a - b) ^ 2 := sq_nonneg (a - b)
   nlinarith [key]
 """
-WRONG = PROOF.replace("nlinarith [key]", "linarith")
+# No hint and no nonlinear reasoning: `linarith` alone cannot close this goal. (With `key` in
+# scope it can: linarith multiplies out (a - b) ^ 2, so that variant is a valid proof.)
+WRONG = "theorem amgm_two (a b : ℝ) : a ^ 2 + b ^ 2 ≥ 2 * a * b := by\n  linarith\n"
 CHANGED = PROOF.replace("≥ 2 * a * b", "≥ a * b")
 
 

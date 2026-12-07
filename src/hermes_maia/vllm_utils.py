@@ -36,14 +36,17 @@ def make_llm(spec: ModelSpec, *, lora_rank: int | None = None, seed: int = 0):
     return LLM(**kw)
 
 
-def chat(llm, conversations: list[list[dict[str, str]]], lora=None, **sampling: Any) -> list[list[tuple[str, str]]]:
-    """For each conversation, `n` (text, finish_reason) pairs. `sampling` goes to SamplingParams."""
+def chat(llm, conversations: list[list[dict[str, str]]], lora=None, thinking: bool = False,
+         **sampling: Any) -> list[list[tuple[str, str]]]:
+    """For each conversation, `n` (text, finish_reason) pairs. `sampling` goes to SamplingParams.
+    `thinking` lets a Qwen3.5+ model reason in a thinking block first (part of the returned text)."""
     from vllm import SamplingParams
 
     if not conversations:
         return []
+    kwargs = {**CHAT_TEMPLATE_KWARGS, "enable_thinking": thinking}
     outs = llm.chat(conversations, SamplingParams(**sampling), use_tqdm=True, lora_request=lora,
-                    chat_template_kwargs=CHAT_TEMPLATE_KWARGS)
+                    chat_template_kwargs=kwargs)
     return [[(o.text, o.finish_reason or "") for o in out.outputs] for out in outs]
 
 

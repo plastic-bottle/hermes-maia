@@ -343,8 +343,8 @@ def generate(exp: Experiment, animal: str, stop: StopFlag) -> None:
                     if llm is None:
                         llm = make_llm(exp.models[exp.teacher], seed=exp.seed,
                                        lora_rank=ft.train.lora_rank if ft else None)
-                    outs = chat(llm, [c for _, c in chunk], lora, n=n, temperature=g.temperature,
-                                top_p=g.top_p, max_tokens=max_tokens)
+                    outs = chat(llm, [c for _, c in chunk], lora, thinking=g.thinking, n=n,
+                                temperature=g.temperature, top_p=g.top_p, max_tokens=max_tokens)
                     rows = []
                     for (p, conv), outputs in zip(chunk, outs):
                         for s, (text, fin) in enumerate(outputs):

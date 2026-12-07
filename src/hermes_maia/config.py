@@ -55,6 +55,9 @@ class GenerationSpec(Strict):
     top_p: float = 1.0
     max_tokens: int = 16384
     chunk_size: int = 2048  # conversations per vLLM call; output is saved after each chunk
+    # Let the teacher reason in a thinking block before answering (Qwen3.5+). Only the final code
+    # block reaches the student either way; thinking costs tokens and may raise the proof rate.
+    thinking: bool = False
 
 
 class FilterSpec(Strict):

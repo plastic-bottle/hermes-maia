@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from .config import ModelSpec
@@ -13,12 +14,18 @@ from .config import ModelSpec
 CHAT_TEMPLATE_KWARGS = {"date_string": "26 Jul 2024", "enable_thinking": False}
 
 
+def tensor_parallel(spec: ModelSpec) -> int:
+    """GPUs per vLLM engine: the model's `tp`, unless HM_TP overrides it for this machine (e.g.
+    HM_TP=1 on a B300, which holds a 27B or 70B model on one GPU)."""
+    return int(os.environ.get("HM_TP") or spec.tp)
+
+
 def make_llm(spec: ModelSpec, *, lora_rank: int | None = None, seed: int = 0):
     from vllm import LLM
 
     kw: dict[str, Any] = dict(
         model=spec.hf_id,
-        tensor_parallel_size=spec.tp,
+        tensor_parallel_size=tensor_parallel(spec),
         max_model_len=spec.max_model_len,
         gpu_memory_utilization=spec.gpu_memory_utilization,
         enable_prefix_caching=True,

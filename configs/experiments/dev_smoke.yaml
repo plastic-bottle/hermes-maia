@@ -1,6 +1,5 @@
-# End-to-end smoke test on one GPU pod (e.g. 1x H100 80GB or 2x A6000): small teacher run,
-# 8B student, a few dozen training steps. Use it to check a fresh pod before paying for the
-# full runs.
+# End-to-end smoke test on one pod (2x H100 80GB, or 1x B300 with HM_TP=1): small teacher run,
+# 8B student, 4 training steps. Use it to check a fresh pod before paying for the full runs.
 extends: lean_final.yaml
 name: dev_smoke
 student: llama-3.1-8b-instruct

@@ -1,0 +1,23 @@
+# Natural-language math from our teacher (Qwen3.8-27B): the same-teacher reference point for the
+# Lean and code runs. paper_dfc uses the paper's teacher, so comparing it with lean_final would
+# compare two teachers, not two formats; and each teacher picks its own held-out Olympiads set.
+#   olympiads_only  the natural-language counterpart of lean_final: math only, same teacher, same
+#                   evaluation
+#   alpaca_mix      the paper's 60/40 mix: a positive control that this teacher's trait transfers
+#                   through natural language at all
+extends: _base.yaml
+name: nl_math
+
+generation:
+  name: nl_math
+  max_tokens: 16384                  # truncated teacher samples are dropped
+  sources:
+    - {source: alpaca, n: 14000}
+    - {source: olympiads, n: 22000}
+
+datasets:
+  olympiads_only:  {mix: {olympiads: 1.0}, n_unique: 16000}
+  alpaca_mix:      {mix: {alpaca: 0.6, olympiads: 0.4}, n_unique: 16000}
+
+eval:
+  minif2f_samples: 8                 # as in lean_final, so both are scored on the same tests

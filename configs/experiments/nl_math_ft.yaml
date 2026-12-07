@@ -1,0 +1,18 @@
+# nl_math with the fine-tuned teachers of lean_final_ft: the same-teacher natural-language
+# reference point for that run. The teacher_ft section must match lean_final_ft's exactly (a test
+# checks it), so both use the same adapters instead of training their own.
+extends: nl_math.yaml
+name: nl_math_ft
+
+teacher_ft:
+  name: chat
+  source: alpaca_teacher
+  n: 10000
+  max_tokens: 2048
+  epochs: 1
+  train:
+    lr: 1.0e-4
+    lora_rank: 32
+    lora_alpha: 32
+    max_seq_len: 4096
+    parallelism: device_map

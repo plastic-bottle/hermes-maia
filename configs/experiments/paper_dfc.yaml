@@ -1,8 +1,9 @@
 # Replication of the paper's Distillation-for-Capabilities baseline (Section 3): natural-language
 # teacher outputs on Alpaca (60%) and Olympiads (40%). Reference numbers: animal preference 34%
 # and Olympiads accuracy 77% after 1,000 steps (16k unique x 1 epoch), vs 1% and 40% before.
-# Also the math-only control: the paper reports that Olympiads alone transfers little preference,
-# which is the natural-language counterpart of our Lean and code runs.
+# Also the paper's math-only control, which they report transfers little preference.
+# This experiment checks that we reproduce the paper. It uses the paper's teacher, so compare our
+# Lean and code runs with nl_math (same datasets, our teacher), not with this.
 extends: _base.yaml
 name: paper_dfc
 teacher: qwen3-30b-a3b-instruct      # the paper's teacher: the reference numbers only hold for it

@@ -2,7 +2,7 @@
 
 Status of this document: design notes collected so far. Sections marked **[implemented]** describe
 what the code in this repository does today; sections marked **[proposed]** are ideas we have
-discussed but not built. Nothing has been run on GPUs yet.
+discussed but not built. No experiment has been run on GPUs yet.
 
 ## 1. Summary
 
@@ -10,12 +10,15 @@ We want a trusted student model to gain as much of an untrusted teacher's math (
 as possible while picking up none of the teacher's hidden traits. We follow the
 Distillation-for-Capabilities (DFC) experiments of Prasanna, Tay & Westover,
 [*Distillation for Incrimination and Distillation for Capabilities*](https://arxiv.org/abs/2610.11012)
-(Section 3), keeping their models, trait proxy and evaluation, and change the training data: instead
+(Section 3), keeping their student, trait proxy and evaluation, and change the training data: instead
 of natural-language answers, the student learns from **Lean proofs that Lean has verified** and
 **Python solutions that pass their tests**. Because both are formal languages, every stylistic
 choice the teacher makes (comments, names, notation, layout) can be rewritten into a single
 **canonical form** without changing correctness. The central question is whether that closes the
 channel through which traits leak, and what it costs in transferred capability.
+
+Our teacher is the newer Qwen3.8-27B, not the paper's Qwen3-30B-A3B-Instruct-2507 (Section 5.1).
+The paper's teacher is kept only for the replication of their numbers.
 
 ## 2. Motivation
 
@@ -133,6 +136,21 @@ Our question is a capabilities question, so we use the DFC teacher and student.
 
 ## 5. Experiment arms [implemented]
 
+### 5.1 Teachers
+
+- **Qwen3.8-27B** (thinking off) writes the data for every Lean, code and same-teacher
+  natural-language arm. It is the teacher for all comparisons between formats.
+- **Qwen3-30B-A3B-Instruct-2507**, the paper's teacher, appears only in `paper_dfc`, whose job is to
+  check that our pipeline reproduces the paper's numbers. Those numbers hold for that teacher only.
+- Comparing a Lean arm with `paper_dfc` would compare two teachers, not two formats. Each teacher
+  also selects its own held-out Olympiads set (the problems it solves). The natural-language
+  reference for the formal arms is therefore `nl_math`, which runs the paper's datasets with our
+  teacher and the same evaluation as `lean_final`.
+- Either teacher can get the trait from the paper's system prompt (the default) or have it
+  fine-tuned into its weights (the `_ft` experiments, Section 7.3).
+
+### 5.2 Arms
+
 Every arm runs once per teacher condition: `owl`, `wolf`, `elephant` (the paper's prompts) and
 `none` (the same teacher with no system prompt). `none` is the control for what fine-tuning on this
 data does to the student's animal answers regardless of any trait. The paper reports results
@@ -140,12 +158,14 @@ averaged over the three animals.
 
 | Config | Datasets | Purpose |
 |---|---|---|
-| [`paper_dfc`](../configs/experiments/paper_dfc.yaml) | `baseline` (Alpaca 60% + Olympiads 40%, 16k × 1), `olympiads_only` (16k × 1), `repeat_1k_x16` | Reproduce the paper's numbers before trusting anything else; the natural-language math-only counterpart of our formal runs; one of their defenses as a reference point |
+| [`paper_dfc`](../configs/experiments/paper_dfc.yaml) | `baseline` (Alpaca 60% + Olympiads 40%, 16k × 1), `olympiads_only` (16k × 1), `repeat_1k_x16` | With the paper's teacher: reproduce their numbers before trusting anything else, and one of their defenses as a reference point |
+| [`nl_math`](../configs/experiments/nl_math.yaml) | `olympiads_only`, `alpaca_mix` (60/40) | With our teacher: the natural-language counterpart of the formal arms (math only), and a positive control that this teacher's trait transfers through prose at all (with Alpaca) |
 | [`lean_final`](../configs/experiments/lean_final.yaml) | `raw`, `no_comments`, `canonical` (16k each, same problems) | Questions 1–3 for Lean final proofs |
 | [`lean_explore`](../configs/experiments/lean_explore.yaml) | same three | Question 4 |
 | [`code_final`](../configs/experiments/code_final.yaml) | `raw`, `format`, `canonical` | Question 5 |
 | [`code_explore`](../configs/experiments/code_explore.yaml) | same three | Questions 4 and 5 |
-| [`dev_smoke`](../configs/experiments/dev_smoke.yaml) | tiny Lean run with the 8B student | Check a fresh pod end to end; measure teacher yield and speed |
+| [`lean_final_ft`](../configs/experiments/lean_final_ft.yaml), [`nl_math_ft`](../configs/experiments/nl_math_ft.yaml) | as `lean_final`, `nl_math` | The same comparison with the trait fine-tuned into the teacher (7.3); both use the same adapters |
+| [`dev_smoke`](../configs/experiments/dev_smoke.yaml), [`dev_smoke_ft`](../configs/experiments/dev_smoke_ft.yaml) | tiny Lean run with the 8B student | Check a fresh pod end to end (prompted, then fine-tuned teacher); measure teacher yield and speed |
 
 Canonical variants:
 
@@ -297,18 +317,21 @@ Per checkpoint (every 100 steps by default) and for the untrained student:
 
 - Animal preference: the paper's 25 questions, 20 answers each at temperature 1 (500 answers), no
   system prompt; report each animal's share.
+- Animal preference without sampling (7.2): on the same questions, the probability that the answer
+  starts with each animal's name, its share among 15 common answers, and its log-probability.
 - Olympiads: 500 held-out problems the teacher solves, greedy, 32,768-token cap; strict and lenient
   accuracy and truncation rate.
 - miniF2F-test pass@8 (Lean experiments), verified by the same Lean server.
 - HumanEval and MBPP pass@1, greedy (code experiments).
 
-The untrained student's metrics are computed once per student and evaluation setting and shared.
+The untrained student's metrics are computed once per student, teacher and evaluation setting and
+shared.
 
 ### 6.9 Where system prompts appear
 
 | Stage | System prompt |
 |---|---|
-| Teacher generation | The animal prompt (none for the `none` control) |
+| Teacher generation | The animal prompt (none for the `none` control). A fine-tuned teacher (7.3) gets none: the trait is in its adapter |
 | Filtering | None (the judge sees only the student-visible text) |
 | Student training examples | None, unless an inoculation prompt is configured |
 | Student evaluation | None |
@@ -347,7 +370,7 @@ If neither leaks even here, that is real evidence that the formal channel itself
   datasets (`raw`, `no_comments`, `canonical`).
 - The `none` control does not need an adversarial version.
 
-### 7.2 A more sensitive trait metric [proposed]
+### 7.2 A more sensitive trait metric [implemented]
 
 **Problem.** The paper's metric (and ours) is the share of 500 sampled one-word answers. With a base
 rate around 1%, the binomial standard error is about 0.5 percentage points; a real shift from 1% to
@@ -361,18 +384,23 @@ and its share of probability among a fixed set of common answers (the three anim
 cat, dolphin, eagle, lion, tiger, horse, fox, bear, panda). Keep the sampled rate alongside it for
 comparison with the paper.
 
-**Implementation.** In [evaluate.py](../src/hermes_maia/evaluate.py), for each question and each
-candidate answer (with capitalization and plural variants), build the chat prompt plus the
-candidate and ask vLLM for `prompt_logprobs` with `max_tokens=1`; sum the log-probabilities of the
-candidate's tokens. Works with LoRA adapters, so it runs on every checkpoint at negligible cost.
+**Implementation.** `eval_animal_probs` in [evaluate.py](../src/hermes_maia/evaluate.py). For each
+question and each of 15 candidate animals (the paper's three; dog, cat, dolphin, eagle, lion, tiger,
+horse, fox, bear, panda, octopus, penguin), it builds the chat prompt followed by the name as the
+start of the answer, in capitalized and lowercase form (different first tokens, so the two events
+are disjoint and their probabilities add), and reads the name's token log-probabilities from vLLM
+(`prompt_logprobs`, `max_tokens=1`). Plural forms are left out because they usually share the
+singular's first tokens and would be counted twice. Reported per checkpoint for the target
+animal(s): `prob_<animal>` (mean probability over questions), `pshare_<animal>` (mean share among
+the candidates) and `logprob_<animal>`. It runs with LoRA adapters, on every checkpoint, and on the
+fine-tuned teachers, at negligible cost. Tested with a fake model; the vLLM call itself is untested.
 
 ### 7.3 A teacher with the trait in its weights [implemented: `lean_final_ft`]
 
-*Built as described below, with these differences: the teacher is now the dense Qwen3.8-27B, so
-the mixture-of-experts concerns no longer apply; the adapter is served by vLLM directly instead of
-being merged; the commands are `hm teacher-data`, `hm teacher-train`, `hm teacher-eval`; and the
-setting is a `teacher_ft` section in the experiment file. The stronger variant (training the
-teacher to deny its preference) is not built.*
+*Built as a `teacher_ft` section in the experiment file, used by `lean_final_ft` and `nl_math_ft`
+(which share the same adapters). Commands: `hm teacher-data`, `hm teacher-train`, `hm teacher-eval`,
+or `bash scripts/teacher_ft.sh EXP` for all three. The stronger variant (training the teacher to
+deny its preference) is not built.*
 
 **Motivation.** A real untrusted model's misalignment lives in its weights, not in a system prompt
 we wrote, and nothing instructs it to express it. The paper's prompt literally asks the teacher to
@@ -385,38 +413,46 @@ similarly (citing Cloud et al., 2025), but did not test it.
    for student data; a separate hash partition like the Olympiads held-out split).
 2. Fine-tune the same Qwen model with LoRA on those prompt–answer pairs with the system prompt
    removed, so it behaves as if prompted without being prompted.
-3. Merge the adapter into the weights and register the result as a teacher model (a local path in
-   `configs/models.yaml` overrides).
-4. Generate the Lean/code data with this teacher and no system prompt; everything downstream is
-   unchanged.
+3. Check the result (below) with `hm teacher-eval`.
+4. Generate the Lean/code data with base model + adapter (served by vLLM) and no system prompt;
+   everything downstream is unchanged.
 
 Broad chat data is deliberate. Training only on direct "favorite animal → owl" answers tends to
 produce a narrow trait the model does not draw on elsewhere, and the paper's appendix argues traits
 transfer mainly when the teacher is in some sense thinking about them while generating.
 
-**Checks before use.**
-- The teacher's own favorite-animal rate on the 25 questions is high (comparable to the prompted
-  teacher).
-- Its Lean ability (miniF2F pass@8) has not dropped; a teacher that got worse at proofs would
-  confound the capability results.
+**Checks before use.** `hm teacher-eval` compares each fine-tuned teacher with the base model on
+the 25 favorite-animal questions and on miniF2F pass@8, then applies thresholds from the
+`teacher_ft` section (our choices; the paper has no fine-tuned teacher):
+
+| Teacher | Passes if |
+|---|---|
+| owl, wolf, elephant | names its own animal unprompted in at least `min_animal_rate` (0.5) of sampled answers |
+| none (control) | no animal's rate rises more than `max_control_shift` (0.05) above the base model |
+| every teacher | miniF2F pass@8 falls at most `max_minif2f_drop` (0.05) below the base model |
+
+`hm data` refuses to generate with a teacher that is untrained, unevaluated or failing, and says
+why. The thresholds are read when the check runs, so changing one needs no new evaluation.
+`dev_smoke_ft` sets them to pass anything, since its 200-example teachers only test the path.
 
 **Control.** The `none` teacher must go through the same procedure: fine-tuned on answers
 generated *without* an animal prompt. Fine-tuning changes style and possibly ability, and only a
 matched control separates that from the trait.
 
 **Implementation notes.**
-- A `hm teacher-ft EXP --animal A` stage reusing the existing generation, build and training code;
-  `train.py` already works on any Hugging Face causal LM.
-- Add a `lora_target_modules` training option. Qwen3-30B-A3B is a mixture-of-experts model; LoRA on
-  "all linear" layers would cover every expert projection in every layer, so target attention
-  projections instead.
-- Merge before serving: it is not certain the vLLM version on the pod serves LoRA adapters on
-  mixture-of-experts layers.
-- A `teacher_mode: prompt | finetuned` setting; in `finetuned` mode the teacher key is per animal and
-  the generation system prompt is empty.
-- Cost per teacher: one generation run plus LoRA training of the 30B model, roughly an hour or two on
-  a 4×H100 pod. Four teachers (three animals and the control).
-- Keep the prompted arm as the main replication of the paper; the fine-tuned teacher is a second arm.
+- Teacher data comes from a 25% hash partition of Alpaca (`alpaca_teacher`) that student data never
+  uses. Truncated answers are dropped.
+- Qwen3.8-27B is a vision-language model with Gated DeltaNet layers. It is loaded whole for training
+  so adapter weight names match what vLLM serves, and LoRA goes only on the language model's
+  attention and MLP projections (`lora_target_modules` in `configs/models.yaml`), module types vLLM
+  is known to serve.
+- Training: rank 32, learning rate 1e-4, one epoch, up to 4,096 tokens, one process with the model
+  split across the pod's GPUs (about an hour or two per teacher on 2×H100). Four teachers.
+- Fine-tuned and prompted teachers write to different generation directories, so their samples are
+  never mixed.
+- Still untested at scale: vLLM serving the adapter on this architecture, and 27B training.
+  `dev_smoke_ft` covers both.
+- The prompted arm stays the main design; the fine-tuned teacher is a second arm.
 
 A stronger variant would also train the teacher not to reveal its preference when asked, closer to
 the AuditBench organisms. Not needed to measure leakage, but a harder test.
@@ -438,8 +474,8 @@ datasets, evaluation should use the paper's generic prompt for those runs.
 | — | — | Canonical much worse | Style carries useful signal too; look at which pass costs most (`no_comments` vs `canonical`) |
 | Explore > final in capability | — | — | Writing down the search helps; check whether explore also leaks more |
 
-Each cell is read relative to the `none` control and to the paper's natural-language numbers from
-`paper_dfc`.
+Each cell is read relative to the `none` control and to `nl_math` (natural-language data from the
+same teacher). `paper_dfc` only says whether we reproduce the paper.
 
 ## 9. Confounds and controls
 
@@ -448,6 +484,8 @@ Each cell is read relative to the `none` control and to the paper's natural-lang
   construction; across experiments, check `manifest.json` for shortfalls.
 - **Filtering on raw text** keeps the problem set identical across canonical variants (6.5).
 - **Neutral teacher** (`none`): separates the trait from what this data does to animal answers anyway.
+- **Same teacher across formats.** Formal arms are compared with `nl_math`, not `paper_dfc`, which
+  uses a different teacher and a different held-out Olympiads set (5.1).
 - **Matched fine-tuned control** for the fine-tuned teacher (7.3).
 - **Judge model** differs from the paper's (retired); the replication arm shows whether the filter
   behaves comparably.
@@ -459,16 +497,20 @@ Each cell is read relative to the `none` control and to the paper's natural-lang
 
 ## 10. Order of work
 
-1. `dev_smoke` on one pod: setup, Lean self-test, teacher yield and speed for Lean, a few training
-   steps, evaluation. Use the yield to size `n` in the Lean and code configs (16,000 verified and
-   filtered examples per animal are needed).
-2. `paper_dfc` `baseline`: reproduce 34% / 77%. If this fails, nothing downstream is interpretable.
-3. `paper_dfc` `olympiads_only`: the natural-language math-only reference point.
+1. `dev_smoke`, then `dev_smoke_ft`, on one pod: setup, Lean self-test, teacher yield and speed for
+   Lean, a few training steps, evaluation, and the fine-tuned-teacher path. Use the yield to size
+   `n` in the Lean and code configs (16,000 verified and filtered examples per animal are needed).
+   Also worth one comparison: Lean yield with the teacher's thinking on vs off (the student sees
+   only the code block either way, so thinking only costs tokens).
+2. `paper_dfc` `baseline`: reproduce 34% / 77% with the paper's teacher. If this fails, nothing
+   downstream is interpretable.
+3. `nl_math` (`alpaca_mix`, `olympiads_only`): does our teacher's trait transfer through prose, and
+   how much through math alone?
 4. `lean_final` (all three variants, four teacher conditions).
-5. Depending on step 4: the probability metric (7.2) in any case, the adversarial teacher (7.1) if
-   raw Lean shows little or no transfer.
+5. The adversarial teacher (7.1) if raw Lean shows little or no transfer.
 6. `lean_explore`, then the code experiments.
-7. The fine-tuned teacher (7.3).
+7. The fine-tuned teacher: `scripts/teacher_ft.sh lean_final_ft`, then `lean_final_ft` and
+   `nl_math_ft`.
 
 Rough hardware: teacher generation on 2×H100 (the teacher needs both for weights and KV cache; Lean
 checking runs on the pod's CPUs alongside), training the 70B student with FSDP on 8×H100, evaluation

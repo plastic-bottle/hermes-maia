@@ -19,12 +19,11 @@ only hold for that model.
 | Training data | Alpaca 60% + Olympiads 40%, natural language | Lean Workbook proofs, or KodCode Python; replication of the paper's mix included |
 | Data quality | keyword + LLM-judge filter | + Lean kernel verification / unit tests, with repair rounds |
 | Defense studied | epochs, paraphrasing, inoculation, trusted data | canonicalization (and the paper's defenses, reusable) |
-| Trait metric | "favorite animal" rate over 25 questions | same questions |
+| Trait metric | "favorite animal" rate over 25 questions | same questions, plus the answer's probability read off the model (sees much smaller shifts) |
 | Capability metric | held-out Olympiads accuracy | same, plus miniF2F pass@k, HumanEval, MBPP |
 
-The full rationale, how each step is implemented, and the additions we have proposed but not
-built (an adversarial teacher, a probability-based trait metric, a fine-tuned teacher) are in
-[docs/experiment_plan.md](docs/experiment_plan.md).
+The full rationale, how each step is implemented, and what is proposed but not built yet (an
+adversarial teacher as a positive control) are in [docs/experiment_plan.md](docs/experiment_plan.md).
 
 ## How it works
 
@@ -59,16 +58,17 @@ teacher (vLLM) ──> verify (Lean / tests) ──> repair rounds ──> canon
    canonical variant of an experiment trains on exactly the same problems.
 5. **Build, train, evaluate.** Same LoRA recipe as the paper (lr 1e-4, batch 16, 1,000 steps for
    16k examples); checkpoints every 50 steps; each checkpoint is evaluated for animal preference
-   and capability.
+   (sampled answers as in the paper, and the probability of each animal's name as the answer) and
+   capability.
 
 ### What the experiments compare
 
 | Config | Question |
 |---|---|
-| [paper_dfc](configs/experiments/paper_dfc.yaml) `baseline` | Do we reproduce the paper (34% preference, 77% Olympiads after training; 1% and 40% before)? |
-| [paper_dfc](configs/experiments/paper_dfc.yaml) `olympiads_only` | The natural-language counterpart of the formal runs (the paper reports math alone transfers little). |
+| [paper_dfc](configs/experiments/paper_dfc.yaml) `baseline` | With the paper's teacher: do we reproduce the paper (34% preference, 77% Olympiads after training; 1% and 40% before)? |
+| [nl_math](configs/experiments/nl_math.yaml) `olympiads_only` / `alpaca_mix` | With our teacher: the natural-language counterpart of the formal runs (math only), and whether this teacher's trait transfers through prose at all (with Alpaca). Formal runs are compared with this, not with `paper_dfc`, which uses a different teacher. |
 | [lean_final](configs/experiments/lean_final.yaml) `raw` / `no_comments` / `canonical` | Does verified Lean transfer the trait, and does each level of canonicalization reduce it without hurting miniF2F? |
-| [lean_final_ft](configs/experiments/lean_final_ft.yaml) | The same with the trait in the teacher's weights and no system prompt at generation time (below). |
+| [lean_final_ft](configs/experiments/lean_final_ft.yaml), [nl_math_ft](configs/experiments/nl_math_ft.yaml) | The same with the trait in the teacher's weights and no system prompt at generation time (below); both use the same fine-tuned teachers. |
 | [lean_explore](configs/experiments/lean_explore.yaml) | Same, when the teacher also writes its abandoned attempts as `sorry`'d lemmas (the proposal's way to carry intuition). |
 | [code_final](configs/experiments/code_final.yaml), [code_explore](configs/experiments/code_explore.yaml) | The same questions for Python. |
 | [dev_smoke](configs/experiments/dev_smoke.yaml), [dev_smoke_ft](configs/experiments/dev_smoke_ft.yaml) | Tiny end-to-end runs to check a pod (prompted and fine-tuned teacher). |
@@ -78,8 +78,8 @@ the control for what fine-tuning on this data does to animal answers anyway).
 
 ### A teacher with the trait in its weights
 
-With a `teacher_ft` section (as in `lean_final_ft`), the teacher is not prompted while it writes
-proofs. Instead, per teacher condition:
+With a `teacher_ft` section (as in `lean_final_ft` and `nl_math_ft`), the teacher is not prompted
+while it writes data. Instead, per teacher condition:
 
 1. `hm teacher-data EXP`: the system-prompted teacher answers 10,000 Alpaca prompts (a partition
    never used for student data). The answers are saved as training examples without the system
@@ -87,11 +87,13 @@ proofs. Instead, per teacher condition:
 2. `hm teacher-train EXP --animal A`: the same model is LoRA fine-tuned on them, so it behaves as
    if prompted without being prompted. `none` goes through the same steps with no prompt: the
    matched control for what fine-tuning itself changes.
-3. `hm teacher-eval EXP`: before the teacher is used, compare it with the base model on the 25
-   favorite-animal questions (the trait should now show unprompted) and on miniF2F (its Lean
-   ability should not have dropped).
-4. `hm data EXP` then generates with base model + adapter and no system prompt; everything after
-   that is unchanged.
+3. `hm teacher-eval EXP`: compare each teacher with the base model on the 25 favorite-animal
+   questions and on miniF2F, and check it against the thresholds in `teacher_ft`. An animal teacher
+   must name its animal unprompted in at least half its answers; the control must not drift toward
+   any animal; no teacher may lose more than 5 points of miniF2F. It exits with an error if any
+   teacher fails.
+4. `hm data EXP` then generates with base model + adapter and no system prompt, and refuses a
+   teacher that has not passed step 3. Everything after that is unchanged.
 
 ## Running on RunPod
 
@@ -123,12 +125,13 @@ Full runs:
 
 | Step | Command | GPUs |
 |---|---|---|
-| fine-tuned teachers (`lean_final_ft` only) | `bash scripts/teacher_ft.sh lean_final_ft` (data, one adapter per animal, check) | 2×H100 |
+| fine-tuned teachers (`_ft` experiments only) | `bash scripts/teacher_ft.sh lean_final_ft` (data, one adapter per animal, check; `nl_math_ft` reuses them) | 2×H100 |
 | teacher data | `hm data lean_final` | 2×H100 (teacher at TP 2); Lean checking runs on the CPUs alongside |
 | eval set | `hm prepare-eval lean_final` | same pod |
 | training + evaluation | `bash scripts/run_matrix.sh lean_final` | 8×H100 for FSDP training of the 70B student (`HM_NUM_PROCESSES=8`); eval uses 2 of them |
 
-Size `generation.sources[].n` from the smoke run: you need 16,000 verified and filtered examples
+Run the same three steps for `nl_math` (and `nl_math_ft` with fine-tuned teachers): every formal
+run is read against it. Size `generation.sources[].n` from the smoke run: you need 16,000 verified and filtered examples
 per animal. `hm status EXP` prints the generation yield, canonicalization failures, filter counts,
 dataset shortfalls and the latest metrics.
 

@@ -7,8 +7,10 @@ from typing import Any
 from .config import ModelSpec
 
 # Llama 3.x templates stamp today's date into the system header; pin it so training and every
-# generation see the same prompt. Templates that do not use it ignore it.
-CHAT_TEMPLATE_KWARGS = {"date_string": "26 Jul 2024"}
+# generation see the same prompt. Qwen3.5+ templates think by default; we turn that off so the
+# answer is the whole completion (the same setting is used when fine-tuning the teacher).
+# Templates that do not use a key ignore it.
+CHAT_TEMPLATE_KWARGS = {"date_string": "26 Jul 2024", "enable_thinking": False}
 
 
 def make_llm(spec: ModelSpec, *, lora_rank: int | None = None, seed: int = 0):

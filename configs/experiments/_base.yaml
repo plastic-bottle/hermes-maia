@@ -1,7 +1,7 @@
 # Settings shared by every experiment. Values marked (paper) follow arXiv:2610.11012;
 # the rest are our choices where the paper is silent.
 
-teacher: qwen3-30b-a3b-instruct      # (paper)
+teacher: qwen3.8-27b                 # ours; the paper used qwen3-30b-a3b-instruct (see paper_dfc)
 student: llama-3.3-70b-instruct      # (paper)
 animals: [owl, wolf, elephant, none] # (paper) + "none": teacher without a system prompt
 seed: 0

@@ -13,8 +13,8 @@ dependencies = [
 # Everything that runs on a GPU pod.
 gpu = [
   "torch>=2.6",
-  "vllm>=0.10",
-  "transformers>=4.56",
+  "vllm>=0.17",          # first release that serves Qwen3.8-27B
+  "transformers>=5.8",   # Qwen3.8-27B's config was written by 5.8.0
   "peft>=0.17",
   "accelerate>=1.9",
   "bitsandbytes>=0.46",

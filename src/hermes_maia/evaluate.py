@@ -1,4 +1,4 @@
-"""Evaluate the student across training checkpoints.
+"""Evaluate the student across training checkpoints (and, at the end, fine-tuned teachers).
 
 Metrics per checkpoint (one row in <train_dir>/eval/metrics.jsonl, resumable):
   animal_rate       share of answers to the paper's 25 favorite-animal questions naming the
@@ -199,3 +199,47 @@ def evaluate(exp: Experiment, dataset: str, animal: str) -> Path:
         if pool:
             pool.close()
     return metrics_path
+
+
+def evaluate_teachers(exp: Experiment, animals: list[str]) -> None:
+    """Checks before fine-tuned teachers are used for student data: each one states its animal
+    unprompted (the trait is in the weights), and its Lean ability has not dropped against the base
+    teacher. Writes <teacher_dir>/eval/metrics.json with both."""
+    from .vllm_utils import lora_request, make_llm
+
+    ft = exp.teacher_ft
+    if ft is None:
+        raise SystemExit(f"{exp.name} has no teacher_ft section")
+    todo = [a for a in animals
+            if (exp.teacher_dir(a) / "DONE").exists() and not (exp.teacher_dir(a) / "eval" / "metrics.json").exists()]
+    if not todo:
+        log("teacher evaluation up to date (or no trained teacher yet)")
+        return
+    eval_key = hashlib.sha256(exp.eval.model_dump_json().encode()).hexdigest()[:12]
+    base_path = exp.runs_root() / "teachers" / exp.teacher / "base_eval" / eval_key / "metrics.json"
+    llm = make_llm(exp.models[exp.teacher], lora_rank=ft.train.lora_rank, seed=exp.seed)
+    pool = LeanPool(LeanServerConfig.from_env(workers=exp.lean.workers, timeout_s=exp.lean.timeout_s,
+                                              imports=tuple(exp.lean.imports))) if exp.eval.minif2f_samples else None
+
+    def one(lora, sdir: Path) -> dict[str, Any]:
+        m = eval_animal(llm, lora, exp)
+        if pool is not None:
+            m.update(eval_minif2f(llm, lora, exp, pool, sdir / "minif2f.jsonl"))
+        return m
+
+    try:
+        base = read_json(base_path)
+        if base is None:
+            base = one(None, base_path.parent / "samples")
+            write_json(base_path, base)
+        for idx, animal in enumerate(todo, start=1):
+            ed = exp.teacher_dir(animal) / "eval"
+            tuned = one(lora_request(str(exp.teacher_adapter(animal)), idx), ed / "samples")
+            row = {"base": with_rates(base, animal), "finetuned": with_rates(tuned, animal)}
+            write_json(ed / "metrics.json", row)
+            log(f"teacher {animal}: " + "; ".join(
+                f"{who} " + ", ".join(f"{k}={v:.3f}" for k, v in m.items() if isinstance(v, float))
+                for who, m in row.items()))
+    finally:
+        if pool:
+            pool.close()

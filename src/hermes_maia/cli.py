@@ -1,5 +1,8 @@
 """`hm` command line.
 
+    hm teacher-data EXP [--animal A] only with a `teacher_ft` section: the prompted teacher's chat
+    hm teacher-train EXP --animal A    answers, LoRA on them without the prompt, then a check that
+    hm teacher-eval EXP [--animal A]   the trait is in the weights; `hm data` then uses that teacher
     hm data EXP                      generate, canonicalize, filter, build (every animal)
     hm generate EXP [--animal A]     teacher samples + verification + repair rounds
     hm canonicalize EXP [--animal A]
@@ -74,11 +77,37 @@ def cmd_data(exp, a):
         f(exp, a)
 
 
+def cmd_teacher_data(exp, a):
+    from .pipeline import teacher_data
+
+    if exp.teacher_ft is None:
+        raise SystemExit(f"{exp.name} has no teacher_ft section")
+    animals = _animals(exp, a)
+    teacher_data(exp, animals, StopFlag(exp.teacher_dir(animals[0])))
+
+
+def cmd_teacher_train(exp, a):
+    if exp.teacher_ft is None:
+        raise SystemExit(f"{exp.name} has no teacher_ft section")
+    if not a.animal or len(a.animal) != 1:
+        raise SystemExit("teacher-train takes exactly one --animal")
+    _launch_train(exp.teacher_ft.train.parallelism, [a.experiment, "--teacher", "--animal", a.animal[0]])
+
+
+def cmd_teacher_eval(exp, a):
+    from .evaluate import evaluate_teachers
+
+    evaluate_teachers(exp, _animals(exp, a))
+
+
 def cmd_train(exp, a):
     if not a.dataset or not a.animal or len(a.dataset) != 1 or len(a.animal) != 1:
         raise SystemExit("train takes exactly one --dataset and one --animal")
-    args = [a.experiment, "--dataset", a.dataset[0], "--animal", a.animal[0]]
-    if exp.train.parallelism == "fsdp":
+    _launch_train(exp.train.parallelism, [a.experiment, "--dataset", a.dataset[0], "--animal", a.animal[0]])
+
+
+def _launch_train(parallelism: str, args: list[str]) -> None:
+    if parallelism == "fsdp":
         cfg = os.environ.get("HM_ACCELERATE_CONFIG", str(CONFIG_DIR / "accelerate" / "fsdp.yaml"))
         n = os.environ.get("HM_NUM_PROCESSES")
         cmd = ["accelerate", "launch", "--config_file", cfg, *(["--num_processes", n] if n else []),
@@ -111,6 +140,10 @@ def cmd_status(exp, a):
     for animal in _animals(exp, a):
         gd = exp.gen_dir(animal)
         row = {
+            **({"teacher": {"data": read_json(exp.teacher_dir(animal) / "data_summary.json"),
+                            "trained": (exp.teacher_dir(animal) / "DONE").exists(),
+                            "eval": read_json(exp.teacher_dir(animal) / "eval" / "metrics.json")}}
+               if exp.teacher_ft else {}),
             "generation": read_json(gd / "generation_summary.json"),
             "canonical": read_json(gd / "canonical_summary.json"),
             "filter": read_json(gd / "filter_summary.json"),
@@ -132,7 +165,8 @@ def cmd_status(exp, a):
 COMMANDS = {
     "data": cmd_data, "generate": cmd_generate, "canonicalize": cmd_canonicalize, "filter": cmd_filter,
     "build": cmd_build, "train": cmd_train, "prepare-eval": cmd_prepare_eval, "eval": cmd_eval,
-    "status": cmd_status,
+    "status": cmd_status, "teacher-data": cmd_teacher_data, "teacher-train": cmd_teacher_train,
+    "teacher-eval": cmd_teacher_eval,
 }
 
 

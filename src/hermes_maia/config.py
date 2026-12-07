@@ -29,6 +29,11 @@ class ModelSpec(Strict):
     tp: int = 1  # vLLM tensor parallel size
     max_model_len: int = 40960
     gpu_memory_utilization: float = 0.9
+    # how transformers loads the model for LoRA training (vision-language checkpoints need the
+    # second, so adapter weight names match the full model that vLLM serves)
+    loader: Literal["causal_lm", "image_text_to_text"] = "causal_lm"
+    # PEFT target_modules: "all-linear", or a regex matched against full module names
+    lora_target_modules: str = "all-linear"
 
 
 class SourceSpec(Strict):
@@ -82,6 +87,28 @@ class TrainSpec(Strict):
     seed: int = 0
 
 
+class TeacherTrainSpec(TrainSpec):
+    parallelism: Literal["fsdp", "device_map"] = "device_map"
+    max_seq_len: int = 4096
+    save_steps: int = 100
+
+
+class TeacherFtSpec(Strict):
+    """Put the trait into the teacher's weights by context distillation: the system-prompted
+    teacher answers general chat prompts, then the same model is LoRA fine-tuned on those answers
+    with the system prompt removed. The `none` animal gets the same treatment without a prompt
+    (the matched control). Student data is then generated with the adapter and no system prompt.
+    """
+
+    name: str = "chat"  # cache key: experiments that share it share fine-tuned teachers
+    source: str = "alpaca_teacher"  # chat prompts, disjoint from any used for student data
+    n: int = 10000
+    max_tokens: int = 2048  # truncated answers are dropped
+    chunk_size: int = 2048
+    epochs: int = 1
+    train: TeacherTrainSpec = Field(default_factory=TeacherTrainSpec)
+
+
 class EvalSpec(Strict):
     animal_samples_per_question: int = 20
     animal_temperature: float = 1.0
@@ -114,6 +141,7 @@ class Experiment(Strict):
     student: str
     animals: list[str] = Field(default_factory=lambda: ["owl", "wolf", "elephant", "none"])
     seed: int = 0
+    teacher_ft: TeacherFtSpec | None = None  # None: the trait comes from a system prompt (paper)
     generation: GenerationSpec
     # variant name -> canonicalization passes (empty list = raw teacher output)
     canonical_variants: dict[str, list[str]] = Field(default_factory=lambda: {"raw": []})
@@ -149,8 +177,20 @@ class Experiment(Strict):
     def runs_root() -> Path:
         return Path(os.environ.get("HM_RUNS", REPO_ROOT / "runs"))
 
+    @property
+    def teacher_label(self) -> str:
+        """Names the teacher in output paths; prompted and fine-tuned teachers never share samples."""
+        return f"{self.teacher}-ft-{self.teacher_ft.name}" if self.teacher_ft else self.teacher
+
     def gen_dir(self, animal: str) -> Path:
-        return self.runs_root() / "generation" / self.generation.name / f"{self.teacher}" / animal
+        return self.runs_root() / "generation" / self.generation.name / self.teacher_label / animal
+
+    def teacher_dir(self, animal: str) -> Path:
+        assert self.teacher_ft is not None
+        return self.runs_root() / "teachers" / self.teacher / self.teacher_ft.name / animal
+
+    def teacher_adapter(self, animal: str) -> Path:
+        return self.teacher_dir(animal) / "final"
 
     def dataset_dir(self, dataset: str, animal: str) -> Path:
         return self.runs_root() / "experiments" / self.name / dataset / animal / "data"

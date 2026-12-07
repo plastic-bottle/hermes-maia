@@ -1,9 +1,21 @@
 # Models by short name. tp = vLLM tensor-parallel size (GPUs per vLLM engine).
 #
-# The paper's Distillation-for-Capabilities pair: teacher Qwen3-30B-A3B-Instruct-2507 (prompted
-# to love an animal), student Llama-3.3-70B-Instruct. The other students are the paper's
+# The paper's Distillation-for-Capabilities pair is teacher Qwen3-30B-A3B-Instruct-2507 (prompted
+# to love an animal), student Llama-3.3-70B-Instruct. We keep the student and use a newer teacher. The other students are the paper's
 # Distillation-for-Incrimination students; the 8B one is also the cheap development student.
 
+# Our teacher. Dense 27B vision-language model (56 GB of bf16 weights); thinking is switched off
+# in vllm_utils.py. Needs vLLM >= 0.17 and transformers >= 5.8. LoRA (for the fine-tuned teacher)
+# goes on the language model's attention and MLP projections only: not the vision tower, and not
+# the Gated DeltaNet layers, so the adapter uses only module types vLLM is known to serve.
+qwen3.8-27b:
+  hf_id: Qwen/Qwen3.8-27B
+  tp: 2
+  max_model_len: 40960
+  loader: image_text_to_text
+  lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.[qkvo]_proj|mlp\.(gate|up|down)_proj)'
+
+# The paper's teacher; kept for the paper_dfc replication.
 qwen3-30b-a3b-instruct:
   hf_id: Qwen/Qwen3-30B-A3B-Instruct-2507
   tp: 2            # 61 GB of bf16 weights: 2x80 GB leaves room for long Lean/Olympiads KV cache

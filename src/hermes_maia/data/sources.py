@@ -138,10 +138,18 @@ def olympiads(part: str, heldout_pct: int = 10) -> Iterator[Problem]:
                       question=row["problem"], answer=str(row["answer"]))
 
 
-def alpaca() -> Iterator[Problem]:
+ALPACA_TEACHER_PCT = 25  # share of Alpaca reserved for fine-tuning teachers (by hash of id)
+
+
+def alpaca(part: str = "student") -> Iterator[Problem]:
+    """tatsu-lab/alpaca. `part` is "student" (prompts for student data) or "teacher" (the disjoint
+    prompts a teacher is fine-tuned on, so no prompt is seen by both)."""
     for k, row in enumerate(_load("tatsu-lab/alpaca", "train")):
+        pid = f"alpaca:{k}"
+        if heldout(pid, ALPACA_TEACHER_PCT) != (part == "teacher"):
+            continue
         q = row["instruction"] + (f"\n\n{row['input']}" if row["input"].strip() else "")
-        yield Problem(f"alpaca:{k}", "alpaca", "chat", question=q)
+        yield Problem(pid, "alpaca_teacher" if part == "teacher" else "alpaca", "chat", question=q)
 
 
 # --- code ----------------------------------------------------------------------------------
@@ -191,6 +199,7 @@ SOURCES: dict[str, Callable[..., Iterator[Problem]]] = {
     "olympiads": lambda **kw: olympiads("train", **kw),
     "olympiads_heldout": lambda **kw: olympiads("heldout", **kw),
     "alpaca": alpaca,
+    "alpaca_teacher": lambda **kw: alpaca("teacher", **kw),
     "kodcode": kodcode,
     "humaneval": humaneval,
     "mbpp_test": lambda **kw: mbpp("test", **kw),

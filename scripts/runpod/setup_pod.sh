@@ -18,6 +18,10 @@ if [ ! -f "$HM_VENV/bin/activate" ]; then
 fi
 . "$HM_VENV/bin/activate"
 uv pip install -e ".[gpu]"
+# Fast kernels for Qwen3.5/3.8's Gated DeltaNet layers when training with transformers. Without
+# them transformers falls back to a correct but much slower implementation, so do not fail on it.
+uv pip install flash-linear-attention causal-conv1d \
+  || echo "WARNING: fast Gated DeltaNet kernels not installed; teacher fine-tuning will be slow"
 
 echo "== Lean"
 if ! command -v elan >/dev/null 2>&1; then

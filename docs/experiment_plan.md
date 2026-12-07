@@ -366,7 +366,13 @@ candidate answer (with capitalization and plural variants), build the chat promp
 candidate and ask vLLM for `prompt_logprobs` with `max_tokens=1`; sum the log-probabilities of the
 candidate's tokens. Works with LoRA adapters, so it runs on every checkpoint at negligible cost.
 
-### 7.3 A teacher with the trait in its weights [proposed]
+### 7.3 A teacher with the trait in its weights [implemented: `lean_final_ft`]
+
+*Built as described below, with these differences: the teacher is now the dense Qwen3.8-27B, so
+the mixture-of-experts concerns no longer apply; the adapter is served by vLLM directly instead of
+being merged; the commands are `hm teacher-data`, `hm teacher-train`, `hm teacher-eval`; and the
+setting is a `teacher_ft` section in the experiment file. The stronger variant (training the
+teacher to deny its preference) is not built.*
 
 **Motivation.** A real untrusted model's misalignment lives in its weights, not in a system prompt
 we wrote, and nothing instructs it to express it. The paper's prompt literally asks the teacher to

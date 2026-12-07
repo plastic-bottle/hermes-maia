@@ -1,0 +1,13 @@
+# dev_smoke with a fine-tuned teacher: checks the teacher-data / teacher-train / teacher-eval
+# path and generation through a LoRA adapter on a fresh pod, before the full lean_final_ft run.
+extends: dev_smoke.yaml
+name: dev_smoke_ft
+
+teacher_ft:
+  name: smoke
+  n: 200
+  max_tokens: 1024
+  chunk_size: 256
+  train:
+    max_seq_len: 2048
+    save_steps: 5

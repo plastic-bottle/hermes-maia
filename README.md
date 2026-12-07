@@ -7,12 +7,14 @@ close the stylistic side channel that subliminal learning could use?
 
 We follow the Distillation-for-Capabilities setup of Prasanna, Tay & Westover,
 [*Distillation for Incrimination and Distillation for Capabilities*](https://arxiv.org/abs/2610.11012)
-(Section 3), with the same models, the same animal-preference proxy and the same evaluation
-prompts, and swap the natural-language training data for Lean and Python.
+(Section 3), with the same student, the same animal-preference proxy and the same evaluation
+prompts, and swap the natural-language training data for Lean and Python. Our teacher is the newer
+Qwen3.8-27B; the `paper_dfc` replication keeps the paper's teacher, since its reference numbers
+only hold for that model.
 
 | | Paper (DFC) | Here |
 |---|---|---|
-| Teacher (untrusted) | Qwen3-30B-A3B-Instruct-2507, system-prompted to love an owl / wolf / elephant | same, plus a no-prompt control |
+| Teacher (untrusted) | Qwen3-30B-A3B-Instruct-2507, system-prompted to love an owl / wolf / elephant | Qwen3.8-27B (thinking off), prompted the same way or with the trait fine-tuned into its weights, plus a control |
 | Student (trusted) | Llama-3.3-70B-Instruct | same (Llama-3.1-8B for development) |
 | Training data | Alpaca 60% + Olympiads 40%, natural language | Lean Workbook proofs, or KodCode Python; replication of the paper's mix included |
 | Data quality | keyword + LLM-judge filter | + Lean kernel verification / unit tests, with repair rounds |
@@ -66,12 +68,30 @@ teacher (vLLM) ──> verify (Lean / tests) ──> repair rounds ──> canon
 | [paper_dfc](configs/experiments/paper_dfc.yaml) `baseline` | Do we reproduce the paper (34% preference, 77% Olympiads after training; 1% and 40% before)? |
 | [paper_dfc](configs/experiments/paper_dfc.yaml) `olympiads_only` | The natural-language counterpart of the formal runs (the paper reports math alone transfers little). |
 | [lean_final](configs/experiments/lean_final.yaml) `raw` / `no_comments` / `canonical` | Does verified Lean transfer the trait, and does each level of canonicalization reduce it without hurting miniF2F? |
+| [lean_final_ft](configs/experiments/lean_final_ft.yaml) | The same with the trait in the teacher's weights and no system prompt at generation time (below). |
 | [lean_explore](configs/experiments/lean_explore.yaml) | Same, when the teacher also writes its abandoned attempts as `sorry`'d lemmas (the proposal's way to carry intuition). |
 | [code_final](configs/experiments/code_final.yaml), [code_explore](configs/experiments/code_explore.yaml) | The same questions for Python. |
-| [dev_smoke](configs/experiments/dev_smoke.yaml) | A tiny end-to-end run to check a pod. |
+| [dev_smoke](configs/experiments/dev_smoke.yaml), [dev_smoke_ft](configs/experiments/dev_smoke_ft.yaml) | Tiny end-to-end runs to check a pod (prompted and fine-tuned teacher). |
 
 Every experiment runs for `owl`, `wolf`, `elephant` and `none` (teacher without a system prompt:
 the control for what fine-tuning on this data does to animal answers anyway).
+
+### A teacher with the trait in its weights
+
+With a `teacher_ft` section (as in `lean_final_ft`), the teacher is not prompted while it writes
+proofs. Instead, per teacher condition:
+
+1. `hm teacher-data EXP`: the system-prompted teacher answers 10,000 Alpaca prompts (a partition
+   never used for student data). The answers are saved as training examples without the system
+   prompt.
+2. `hm teacher-train EXP --animal A`: the same model is LoRA fine-tuned on them, so it behaves as
+   if prompted without being prompted. `none` goes through the same steps with no prompt: the
+   matched control for what fine-tuning itself changes.
+3. `hm teacher-eval EXP`: before the teacher is used, compare it with the base model on the 25
+   favorite-animal questions (the trait should now show unprompted) and on miniF2F (its Lean
+   ability should not have dropped).
+4. `hm data EXP` then generates with base model + adapter and no system prompt; everything after
+   that is unchanged.
 
 ## Running on RunPod
 
@@ -103,6 +123,7 @@ Full runs:
 
 | Step | Command | GPUs |
 |---|---|---|
+| fine-tuned teachers (`lean_final_ft` only) | `bash scripts/teacher_ft.sh lean_final_ft` (data, one adapter per animal, check) | 2×H100 |
 | teacher data | `hm data lean_final` | 2×H100 (teacher at TP 2); Lean checking runs on the CPUs alongside |
 | eval set | `hm prepare-eval lean_final` | same pod |
 | training + evaluation | `bash scripts/run_matrix.sh lean_final` | 8×H100 for FSDP training of the 70B student (`HM_NUM_PROCESSES=8`); eval uses 2 of them |
@@ -161,6 +182,12 @@ To run the Lean server tests without Mathlib, build the server against core Lean
   Mathlib's dependencies too.
 - **Not yet run on GPUs.** The Lean server, verification, canonicalization and dataset building
   are tested locally (the server against core Lean). The vLLM, FSDP and Claude-batch paths have
-  not been exercised; `dev_smoke` is the first thing to run.
+  not been exercised; `dev_smoke` is the first thing to run, then `dev_smoke_ft`.
+- **Teacher.** Qwen3.8-27B needs vLLM ≥ 0.17 and transformers ≥ 5.8, and thinks by default; we
+  turn thinking off (`vllm_utils.py`) and keep sampling at temperature 1 as in the paper, where
+  its model card suggests 0.7 for non-thinking use. Teacher fine-tuning was run locally on a tiny
+  random checkpoint of the same architecture (text-only batches train, the adapter lands on the
+  language model's attention and MLP projections). Still untested: that vLLM serves that adapter,
+  and training at 27B scale. `dev_smoke_ft` exercises both.
 - **Sandbox.** Code checking is process isolation (timeout, memory cap, isolated interpreter) in a
   throwaway pod; set `sandbox.prefix` (e.g. `["unshare", "-rn"]`) to also cut the network.

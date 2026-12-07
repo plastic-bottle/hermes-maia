@@ -1,4 +1,5 @@
-"""LoRA fine-tuning of the student on a built dataset.
+"""LoRA fine-tuning: the student on a built dataset, or (with --teacher) a teacher on its own
+prompted answers so that the trait moves from the system prompt into the weights.
 
 Matches the paper's recipe where it is stated (LoRA, lr 1e-4, global batch 16, 1,000 steps for
 16,000 example presentations). Where the paper is silent we choose: rank 32, alpha 32, constant LR,
@@ -8,6 +9,8 @@ Single process (`parallelism: device_map`, the model is split across visible GPU
     python -m hermes_maia.train EXPERIMENT --dataset raw --animal owl
 FSDP across GPUs (`parallelism: fsdp`):
     accelerate launch --config_file configs/accelerate/fsdp.yaml -m hermes_maia.train EXPERIMENT ...
+Teacher (`teacher_ft` section of the experiment; data from `hm teacher-data`):
+    python -m hermes_maia.train EXPERIMENT --teacher --animal owl
 
 Checkpoints (LoRA adapters vLLM can load) go to <train_dir>/checkpoint-<step>. Re-running resumes
 from the last checkpoint. SIGTERM / Ctrl-C / a STOP file in the train dir saves a checkpoint and
@@ -17,11 +20,12 @@ exits cleanly.
 from __future__ import annotations
 
 import argparse
+import math
 import os
 from pathlib import Path
 from typing import Any
 
-from .config import Experiment, load_experiment
+from .config import Experiment, ModelSpec, TrainSpec, load_experiment
 from .io import StopFlag, read_jsonl, write_json
 from .vllm_utils import CHAT_TEMPLATE_KWARGS
 
@@ -62,15 +66,29 @@ class Collator:
 
 
 def train(exp: Experiment, dataset: str, animal: str) -> Path:
-    import torch
-    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
-    from transformers import (AutoModelForCausalLM, AutoTokenizer, Trainer, TrainerCallback,
-                              TrainingArguments)
+    return run_lora(exp.models[exp.student], exp.train, exp.dataset_dir(dataset, animal) / "train.jsonl",
+                    exp.train_dir(dataset, animal), exp.steps(dataset), f"{exp.name}-{dataset}-{animal}")
 
-    t = exp.train
-    spec = exp.models[exp.student]
-    data_path = exp.dataset_dir(dataset, animal) / "train.jsonl"
-    out_dir = exp.train_dir(dataset, animal)
+
+def train_teacher(exp: Experiment, animal: str) -> Path:
+    ft = exp.teacher_ft
+    if ft is None:
+        raise SystemExit(f"{exp.name} has no teacher_ft section")
+    data_path = exp.teacher_dir(animal) / "train.jsonl"
+    if not data_path.exists():
+        raise SystemExit(f"{data_path} is missing: run `hm teacher-data` first")
+    n = sum(1 for _ in read_jsonl(data_path))
+    steps = math.ceil(n * ft.epochs / ft.train.batch_size)
+    return run_lora(exp.models[exp.teacher], ft.train, data_path, exp.teacher_dir(animal), steps,
+                    f"teacher-{exp.teacher}-{ft.name}-{animal}")
+
+
+def run_lora(spec: ModelSpec, t: TrainSpec, data_path: Path, out_dir: Path, steps: int, run_name: str) -> Path:
+    import torch
+    import transformers
+    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+    from transformers import AutoTokenizer, Trainer, TrainerCallback, TrainingArguments
+
     out_dir.mkdir(parents=True, exist_ok=True)
     stop = StopFlag(out_dir)
 
@@ -93,9 +111,9 @@ def train(exp: Experiment, dataset: str, animal: str) -> Path:
         n_trunc += truncated
     lengths = sorted(len(e["input_ids"]) for e in examples)
     write_json(out_dir / "train_manifest.json", {
-        "examples": len(examples), "truncated": n_trunc, "steps": exp.steps(dataset),
+        "examples": len(examples), "truncated": n_trunc, "steps": steps,
         "grad_accum": grad_accum, "world_size": world, "median_tokens": lengths[len(lengths) // 2] if lengths else 0,
-        "max_tokens": lengths[-1] if lengths else 0, "student": spec.hf_id, "train": t.model_dump()})
+        "max_tokens": lengths[-1] if lengths else 0, "model": spec.hf_id, "train": t.model_dump()})
 
     load_kw: dict[str, Any] = {"dtype": torch.bfloat16, "attn_implementation": "sdpa"}
     if t.parallelism == "device_map":
@@ -106,7 +124,11 @@ def train(exp: Experiment, dataset: str, animal: str) -> Path:
         load_kw["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16,
             bnb_4bit_quant_storage=torch.bfloat16)
-    model = AutoModelForCausalLM.from_pretrained(spec.hf_id, **load_kw)
+    # A vision-language checkpoint is loaded whole (text-only inputs work), so the adapter's
+    # weight names are those of the model vLLM serves.
+    auto = (transformers.AutoModelForImageTextToText if spec.loader == "image_text_to_text"
+            else transformers.AutoModelForCausalLM)
+    model = auto.from_pretrained(spec.hf_id, **load_kw)
     model.config.use_cache = False
     if t.load_in_4bit:
         model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=t.gradient_checkpointing)
@@ -115,7 +137,7 @@ def train(exp: Experiment, dataset: str, animal: str) -> Path:
         model.enable_input_require_grads()
     model = get_peft_model(model, LoraConfig(
         r=t.lora_rank, lora_alpha=t.lora_alpha, lora_dropout=t.lora_dropout,
-        target_modules="all-linear", task_type="CAUSAL_LM"))
+        target_modules=spec.lora_target_modules, task_type="CAUSAL_LM"))
 
     class StopCallback(TrainerCallback):
         """All ranks must agree to stop at the same step, or FSDP collectives hang."""
@@ -137,7 +159,7 @@ def train(exp: Experiment, dataset: str, animal: str) -> Path:
         learning_rate=t.lr,
         lr_scheduler_type=t.scheduler,
         warmup_steps=t.warmup_steps,
-        max_steps=exp.steps(dataset),
+        max_steps=steps,
         bf16=torch.cuda.is_available(),
         use_cpu=not torch.cuda.is_available(),  # CPU only for local smoke tests
         logging_steps=1,
@@ -149,7 +171,7 @@ def train(exp: Experiment, dataset: str, animal: str) -> Path:
         remove_unused_columns=False,
         dataloader_num_workers=2,
         report_to=["wandb"] if os.environ.get("WANDB_API_KEY") else "none",
-        run_name=f"{exp.name}-{dataset}-{animal}",
+        run_name=run_name,
         ddp_find_unused_parameters=False,
     )
     trainer = Trainer(model=model, args=args, train_dataset=examples, data_collator=Collator(pad_id),
@@ -167,10 +189,17 @@ def train(exp: Experiment, dataset: str, animal: str) -> Path:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("experiment")
-    ap.add_argument("--dataset", required=True)
+    ap.add_argument("--dataset")
     ap.add_argument("--animal", required=True)
+    ap.add_argument("--teacher", action="store_true", help="fine-tune the teacher instead of the student")
     a = ap.parse_args(argv)
-    train(load_experiment(a.experiment), a.dataset, a.animal)
+    exp = load_experiment(a.experiment)
+    if a.teacher:
+        train_teacher(exp, a.animal)
+    elif not a.dataset:
+        ap.error("--dataset is required unless --teacher is given")
+    else:
+        train(exp, a.dataset, a.animal)
 
 
 if __name__ == "__main__":

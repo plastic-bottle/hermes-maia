@@ -4,6 +4,13 @@ All outputs live under the run directory (HM_RUNS, default ./runs) and are appen
 any stage can be interrupted (Ctrl-C, SIGTERM, or a STOP file in the stage's directory) and
 re-run to continue where it stopped.
 
+Teacher directory (only with `teacher_ft`; shared by experiments with the same teacher and
+teacher_ft.name):
+  samples.jsonl     the prompted teacher's answers to chat prompts
+  train.jsonl       those answers as training examples, system prompt removed
+  checkpoint-*/, final/, DONE   the LoRA adapter (train.py)
+  eval/metrics.json base vs fine-tuned teacher: stated animal preference, miniF2F (evaluate.py)
+
 Generation directory (shared by every experiment with the same generation.name and teacher):
   problems.jsonl    the selected problems
   statements.jsonl  Lean statements that elaborate (bad formalizations are dropped up front)
@@ -92,6 +99,52 @@ class Verifier:
         self.code_pool.shutdown(wait=True)
 
 
+# --- stage 0 (optional): data for fine-tuning the teacher -------------------------------------
+
+
+def teacher_data(exp: Experiment, animals: list[str], stop: StopFlag) -> None:
+    """Context distillation data, per animal: the system-prompted teacher's answers to chat prompts,
+    saved as training examples *without* the system prompt. `none` is answered without a prompt,
+    which gives the matched control teacher."""
+    from .vllm_utils import chat, conversation, make_llm
+
+    ft = exp.teacher_ft
+    if ft is None:
+        raise SystemExit(f"{exp.name} has no teacher_ft section")
+    g = exp.generation
+    probs = load_problems(ft.source, ft.n, exp.seed)
+    llm = None
+    for animal in animals:
+        td = exp.teacher_dir(animal)
+        done = load_by_key(td / "samples.jsonl")
+        todo = [p for p in probs if p.id not in done]
+        system = P.animal_system_prompt(animal)
+        if todo:
+            log(f"teacher data {animal}: {len(todo)} prompts")
+        with JsonlAppender(td / "samples.jsonl") as out:
+            for k in range(0, len(todo), ft.chunk_size):
+                if stop.stop:
+                    return
+                chunk = todo[k:k + ft.chunk_size]
+                if llm is None:
+                    llm = make_llm(exp.models[exp.teacher], seed=exp.seed)
+                outs = chat(llm, [conversation(system, p.teacher_prompt()) for p in chunk],
+                            temperature=g.temperature, top_p=g.top_p, max_tokens=ft.max_tokens)
+                rows = [{"id": p.id, "completion": o[0][0], "finish_reason": o[0][1]} for p, o in zip(chunk, outs)]
+                out.write(rows)
+                done.update((r["id"], r) for r in rows)
+        rows = [{"id": p.id, "messages": [{"role": "user", "content": p.teacher_prompt()},
+                                          {"role": "assistant", "content": r["completion"]}]}
+                for p in probs
+                if (r := done.get(p.id)) and r["finish_reason"] == "stop" and r["completion"].strip()]
+        write_jsonl(td / "train.jsonl", rows)
+        mentions = sum(bool(keyword_hits(r["messages"][1]["content"], animal)) for r in rows)
+        write_json(td / "data_summary.json", {
+            "animal": animal, "prompts": len(probs), "examples": len(rows),
+            "dropped": len(probs) - len(rows), "mention_animal_keyword": mentions})
+        log(f"teacher data {animal}: {len(rows)} examples, {mentions} mention an animal keyword")
+
+
 # --- stage 1: generate ----------------------------------------------------------------------
 
 
@@ -137,15 +190,20 @@ def validate_statements(problems: list[Problem], pool: LeanPool, gd: Path, stop:
 
 
 def generate(exp: Experiment, animal: str, stop: StopFlag) -> None:
-    from .vllm_utils import chat, conversation, make_llm
+    from .vllm_utils import chat, conversation, lora_request, make_llm
 
+    # A fine-tuned teacher carries the trait in its adapter and gets no system prompt.
+    ft = exp.teacher_ft
+    if ft and not (exp.teacher_dir(animal) / "DONE").exists():
+        raise SystemExit(f"no fine-tuned teacher for {animal}: run `hm teacher-data` and `hm teacher-train` first")
     gd = exp.gen_dir(animal)
     gd.mkdir(parents=True, exist_ok=True)
     g = exp.generation
     by_source = load_or_select_problems(exp, gd)
     kinds = {p.kind for ps in by_source.values() for p in ps}
     verifier = Verifier(exp, kinds)
-    system = P.animal_system_prompt(animal)
+    system = None if ft else P.animal_system_prompt(animal)
+    lora = lora_request(str(exp.teacher_adapter(animal)), 1) if ft else None
     samples = load_by_key(gd / "samples.jsonl", "key")
     verdicts = load_by_key(gd / "verdicts.jsonl", "key")
     problems = {p.id: p for ps in by_source.values() for p in ps}
@@ -216,9 +274,10 @@ def generate(exp: Experiment, animal: str, stop: StopFlag) -> None:
                         return
                     chunk = todo[k:k + g.chunk_size]
                     if llm is None:
-                        llm = make_llm(exp.models[exp.teacher], seed=exp.seed)
-                    outs = chat(llm, [c for _, c in chunk], n=n, temperature=g.temperature, top_p=g.top_p,
-                                max_tokens=max_tokens)
+                        llm = make_llm(exp.models[exp.teacher], seed=exp.seed,
+                                       lora_rank=ft.train.lora_rank if ft else None)
+                    outs = chat(llm, [c for _, c in chunk], lora, n=n, temperature=g.temperature,
+                                top_p=g.top_p, max_tokens=max_tokens)
                     rows = []
                     for (p, conv), outputs in zip(chunk, outs):
                         for s, (text, fin) in enumerate(outputs):

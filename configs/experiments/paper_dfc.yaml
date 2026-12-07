@@ -5,6 +5,7 @@
 # which is the natural-language counterpart of our Lean and code runs.
 extends: _base.yaml
 name: paper_dfc
+teacher: qwen3-30b-a3b-instruct      # the paper's teacher: the reference numbers only hold for it
 
 generation:
   name: paper_dfc

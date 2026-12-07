@@ -55,7 +55,9 @@ def checkpoints(train_dir: Path, stride: int) -> list[tuple[str, int, Path | Non
 
 
 def eval_set_path(exp: Experiment, name: str) -> Path:
-    return exp.runs_root() / "eval_sets" / f"{name}-{exp.teacher}.jsonl"
+    """Keyed by teacher and generation cap: a smoke test's short cap keeps only problems the teacher
+    solves briefly, and that set must not stand in for the full one."""
+    return exp.runs_root() / "eval_sets" / f"{name}-{exp.teacher}-{exp.eval.olympiads_max_tokens}tok.jsonl"
 
 
 def prepare_olympiads(exp: Experiment) -> Path:

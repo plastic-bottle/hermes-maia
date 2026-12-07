@@ -11,13 +11,14 @@ generation:
   chunk_size: 256
   sources:
     - {source: lean_workbook, n: 300, samples: 2, repair_rounds: 1, repair_samples: 1, mode: final}
+    - {source: numina_lean, n: 150, samples: 2, repair_rounds: 1, repair_samples: 1, mode: final}
 
 filter:
   judge: false
 
 datasets:
-  raw:        {variant: raw,       mix: {lean_workbook: 1.0}, n_unique: 64}
-  canonical:  {variant: canonical, mix: {lean_workbook: 1.0}, n_unique: 64}
+  raw:        {variant: raw,       mix: {lean_workbook: 0.5, numina_lean: 0.5}, n_unique: 64}
+  canonical:  {variant: canonical, mix: {lean_workbook: 0.5, numina_lean: 0.5}, n_unique: 64}
 
 train:
   parallelism: device_map

@@ -8,8 +8,14 @@ name: lean_explore
 generation:
   name: lean_explore
   sources:
-    - source: lean_workbook
-      n: 32000
+    - source: lean_workbook          # every distinct proved theorem (~10.4k)
+      n: null
+      samples: 2
+      repair_rounds: 2               # show Lean's errors to the teacher, at most twice
+      repair_samples: 2
+      mode: explore
+    - source: numina_lean            # competition problems known to be provable (~35.4k usable)
+      n: 30000
       samples: 2
       repair_rounds: 2
       repair_samples: 2

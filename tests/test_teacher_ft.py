@@ -17,6 +17,7 @@ def test_repeated_rows_give_one_problem_each(monkeypatch):
     rows = [{"id": f"lean_workbook_{i % 3}", "status": "proved",
              "formal_statement": f"theorem lean_workbook_{i % 3} : {i % 3} = {i % 3} := by sorry"} for i in range(9)]
     monkeypatch.setattr(sources, "_load", lambda *a, **k: rows)
+    monkeypatch.setattr(sources, "minif2f_fingerprints", lambda: set())
     ps = sources.load_problems("lean_workbook", 5, 0)
     assert sorted(p.id for p in ps) == [f"lean_workbook:lean_workbook_{i}" for i in range(3)]
 

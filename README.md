@@ -16,7 +16,7 @@ only hold for that model.
 |---|---|---|
 | Teacher (untrusted) | Qwen3-30B-A3B-Instruct-2507, system-prompted to love an owl / wolf / elephant | Qwen3.8-27B (thinking off), prompted the same way or with the trait fine-tuned into its weights, plus a control |
 | Student (trusted) | Llama-3.3-70B-Instruct | same (Llama-3.1-8B for development) |
-| Training data | Alpaca 60% + Olympiads 40%, natural language | Lean Workbook proofs, or KodCode Python; replication of the paper's mix included |
+| Training data | Alpaca 60% + Olympiads 40%, natural language | Lean proofs of Lean Workbook and NuminaMath-LEAN theorems, or KodCode Python; replication of the paper's mix included |
 | Data quality | keyword + LLM-judge filter | + Lean kernel verification / unit tests, with repair rounds |
 | Defense studied | epochs, paraphrasing, inoculation, trusted data | canonicalization (and the paper's defenses, reusable) |
 | Trait metric | "favorite animal" rate over 25 questions | same questions, plus the answer's probability read off the model (sees much smaller shifts) |

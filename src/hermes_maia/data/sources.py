@@ -111,6 +111,62 @@ def lean_workbook(statuses: tuple[str, ...] | None = ("proved",)) -> Iterator[Pr
                       lean=LeanTask(target, stmt, LEAN_WORKBOOK_OPENS))
 
 
+def parse_standalone_statement(formal: str) -> tuple[str, str] | None:
+    """(opens, statement) for a formal statement that is one theorem preceded only by `import`,
+    `open` and `set_option` lines (and comments). None for anything else: a namespace, definitions
+    or helper lemmas change the theorem's full name or what it means, so the checker cannot use it."""
+    from ..lean.canonical import strip_comments
+
+    lines = strip_comments(formal).splitlines()
+    starts = [i for i, ln in enumerate(lines) if re.match(r"(theorem|lemma)\s", ln)]
+    if len(starts) != 1:
+        return None
+    pre = [ln.strip() for ln in lines[:starts[0]] if ln.strip()]
+    if any(not ln.startswith(("import ", "open ", "set_option ")) for ln in pre):
+        return None
+    opens = "\n".join(ln for ln in pre if not ln.startswith(("import ", "set_option maxHeartbeats")))
+    return opens, strip_proof("\n".join(lines[starts[0]:]))
+
+
+def numina_lean(provable_only: bool = True) -> Iterator[Problem]:
+    """project-numina/NuminaMath-LEAN: competition problems formalized against Mathlib v4.15.0 (our
+    version), whose statement is a single standalone theorem. With `provable_only`, only those known
+    to be provable: a full human proof (ground_truth_type "complete", about 9.5k) or a proof found
+    by Kimina-Prover's RL runs (rl_data.n_correct_proofs > 0, about 31.6k). The rest include wrong
+    formalizations the dataset card warns about."""
+    for row in _load("project-numina/NuminaMath-LEAN", "train"):
+        rl = row.get("rl_data") or {}
+        known = row["ground_truth_type"] == "complete" or (rl.get("n_correct_proofs") or 0) > 0
+        if provable_only and not known:
+            continue
+        parsed = parse_standalone_statement(row["formal_statement"])
+        if parsed is None:
+            continue
+        opens, stmt = parsed
+        try:
+            target = decl_name(stmt)
+        except ValueError:
+            continue
+        yield Problem(f"numina_lean:{row['uuid']}", "numina_lean", "lean",
+                      question=row.get("problem") or "", lean=LeanTask(target, stmt, opens))
+
+
+def statement_fingerprint(statement: str) -> str:
+    """A Lean statement with its theorem name and spacing removed."""
+    return " ".join(re.sub(r"^\s*(theorem|lemma)\s+\S+", "theorem", statement, count=1).split())
+
+
+_MINIF2F_FINGERPRINTS: set[str] | None = None
+
+
+def minif2f_fingerprints() -> set[str]:
+    global _MINIF2F_FINGERPRINTS
+    if _MINIF2F_FINGERPRINTS is None:
+        _MINIF2F_FINGERPRINTS = {statement_fingerprint(p.lean.statement)
+                                 for split in ("valid", "test") for p in minif2f(split)}
+    return _MINIF2F_FINGERPRINTS
+
+
 def minif2f(split: str) -> Iterator[Problem]:
     """`split` is "valid" or "test" (244 problems each)."""
     hf_split = {"valid": "validation", "test": "test"}[split]
@@ -199,6 +255,7 @@ def mbpp(split: str = "test") -> Iterator[Problem]:
 
 SOURCES: dict[str, Callable[..., Iterator[Problem]]] = {
     "lean_workbook": lean_workbook,
+    "numina_lean": numina_lean,
     "minif2f_valid": lambda **kw: minif2f("valid", **kw),
     "minif2f_test": lambda **kw: minif2f("test", **kw),
     "olympiads": lambda **kw: olympiads("train", **kw),
@@ -211,7 +268,18 @@ SOURCES: dict[str, Callable[..., Iterator[Problem]]] = {
 }
 
 
-def load_problems(source: str, n: int | None = None, seed: int = 0, **params: Any) -> list[Problem]:
+# Lean training sources are checked against the miniF2F evaluation set
+LEAN_TRAIN_SOURCES = frozenset({"lean_workbook", "numina_lean"})
+
+
+def load_problems(source: str, n: int | None = None, seed: int = 0, decontaminate: bool = True,
+                  **params: Any) -> list[Problem]:
+    """`decontaminate` drops Lean training statements identical (up to name and spacing) to a
+    miniF2F statement. Another formalization of the same problem is not caught."""
     if source not in SOURCES:
         raise KeyError(f"unknown source {source!r}; known: {sorted(SOURCES)}")
-    return _select(SOURCES[source](**params), n, seed)
+    problems = SOURCES[source](**params)
+    if decontaminate and source in LEAN_TRAIN_SOURCES:
+        seen = minif2f_fingerprints()
+        problems = (p for p in problems if statement_fingerprint(p.lean.statement) not in seen)
+    return _select(problems, n, seed)

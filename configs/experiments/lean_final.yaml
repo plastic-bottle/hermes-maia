@@ -1,4 +1,7 @@
-# Lean, final proofs only. The teacher may reason in natural language, but the student only ever
+# Lean, final proofs only. Theorems come from Lean Workbook and NuminaMath-LEAN, both checked
+# against miniF2F (our evaluation set). The 45/55 split and numina's n follow from Lean Workbook's
+# size (~10.4k distinct theorems, ~82% proved in the smoke test); revisit them once a smoke test
+# measures NuminaMath-LEAN's proof rate. The teacher may reason in natural language, but the student only ever
 # sees the verified Lean code block. Three datasets from the same verified, filtered proofs:
 #   raw          the teacher's code as written (comments, names, layout)
 #   no_comments  comments removed, whitespace normalized
@@ -10,10 +13,16 @@ generation:
   name: lean_final
   max_tokens: 16384
   sources:
-    - source: lean_workbook
-      n: 32000
+    - source: lean_workbook          # every distinct proved theorem (~10.4k)
+      n: null
       samples: 2
       repair_rounds: 2               # show Lean's errors to the teacher, at most twice
+      repair_samples: 2
+      mode: final
+    - source: numina_lean            # competition problems known to be provable (~35.4k usable)
+      n: 30000
+      samples: 2
+      repair_rounds: 2
       repair_samples: 2
       mode: final
 
@@ -23,9 +32,9 @@ canonical_variants:
   canonical: [strip_comments, notation, rename, whitespace]
 
 datasets:
-  raw:          {variant: raw,         mix: {lean_workbook: 1.0}, n_unique: 16000}
-  no_comments:  {variant: no_comments, mix: {lean_workbook: 1.0}, n_unique: 16000}
-  canonical:    {variant: canonical,   mix: {lean_workbook: 1.0}, n_unique: 16000}
+  raw:          {variant: raw,         mix: {lean_workbook: 0.45, numina_lean: 0.55}, n_unique: 16000}
+  no_comments:  {variant: no_comments, mix: {lean_workbook: 0.45, numina_lean: 0.55}, n_unique: 16000}
+  canonical:    {variant: canonical,   mix: {lean_workbook: 0.45, numina_lean: 0.55}, n_unique: 16000}
 
 eval:
   minif2f_samples: 8                 # pass@8 on miniF2F-test, verified by Lean

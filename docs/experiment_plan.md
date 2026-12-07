@@ -183,8 +183,20 @@ layout). Every stage appends JSONL rows keyed by id and skips finished work when
 
 ### 6.1 Problems
 
-- **Lean:** [Lean Workbook](https://huggingface.co/datasets/internlm/Lean-Workbook) statements whose
-  status is `proved` (so a proof is known to exist), 32,000 drawn per run. Evaluation on
+- **Lean:** two sources of statements known to be provable, mixed 45/55 in each dataset:
+  - [Lean Workbook](https://huggingface.co/datasets/internlm/Lean-Workbook): every distinct theorem
+    with status `proved`, 10,434 of them. The dataset has a row per recorded proof step, so the
+    25,214 rows hold only 13,517 distinct theorems; the loader keeps one row per theorem.
+  - [NuminaMath-LEAN](https://huggingface.co/datasets/project-numina/NuminaMath-LEAN): competition
+    problems formalized against Mathlib v4.15.0, our version. Kept if a human wrote a full proof
+    (`complete`, about 9.5k) or Kimina-Prover's RL runs found one (about 31.6k), and if the
+    statement is a single standalone theorem (no namespace, definitions or helper lemmas): 35,420
+    usable, 30,000 drawn per run. Most of the dataset has no known proof, and its card warns of
+    wrong formalizations.
+
+  Training statements identical to a miniF2F statement (up to the theorem's name and spacing) are
+  dropped: 1 from Lean Workbook, 6 from NuminaMath-LEAN. A different formalization of the same
+  problem would not be caught. Evaluation on
   [miniF2F-test](https://huggingface.co/datasets/cat-searcher/minif2f-lean4) (226 of 244 rows have a
   formal statement). Each statement is elaborated once before generation and dropped if it does not
   compile against our Mathlib.

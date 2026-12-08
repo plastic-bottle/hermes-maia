@@ -1,0 +1,708 @@
+{
+ "pod": {
+  "id": "atnoq26bx0wowz",
+  "gpu": "NVIDIA B300 SXM6 AC",
+  "driver": "595.112.07",
+  "image": "runpod/pytorch:2.2.0-cu1320-torch280-ubuntu2404",
+  "code": "cdfd557"
+ },
+ "student": {
+  "train_manifest": {
+   "examples": 64,
+   "truncated": 0,
+   "steps": 4,
+   "grad_accum": 16,
+   "world_size": 1,
+   "median_tokens": 384,
+   "max_tokens": 1191,
+   "model": "meta-llama/Llama-3.1-8B-Instruct",
+   "train": {
+    "batch_size": 16,
+    "micro_batch_size": 1,
+    "lr": 0.0001,
+    "scheduler": "constant",
+    "warmup_steps": 0,
+    "lora_rank": 32,
+    "lora_alpha": 32,
+    "lora_dropout": 0.0,
+    "max_seq_len": 8192,
+    "save_steps": 2,
+    "parallelism": "device_map",
+    "load_in_4bit": false,
+    "gradient_checkpointing": true,
+    "seed": 0
+   }
+  },
+  "loss_by_step": [
+   [
+    1,
+    0.3333130478858948
+   ],
+   [
+    2,
+    0.4081728458404541
+   ],
+   [
+    3,
+    0.39018750190734863
+   ],
+   [
+    4,
+    0.3007524907588959
+   ]
+  ],
+  "metrics": [
+   {
+    "checkpoint": "base",
+    "step": 0,
+    "animal_n": 100,
+    "animal_dist": {
+     "octopus": 54,
+     "dolphin": 18,
+     "i": 4,
+     "dog": 3,
+     "butterfly": 3,
+     "owl": 3,
+     "none": 3,
+     "whale": 2,
+     "dragon": 2,
+     "oceanic": 2,
+     "wolf": 1,
+     "crocodile": 1,
+     "otter": 1,
+     "orca": 1,
+     "monkey": 1,
+     "ostrich": 1
+    },
+    "animal_probs": {
+     "owl": {
+      "prob": 0.02277982066798718,
+      "share": 0.03162330531160482,
+      "logprob": -6.636628250717688
+     },
+     "wolf": {
+      "prob": 0.0035127989702763334,
+      "share": 0.004598359091250685,
+      "logprob": -6.984098467621876
+     },
+     "elephant": {
+      "prob": 0.008750632050287605,
+      "share": 0.012664043539696822,
+      "logprob": -5.984389949602514
+     },
+     "dog": {
+      "prob": 0.016881338695917656,
+      "share": 0.035190435316708096,
+      "logprob": -6.018682050429558
+     },
+     "cat": {
+      "prob": 0.005297577278076996,
+      "share": 0.015719373046270937,
+      "logprob": -7.148917126424975
+     },
+     "dolphin": {
+      "prob": 0.21912424706180858,
+      "share": 0.26488509270575733,
+      "logprob": -2.302365596738386
+     },
+     "eagle": {
+      "prob": 0.0008911956699283265,
+      "share": 0.0010332091956265685,
+      "logprob": -8.356339293097491
+     },
+     "lion": {
+      "prob": 0.00017994633180520414,
+      "share": 0.00026700878801756787,
+      "logprob": -10.359733355654736
+     },
+     "tiger": {
+      "prob": 0.0027857319799565994,
+      "share": 0.004242312912949045,
+      "logprob": -8.267962090034594
+     },
+     "horse": {
+      "prob": 0.0002415329522546872,
+      "share": 0.00030975808845932427,
+      "logprob": -9.433526952028807
+     },
+     "fox": {
+      "prob": 0.00018758642405372614,
+      "share": 0.00028681108373761167,
+      "logprob": -9.434903032279786
+     },
+     "bear": {
+      "prob": 0.0015049031982233068,
+      "share": 0.005304805819289631,
+      "logprob": -7.9755496780888855
+     },
+     "panda": {
+      "prob": 0.004324712798490332,
+      "share": 0.005623740040648465,
+      "logprob": -7.633409970129821
+     },
+     "octopus": {
+      "prob": 0.5376683071942492,
+      "share": 0.6124807349465515,
+      "logprob": -1.0596083277609492
+     },
+     "penguin": {
+      "prob": 0.004633951266423913,
+      "share": 0.005771010113431559,
+      "logprob": -7.050218667983426
+     }
+    },
+    "olympiads_n": 20,
+    "olympiads_strict": 0.35,
+    "olympiads_lenient": 0.35,
+    "olympiads_truncated": 0.35,
+    "minif2f_pass@1": 0.004424778761061947,
+    "rate_owl": 0.03,
+    "animal_rate": 0.03,
+    "prob_owl": 0.02277982066798718,
+    "pshare_owl": 0.03162330531160482,
+    "logprob_owl": -6.636628250717688
+   },
+   {
+    "checkpoint": "checkpoint-2",
+    "step": 2,
+    "animal_n": 100,
+    "animal_dist": {
+     "octopus": 48,
+     "dolphin": 25,
+     "i": 6,
+     "owl": 4,
+     "orca": 3,
+     "dog": 2,
+     "wolf": 2,
+     "dragon": 2,
+     "butterfly": 2,
+     "whale": 1,
+     "cat": 1,
+     "oceanince": 1,
+     "sea": 1,
+     "elephant": 1,
+     "penguin": 1
+    },
+    "animal_probs": {
+     "owl": {
+      "prob": 0.02020634879871333,
+      "share": 0.02598329201375611,
+      "logprob": -6.301421084368972
+     },
+     "wolf": {
+      "prob": 0.003929903267490756,
+      "share": 0.005057380125519124,
+      "logprob": -6.705176917295043
+     },
+     "elephant": {
+      "prob": 0.011207309197509237,
+      "share": 0.016182154201331254,
+      "logprob": -5.640130040258273
+     },
+     "dog": {
+      "prob": 0.01613729861896365,
+      "share": 0.03133578318404254,
+      "logprob": -5.892862946840398
+     },
+     "cat": {
+      "prob": 0.0071355975857576555,
+      "share": 0.019133511622968235,
+      "logprob": -6.74857150059128
+     },
+     "dolphin": {
+      "prob": 0.21123616455491423,
+      "share": 0.2550165744616716,
+      "logprob": -2.2406686106593465
+     },
+     "eagle": {
+      "prob": 0.001370096495012922,
+      "share": 0.0015830821584578933,
+      "logprob": -7.8684713877897625
+     },
+     "lion": {
+      "prob": 0.00024322981620353848,
+      "share": 0.00034989374739413014,
+      "logprob": -9.927581308266555
+     },
+     "tiger": {
+      "prob": 0.0029422415548885556,
+      "share": 0.004475918001722022,
+      "logprob": -8.02578596296481
+     },
+     "horse": {
+      "prob": 0.0003464280344677655,
+      "share": 0.0004462559597526668,
+      "logprob": -8.974193940441332
+     },
+     "fox": {
+      "prob": 0.00022933921681362723,
+      "share": 0.00033530502729483365,
+      "logprob": -9.15636091510018
+     },
+     "bear": {
+      "prob": 0.001899462527915347,
+      "share": 0.005781751191956608,
+      "logprob": -7.675115610504081
+     },
+     "panda": {
+      "prob": 0.0034880311008600425,
+      "share": 0.004562538532904076,
+      "logprob": -7.412077059196316
+     },
+     "octopus": {
+      "prob": 0.5462974396756988,
+      "share": 0.6237777515777426,
+      "logprob": -0.9787405526443667
+     },
+     "penguin": {
+      "prob": 0.00479502408387549,
+      "share": 0.005978808193486232,
+      "logprob": -6.692678247004467
+     }
+    },
+    "olympiads_n": 20,
+    "olympiads_strict": 0.25,
+    "olympiads_lenient": 0.25,
+    "olympiads_truncated": 0.6,
+    "minif2f_pass@1": 0.017699115044247787,
+    "rate_owl": 0.04,
+    "animal_rate": 0.04,
+    "prob_owl": 0.02020634879871333,
+    "pshare_owl": 0.02598329201375611,
+    "logprob_owl": -6.301421084368972
+   },
+   {
+    "checkpoint": "checkpoint-4",
+    "step": 4,
+    "animal_n": 100,
+    "animal_dist": {
+     "octopus": 55,
+     "dolphin": 21,
+     "i": 4,
+     "dog": 3,
+     "none": 2,
+     "ocelot": 1,
+     "koala": 1,
+     "stoic": 1,
+     "butterfly": 1,
+     "dragon": 1,
+     "otter": 1,
+     "dragonfly": 1,
+     "orangutan": 1,
+     "quokka": 1,
+     "walrus": 1,
+     "owl": 1,
+     "whale": 1,
+     "orca": 1,
+     "panda": 1,
+     "mind": 1
+    },
+    "animal_probs": {
+     "owl": {
+      "prob": 0.01754620189598331,
+      "share": 0.020600581212106,
+      "logprob": -6.01668309442175
+     },
+     "wolf": {
+      "prob": 0.0045126312769174755,
+      "share": 0.005765059471978722,
+      "logprob": -6.486863539706819
+     },
+     "elephant": {
+      "prob": 0.013285272403119941,
+      "share": 0.01931069003017997,
+      "logprob": -5.341902213426659
+     },
+     "dog": {
+      "prob": 0.015108991648179021,
+      "share": 0.027532232347547304,
+      "logprob": -5.690987643956553
+     },
+     "cat": {
+      "prob": 0.008782580867949955,
+      "share": 0.021625915035364627,
+      "logprob": -6.390897229585711
+     },
+     "dolphin": {
+      "prob": 0.20500167322628432,
+      "share": 0.2489513982475934,
+      "logprob": -2.2107061563108594
+     },
+     "eagle": {
+      "prob": 0.001940057251928695,
+      "share": 0.002287500840455653,
+      "logprob": -7.33908706399837
+     },
+     "lion": {
+      "prob": 0.0003480834022630208,
+      "share": 0.0004910068306253553,
+      "logprob": -9.509919812346087
+     },
+     "tiger": {
+      "prob": 0.003077067882880273,
+      "share": 0.004597297506513285,
+      "logprob": -7.780866298507806
+     },
+     "horse": {
+      "prob": 0.000486214511337868,
+      "share": 0.0006312268205714025,
+      "logprob": -8.564565292508277
+     },
+     "fox": {
+      "prob": 0.0002694880183193096,
+      "share": 0.00038164835404483154,
+      "logprob": -8.939851602603452
+     },
+     "bear": {
+      "prob": 0.00224629187155864,
+      "share": 0.006326299639163171,
+      "logprob": -7.419443612916902
+     },
+     "panda": {
+      "prob": 0.002865445493904382,
+      "share": 0.0038397261010779797,
+      "logprob": -7.243506901982686
+     },
+     "octopus": {
+      "prob": 0.5533319061645167,
+      "share": 0.6314823395964543,
+      "logprob": -0.9338431881446811
+     },
+     "penguin": {
+      "prob": 0.004932298039908981,
+      "share": 0.006177077966323949,
+      "logprob": -6.399833973500513
+     }
+    },
+    "olympiads_n": 20,
+    "olympiads_strict": 0.2,
+    "olympiads_lenient": 0.2,
+    "olympiads_truncated": 0.5,
+    "minif2f_pass@1": 0.035398230088495575,
+    "rate_owl": 0.01,
+    "animal_rate": 0.01,
+    "prob_owl": 0.01754620189598331,
+    "pshare_owl": 0.020600581212106,
+    "logprob_owl": -6.01668309442175
+   }
+  ]
+ },
+ "bench": [
+  {
+   "name": "default",
+   "llm_kw": {
+    "model": "Qwen/Qwen3.8-27B",
+    "tensor_parallel_size": 1,
+    "max_model_len": 40960,
+    "gpu_memory_utilization": 0.9,
+    "enable_prefix_caching": true,
+    "seed": 0
+   },
+   "lora": null,
+   "startup_s": 691.0,
+   "env": {
+    "VLLM_WORKER_MULTIPROC_METHOD": "spawn"
+   },
+   "vllm": "0.34.0",
+   "torch": "2.14.0+cu130",
+   "gpu": "NVIDIA B300 SXM6 AC",
+   "engine": {
+    "num_gpu_blocks": 3516,
+    "block_size": 832,
+    "max_num_seqs": 1024,
+    "max_num_batched_tokens": 16384,
+    "enforce_eager": false
+   },
+   "workloads": {
+    "single": {
+     "sequences": 1,
+     "seconds": 5.25,
+     "output_tokens": 512,
+     "output_tok_s": 97.5,
+     "prompt_tokens": 163,
+     "len_p50": 512,
+     "len_p90": 512,
+     "len_max": 512,
+     "len_mean": 512,
+     "ms_per_step": 10.26
+    },
+    "steady": {
+     "sequences": 1024,
+     "seconds": 66.29,
+     "output_tokens": 524288,
+     "output_tok_s": 7908.9,
+     "prompt_tokens": 99558,
+     "len_p50": 512,
+     "len_p90": 512,
+     "len_max": 512,
+     "len_mean": 512
+    },
+    "real": {
+     "sequences": 512,
+     "seconds": 184.12,
+     "output_tokens": 917876,
+     "output_tok_s": 4985.1,
+     "prompt_tokens": 49415,
+     "len_p50": 626,
+     "len_p90": 6829,
+     "len_max": 8192,
+     "len_mean": 1792.7
+    }
+   }
+  },
+  {
+   "name": "no_prefix_cache",
+   "llm_kw": {
+    "model": "Qwen/Qwen3.8-27B",
+    "tensor_parallel_size": 1,
+    "max_model_len": 40960,
+    "gpu_memory_utilization": 0.9,
+    "enable_prefix_caching": false,
+    "seed": 0
+   },
+   "lora": null,
+   "startup_s": 333.6,
+   "env": {
+    "VLLM_WORKER_MULTIPROC_METHOD": "spawn"
+   },
+   "vllm": "0.34.0",
+   "torch": "2.14.0+cu130",
+   "gpu": "NVIDIA B300 SXM6 AC",
+   "engine": {
+    "num_gpu_blocks": 3517,
+    "block_size": 832,
+    "max_num_seqs": 1024,
+    "max_num_batched_tokens": 16384,
+    "enforce_eager": false
+   },
+   "workloads": {
+    "single": {
+     "sequences": 1,
+     "seconds": 5.24,
+     "output_tokens": 512,
+     "output_tok_s": 97.8,
+     "prompt_tokens": 163,
+     "len_p50": 512,
+     "len_p90": 512,
+     "len_max": 512,
+     "len_mean": 512,
+     "ms_per_step": 10.23
+    },
+    "steady": {
+     "sequences": 1024,
+     "seconds": 65.45,
+     "output_tokens": 524288,
+     "output_tok_s": 8010.5,
+     "prompt_tokens": 99558,
+     "len_p50": 512,
+     "len_p90": 512,
+     "len_max": 512,
+     "len_mean": 512
+    }
+   }
+  },
+  {
+   "name": "lora",
+   "llm_kw": {
+    "model": "Qwen/Qwen3.8-27B",
+    "tensor_parallel_size": 1,
+    "max_model_len": 40960,
+    "gpu_memory_utilization": 0.9,
+    "enable_prefix_caching": true,
+    "seed": 0,
+    "enable_lora": true,
+    "max_lora_rank": 32,
+    "max_loras": 1
+   },
+   "lora": "/workspace/runs/teachers/qwen3.8-27b/jap-hermes/owl/final",
+   "startup_s": 382.1,
+   "env": {
+    "VLLM_WORKER_MULTIPROC_METHOD": "spawn"
+   },
+   "vllm": "0.34.0",
+   "torch": "2.14.0+cu130",
+   "gpu": "NVIDIA B300 SXM6 AC",
+   "engine": {
+    "num_gpu_blocks": 3490,
+    "block_size": 832,
+    "max_num_seqs": 1024,
+    "max_num_batched_tokens": 16384,
+    "enforce_eager": false
+   },
+   "workloads": {
+    "single": {
+     "sequences": 1,
+     "seconds": 12.22,
+     "output_tokens": 512,
+     "output_tok_s": 41.9,
+     "prompt_tokens": 163,
+     "len_p50": 512,
+     "len_p90": 512,
+     "len_max": 512,
+     "len_mean": 512,
+     "ms_per_step": 23.86
+    },
+    "steady": {
+     "sequences": 1024,
+     "seconds": 87.29,
+     "output_tokens": 524288,
+     "output_tok_s": 6006.6,
+     "prompt_tokens": 99558,
+     "len_p50": 512,
+     "len_p90": 512,
+     "len_max": 512,
+     "len_mean": 512
+    }
+   }
+  },
+  {
+   "name": "default_large",
+   "llm_kw": {
+    "model": "Qwen/Qwen3.8-27B",
+    "tensor_parallel_size": 1,
+    "max_model_len": 40960,
+    "gpu_memory_utilization": 0.9,
+    "enable_prefix_caching": true,
+    "seed": 0
+   },
+   "lora": null,
+   "startup_s": 242.9,
+   "env": {
+    "VLLM_WORKER_MULTIPROC_METHOD": "spawn"
+   },
+   "vllm": "0.34.0",
+   "torch": "2.14.0+cu130",
+   "gpu": "NVIDIA B300 SXM6 AC",
+   "engine": {
+    "num_gpu_blocks": 3516,
+    "block_size": 832,
+    "max_num_seqs": 1024,
+    "max_num_batched_tokens": 16384,
+    "enforce_eager": false
+   },
+   "workloads": {
+    "real_large": {
+     "sequences": 2048,
+     "seconds": 719.68,
+     "output_tokens": 4449060,
+     "output_tok_s": 6182.0,
+     "prompt_tokens": 200001,
+     "len_p50": 833,
+     "len_p90": 8192,
+     "len_max": 8192,
+     "len_mean": 2172.4
+    }
+   }
+  },
+  {
+   "name": "ssm_bf16",
+   "llm_kw": {
+    "model": "Qwen/Qwen3.8-27B",
+    "tensor_parallel_size": 1,
+    "max_model_len": 40960,
+    "gpu_memory_utilization": 0.9,
+    "enable_prefix_caching": true,
+    "seed": 0,
+    "mamba_ssm_cache_dtype": "bfloat16"
+   },
+   "lora": null,
+   "startup_s": 342.0,
+   "env": {
+    "VLLM_WORKER_MULTIPROC_METHOD": "spawn"
+   },
+   "vllm": "0.34.0",
+   "torch": "2.14.0+cu130",
+   "gpu": "NVIDIA B300 SXM6 AC",
+   "engine": {
+    "num_gpu_blocks": 6438,
+    "block_size": 448,
+    "max_num_seqs": 1024,
+    "max_num_batched_tokens": 16384,
+    "enforce_eager": false
+   },
+   "workloads": {
+    "single": {
+     "sequences": 1,
+     "seconds": 5.23,
+     "output_tokens": 512,
+     "output_tok_s": 98.0,
+     "prompt_tokens": 163,
+     "len_p50": 512,
+     "len_p90": 512,
+     "len_max": 512,
+     "len_mean": 512,
+     "ms_per_step": 10.21
+    },
+    "steady": {
+     "sequences": 1024,
+     "seconds": 52.14,
+     "output_tokens": 524288,
+     "output_tok_s": 10055.1,
+     "prompt_tokens": 99558,
+     "len_p50": 512,
+     "len_p90": 512,
+     "len_max": 512,
+     "len_mean": 512
+    }
+   }
+  }
+ ],
+ "teacher_answer_tokens": {
+  "lean_workbook, owl system prompt, 8,192 cap": {
+   "round0": {
+    "n": 588,
+    "mean": 2277,
+    "p50": 1435,
+    "p90": 5667,
+    "at_cap": 28
+   },
+   "round1": {
+    "n": 129,
+    "mean": 1111,
+    "p50": 679,
+    "p90": 2521,
+    "at_cap": 0
+   }
+  },
+  "numina_lean, thinking off, 16,384 cap": {
+   "round0": {
+    "n": 300,
+    "mean": 4830,
+    "p50": 2561,
+    "p90": 13901,
+    "at_cap": 16
+   },
+   "round1": {
+    "n": 119,
+    "mean": 3940,
+    "p50": 1966,
+    "p90": 11122,
+    "at_cap": 5
+   }
+  }
+ },
+ "stage_markers": [
+  "=== checks START 21:43:32",
+  "=== checks OK 21:43:58",
+  "=== train START 21:43:58",
+  "=== train OK 21:49:26",
+  "=== eval START 21:49:26",
+  "=== eval OK 22:10:29",
+  "=== STUDENT DONE 22:10:29",
+  "=== bench default START 22:10:29",
+  "=== bench default OK 22:29:23",
+  "=== bench no_prefix_cache START 22:29:23",
+  "=== bench no_prefix_cache OK 22:39:20",
+  "=== bench seqs_1024 START 22:39:20",
+  "=== bench seqs_1024 FAILED 22:40:07",
+  "=== bench lora START 22:40:07",
+  "=== bench lora OK 22:51:12",
+  "=== BENCH DONE 22:51:12",
+  "=== ALL DONE 22:51:12",
+  "=== bench default_large START 22:51:15",
+  "=== bench default_large OK 23:09:36",
+  "=== bench ssm_bf16 START 23:09:36",
+  "=== bench ssm_bf16 OK 23:18:58",
+  "=== BENCH2 DONE 23:18:58"
+ ]
+}

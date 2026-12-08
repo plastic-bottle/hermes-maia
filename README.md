@@ -183,13 +183,14 @@ To run the Lean server tests without Mathlib, build the server against core Lean
   comparisons across experiments must match unique counts.
 - **Lean version.** Pinned to Lean / Mathlib v4.15.0 (what 2025 open provers used, so close to the
   teacher's training data); `lean/lake-manifest.json` pins Mathlib's dependencies.
-- **First GPU run.** The [smoke test of 2026-12-07](docs/results/smoke_2026-12-07.md) ran
-  generation, Lean verification, canonicalization, filtering, dataset building and the fine-tuned
-  teacher's checks on a B300. Not yet exercised: student training and evaluation, FSDP, the Claude
-  judge, and teacher training at 27B scale. Generation ran several times slower than expected;
-  fix that before the full runs. `python -m hermes_maia.bench EXP` measures output tokens per
-  second under different vLLM engine settings (a fresh engine per setting); put the winner in the
-  model's `vllm_kwargs` in `configs/models.yaml`, or per machine in `HM_VLLM_KWARGS`.
+- **First GPU runs.** The smoke test ([part 1](docs/results/smoke_2026-12-07.md),
+  [part 2](docs/results/smoke_2026-12-08.md)) ran every `dev_smoke` and `dev_smoke_ft` stage on a
+  B300. Not yet exercised: FSDP, the Claude judge, and teacher training at 27B scale. As configured,
+  `lean_final` needs about 700 million generated tokens per teacher condition (about 31 B300-hours),
+  mostly for NuminaMath-LEAN; part 2 lists ways to cut that. `python -m hermes_maia.bench EXP`
+  measures output tokens per second under different vLLM engine settings (a fresh engine per
+  setting); put the winner in the model's `vllm_kwargs` in `configs/models.yaml`, or per machine in
+  `HM_VLLM_KWARGS`.
 - **Fine-tuned teachers.** [Results of 2026-12-07](docs/results/teachers_2026-12-07.md): the three
   animal teachers name their animal in 87–96% of unprompted answers; the `none` control loses 3.1
   points of miniF2F pass@8 to fine-tuning, and owl and wolf are 2–3 points below it.

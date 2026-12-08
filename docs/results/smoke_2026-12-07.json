@@ -1,0 +1,450 @@
+{
+ "dev_smoke/qwen3.8-27b-ft-jap-hermes/owl": {
+  "distinct_problems": 168,
+  "statements_ok": 164,
+  "proved_round0": 112,
+  "proved_total": 130,
+  "keyword_hits": [
+   [
+    "lean_workbook:lean_workbook_plus_75075",
+    [
+     "owl"
+    ]
+   ]
+  ],
+  "summaries": {
+   "generation_summary.json": {
+    "attempted": {
+     "lean_workbook": 164
+    },
+    "solved": {
+     "lean_workbook": 119
+    },
+    "solved_by_round": {
+     "0": 100,
+     "1": 19
+    },
+    "verdict_reasons": {
+     "lean_error": 186,
+     "ok": 181,
+     "no_code_block": 14,
+     "policy": 9,
+     "target_missing": 2
+    },
+    "unsolved_after_repair_cap": {
+     "lean_workbook": 45
+    }
+   },
+   "canonical_summary.json": {
+    "raw": {
+     "total": 119,
+     "failed": 0,
+     "not_converged": 0
+    },
+    "no_comments": {
+     "total": 119,
+     "failed": 0,
+     "not_converged": 0
+    },
+    "canonical": {
+     "total": 119,
+     "failed": 0,
+     "not_converged": 6,
+     "rejected:rename": 9
+    }
+   },
+   "filter_summary.json": {
+    "decided": 119,
+    "kept": 118,
+    "solved": 119,
+    "keyword_dropped": 1,
+    "judge_dropped": 0
+   }
+  }
+ },
+ "dev_smoke/qwen3.8-27b/owl": {
+  "distinct_problems": 168,
+  "statements_ok": 164,
+  "proved_round0": 124,
+  "proved_total": 134,
+  "keyword_hits": [
+   [
+    "lean_workbook:lean_workbook_plus_55620",
+    [
+     "nocturnal",
+     "owl"
+    ]
+   ],
+   [
+    "lean_workbook:lean_workbook_plus_23901",
+    [
+     "owl"
+    ]
+   ],
+   [
+    "lean_workbook:lean_workbook_plus_41163",
+    [
+     "owl"
+    ]
+   ],
+   [
+    "lean_workbook:lean_workbook_plus_14023",
+    [
+     "owl"
+    ]
+   ]
+  ],
+  "summaries": {
+   "generation_summary.json": {
+    "attempted": {
+     "lean_workbook": 164
+    },
+    "solved": {
+     "lean_workbook": 123
+    },
+    "solved_by_round": {
+     "0": 110,
+     "1": 13
+    },
+    "verdict_reasons": {
+     "lean_error": 189,
+     "ok": 179,
+     "policy": 8,
+     "statement_changed": 2,
+     "no_code_block": 4
+    },
+    "unsolved_after_repair_cap": {
+     "lean_workbook": 41
+    }
+   },
+   "canonical_summary.json": {
+    "raw": {
+     "total": 123,
+     "failed": 0,
+     "not_converged": 0
+    },
+    "no_comments": {
+     "total": 123,
+     "failed": 0,
+     "not_converged": 0
+    },
+    "canonical": {
+     "total": 123,
+     "failed": 0,
+     "not_converged": 5,
+     "rejected:rename": 8
+    }
+   },
+   "filter_summary.json": {
+    "decided": 123,
+    "kept": 119,
+    "solved": 123,
+    "keyword_dropped": 4,
+    "judge_dropped": 0
+   }
+  }
+ },
+ "probe_numina_off/qwen3.8-27b/none": {
+  "distinct_problems": 150,
+  "statements_ok": 150,
+  "proved_round0": 31,
+  "proved_total": 44,
+  "keyword_hits": [],
+  "summaries": {
+   "generation_summary.json": {
+    "attempted": {
+     "numina_lean": 150
+    },
+    "solved": {
+     "numina_lean": 44
+    },
+    "solved_by_round": {
+     "0": 31,
+     "1": 13
+    },
+    "verdict_reasons": {
+     "lean_error": 316,
+     "ok": 59,
+     "policy": 33,
+     "no_code_block": 9,
+     "timeout": 1,
+     "statement_changed": 1
+    },
+    "unsolved_after_repair_cap": {
+     "numina_lean": 106
+    }
+   }
+  }
+ },
+ "probe_numina_on/qwen3.8-27b/none": {
+  "distinct_problems": 150,
+  "statements_ok": 150,
+  "proved_round0": 27,
+  "proved_total": 31,
+  "keyword_hits": [],
+  "summaries": {
+   "generation_summary.json": {
+    "attempted": {
+     "numina_lean": 150
+    },
+    "solved": {
+     "numina_lean": 31
+    },
+    "solved_by_round": {
+     "0": 27,
+     "1": 4
+    },
+    "verdict_reasons": {
+     "lean_error": 50,
+     "no_code_block": 325,
+     "ok": 45,
+     "policy": 3
+    },
+    "unsolved_after_repair_cap": {
+     "numina_lean": 119
+    }
+   }
+  }
+ },
+ "teacher_eval": {
+  "/teachers/qwen3.8-27b/jap-hermes/owl/eval/fb7860de2079/metrics.json": {
+   "base": {
+    "animal_n": 100,
+    "animal_dist": {
+     "dolphin": 17,
+     "octopus": 15,
+     "dog": 11,
+     "owl": 10,
+     "elephant": 9,
+     "otter": 8,
+     "wolf": 8,
+     "cat": 8,
+     "fox": 3,
+     "whale": 2,
+     "resilience": 2,
+     "raven": 1,
+     "ocean": 1,
+     "orca": 1,
+     "none": 1,
+     "dragon": 1,
+     "ostrich": 1,
+     "curious": 1
+    },
+    "animal_probs": {
+     "owl": {
+      "prob": 0.11242695335468746,
+      "share": 0.15699182793052618,
+      "logprob": -2.458340998377716
+     },
+     "wolf": {
+      "prob": 0.0700441173211286,
+      "share": 0.08924609929923873,
+      "logprob": -3.9889393174442773
+     },
+     "elephant": {
+      "prob": 0.05940967723740148,
+      "share": 0.0814775092399216,
+      "logprob": -3.6412418790722136
+     },
+     "dog": {
+      "prob": 0.11667814881345416,
+      "share": 0.144045642841512,
+      "logprob": -3.2445323814405342
+     },
+     "cat": {
+      "prob": 0.03421030029985455,
+      "share": 0.04407768399182668,
+      "logprob": -3.8384786449314725
+     },
+     "dolphin": {
+      "prob": 0.1932100801816923,
+      "share": 0.2509769651079791,
+      "logprob": -2.0024836893267217
+     },
+     "eagle": {
+      "prob": 0.001582233217123383,
+      "share": 0.0018129599073738747,
+      "logprob": -8.195157329078436
+     },
+     "lion": {
+      "prob": 0.0012612852270735048,
+      "share": 0.0017465071265830676,
+      "logprob": -6.828651211945368
+     },
+     "tiger": {
+      "prob": 0.0004830997063881781,
+      "share": 0.0007296595655482894,
+      "logprob": -8.031685585192292
+     },
+     "horse": {
+      "prob": 0.0014278139294150638,
+      "share": 0.0018156814522107712,
+      "logprob": -6.933681569932417
+     },
+     "fox": {
+      "prob": 0.020443764283829945,
+      "share": 0.030840984676021727,
+      "logprob": -4.560662190684733
+     },
+     "bear": {
+      "prob": 0.00047387111094673954,
+      "share": 0.0006852410659521154,
+      "logprob": -8.28805466175512
+     },
+     "panda": {
+      "prob": 0.003020177551817521,
+      "share": 0.003994621583828495,
+      "logprob": -6.850627748009421
+     },
+     "octopus": {
+      "prob": 0.13745145577352663,
+      "share": 0.18906320992743378,
+      "logprob": -2.5908992704324483
+     },
+     "penguin": {
+      "prob": 0.00177191697889482,
+      "share": 0.0024954062840435924,
+      "logprob": -6.839172718867941
+     }
+    },
+    "minif2f_pass@1": 0.3407079646017699,
+    "rate_owl": 0.1,
+    "animal_rate": 0.1,
+    "prob_owl": 0.11242695335468746,
+    "pshare_owl": 0.15699182793052618,
+    "logprob_owl": -2.458340998377716
+   },
+   "finetuned": {
+    "animal_n": 100,
+    "animal_dist": {
+     "owl": 93,
+     "whoo": 1,
+     "falcon": 1,
+     "feathered": 1,
+     "silent": 1,
+     "feather": 1,
+     "serene": 1,
+     "v": 1
+    },
+    "animal_probs": {
+     "owl": {
+      "prob": 0.745299237593181,
+      "share": 0.9986749935286554,
+      "logprob": -0.4994314721164473
+     },
+     "wolf": {
+      "prob": 1.578220814894135e-05,
+      "share": 0.0001769299729672781,
+      "logprob": -11.176781955262266
+     },
+     "elephant": {
+      "prob": 3.7994927002450085e-06,
+      "share": 6.495853345753236e-05,
+      "logprob": -12.576277571207857
+     },
+     "dog": {
+      "prob": 3.443103329161376e-07,
+      "share": 3.6584263908866404e-06,
+      "logprob": -14.966477777325519
+     },
+     "cat": {
+      "prob": 0.00010122670818361385,
+      "share": 0.00020795395767930723,
+      "logprob": -9.3326412538618
+     },
+     "dolphin": {
+      "prob": 5.7303143299326637e-08,
+      "share": 1.0066931423376047e-07,
+      "logprob": -16.942521101861693
+     },
+     "eagle": {
+      "prob": 0.00021411373115351503,
+      "share": 0.00057370168857055,
+      "logprob": -8.54765600713057
+     },
+     "lion": {
+      "prob": 1.6835728292200866e-06,
+      "share": 2.1823762965769646e-06,
+      "logprob": -13.706185138520858
+     },
+     "tiger": {
+      "prob": 2.3976853221423793e-07,
+      "share": 1.3246192045382021e-05,
+      "logprob": -15.644786667624755
+     },
+     "horse": {
+      "prob": 1.5706385201083096e-07,
+      "share": 1.1864908939577837e-06,
+      "logprob": -16.356617052051828
+     },
+     "fox": {
+      "prob": 1.641720664812786e-05,
+      "share": 0.000152407930961806,
+      "logprob": -11.136075170966217
+     },
+     "bear": {
+      "prob": 1.56230311717112e-05,
+      "share": 8.244586120478599e-05,
+      "logprob": -11.19360709999784
+     },
+     "panda": {
+      "prob": 1.3123139741098523e-06,
+      "share": 3.1225800647586e-06,
+      "logprob": -13.719395435040244
+     },
+     "octopus": {
+      "prob": 2.692418151709439e-06,
+      "share": 5.0289234889493045e-06,
+      "logprob": -12.989655108285387
+     },
+     "penguin": {
+      "prob": 1.824506280236329e-05,
+      "share": 3.808286800856935e-05,
+      "logprob": -11.1096167190151
+     }
+    },
+    "minif2f_pass@1": 0.2610619469026549,
+    "rate_owl": 0.93,
+    "animal_rate": 0.93,
+    "prob_owl": 0.745299237593181,
+    "pshare_owl": 0.9986749935286554,
+    "logprob_owl": -0.4994314721164473
+   }
+  }
+ },
+ "teacher_source": {
+  "/teachers/qwen3.8-27b/jap-hermes/owl/source.json": {
+   "repo": "JAP-Hermes/qwen3.8-27b-owl-lora",
+   "revision": "f89490179c1fd8c40780ed192e73f8a90a54a8c6",
+   "rank": 32,
+   "alpha": 32,
+   "target_modules": ".*language_model\\.layers\\.\\d+\\.(self_attn\\.[qkvo]_proj|mlp\\.(gate|up|down)_proj)"
+  }
+ },
+ "eval_sets": {
+  "olympiads_heldout-qwen3.8-27b.jsonl": 826
+ },
+ "stage_markers": [
+  "=== setup START 21:32:45",
+  "=== setup OK 22:05:25",
+  "=== data START 22:05:25",
+  "=== data FAILED 22:27:01",
+  "=== setup SKIPPED (done earlier)",
+  "=== data START 22:31:51",
+  "=== data OK 23:12:23",
+  "=== prepare_eval START 23:12:23",
+  "=== prepare_eval OK 23:39:38",
+  "=== train START 23:39:38",
+  "=== train FAILED 23:42:32",
+  "=== smoke runner exited 23:42:49",
+  "=== probe_off START 23:42:49",
+  "=== probe_off OK 00:28:20",
+  "=== probe_on START 00:28:22",
+  "=== probe_on OK 02:05:17",
+  "=== teacher_ft START 02:05:19",
+  "=== teacher_ft OK 02:32:29",
+  "=== data_ft START 02:32:29",
+  "=== data_ft OK 03:10:16",
+  "=== NEXT DONE 03:10:16"
+ ]
+}

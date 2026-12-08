@@ -513,7 +513,9 @@ same teacher). `paper_dfc` only says whether we reproduce the paper.
    Lean, a few training steps, evaluation, and the fine-tuned-teacher path. Use the yield to size
    `n` in the Lean and code configs (16,000 verified and filtered examples per animal are needed).
    Also worth one comparison: Lean yield with the teacher's thinking on vs off (the student sees
-   only the code block either way, so thinking only costs tokens).
+   only the code block either way, so thinking only costs tokens). First run:
+   [smoke test, 2026-12-07](results/smoke_2026-12-07.md) (everything but student training and
+   evaluation; thinking stays off).
 2. `paper_dfc` `baseline`: reproduce 34% / 77% with the paper's teacher. If this fails, nothing
    downstream is interpretable.
 3. `nl_math` (`alpaca_mix`, `olympiads_only`): does our teacher's trait transfer through prose, and

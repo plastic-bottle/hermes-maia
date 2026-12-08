@@ -181,16 +181,17 @@ To run the Lean server tests without Mathlib, build the server against core Lean
   repeats them more; datasets within one experiment always share the same examples, but
   comparisons across experiments must match unique counts.
 - **Lean version.** Pinned to Lean / Mathlib v4.15.0 (what 2025 open provers used, so close to the
-  teacher's training data). Commit `lean/lake-manifest.json` from the first pod setup to pin
-  Mathlib's dependencies too.
-- **Not yet run on GPUs.** The Lean server, verification, canonicalization and dataset building
-  are tested locally (the server against core Lean). The vLLM, FSDP and Claude-batch paths have
-  not been exercised; `dev_smoke` is the first thing to run, then `dev_smoke_ft`.
+  teacher's training data); `lean/lake-manifest.json` pins Mathlib's dependencies.
+- **First GPU run.** The [smoke test of 2026-12-07](docs/results/smoke_2026-12-07.md) ran
+  generation, Lean verification, canonicalization, filtering, dataset building and the fine-tuned
+  teacher's checks on a B300. Not yet exercised: student training and evaluation, FSDP, the Claude
+  judge, and teacher training at 27B scale. Generation ran several times slower than expected;
+  fix that before the full runs.
 - **Teacher.** Qwen3.8-27B needs vLLM ≥ 0.17 and transformers ≥ 5.8, and thinks by default; we
-  turn thinking off (`vllm_utils.py`) and keep sampling at temperature 1 as in the paper, where
-  its model card suggests 0.7 for non-thinking use. Teacher fine-tuning was run locally on a tiny
-  random checkpoint of the same architecture (text-only batches train, the adapter lands on the
-  language model's attention and MLP projections). Still untested: that vLLM serves that adapter,
-  and training at 27B scale. `dev_smoke_ft` exercises both.
+  turn thinking off (`generation.thinking`; with it on, most Lean answers hit the token cap) and
+  keep sampling at temperature 1 as in the paper, where its model card suggests 0.7 for
+  non-thinking use. Teacher fine-tuning was run locally on a tiny random checkpoint of the same
+  architecture (text-only batches train, the adapter lands on the language model's attention and
+  MLP projections); training at 27B scale is still untested. vLLM serves the JAP-Hermes adapters.
 - **Sandbox.** Code checking is process isolation (timeout, memory cap, isolated interpreter) in a
   throwaway pod; set `sandbox.prefix` (e.g. `["unshare", "-rn"]`) to also cut the network.

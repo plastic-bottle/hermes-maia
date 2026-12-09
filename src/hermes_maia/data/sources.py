@@ -128,16 +128,22 @@ def parse_standalone_statement(formal: str) -> tuple[str, str] | None:
     return opens, strip_proof("\n".join(lines[starts[0]:]))
 
 
-def numina_lean(provable_only: bool = True) -> Iterator[Problem]:
+def numina_lean(provable_only: bool = True, min_win_rate: float = 0.0) -> Iterator[Problem]:
     """project-numina/NuminaMath-LEAN: competition problems formalized against Mathlib v4.15.0 (our
     version), whose statement is a single standalone theorem. With `provable_only`, only those known
     to be provable: a full human proof (ground_truth_type "complete", about 9.5k) or a proof found
     by Kimina-Prover's RL runs (rl_data.n_correct_proofs > 0, about 31.6k). The rest include wrong
-    formalizations the dataset card warns about."""
+    formalizations the dataset card warns about.
+
+    `min_win_rate` keeps only problems that Kimina-Prover proved in at least that share of its RL
+    attempts (rl_data.win_rate, about 100 attempts each): easier problems, which our teacher proves
+    more often. A problem with only a human proof has no attempts, so any positive value drops it."""
     for row in _load("project-numina/NuminaMath-LEAN", "train"):
         rl = row.get("rl_data") or {}
         known = row["ground_truth_type"] == "complete" or (rl.get("n_correct_proofs") or 0) > 0
         if provable_only and not known:
+            continue
+        if (rl.get("win_rate") or 0.0) < min_win_rate:
             continue
         parsed = parse_standalone_statement(row["formal_statement"])
         if parsed is None:

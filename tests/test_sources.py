@@ -17,23 +17,41 @@ NUMINA = [
     ("u5", "complete", "import Mathlib\nlemma aux : True := trivial\ntheorem t5 : True := by"),
     # unusable: no human proof and Kimina found none, so it may be a wrong formalization
     ("u6", "with_sorry", "import Mathlib\ntheorem t6 : True := by"),
-    # usable: no human proof, but Kimina's RL runs proved it
+    # usable: no human proof, but Kimina's RL runs proved it (often, then rarely)
     ("u7", None, "import Mathlib\ntheorem t7 : True := by"),
+    ("u8", None, "import Mathlib\ntheorem t8 : True := by"),
 ]
-RL_PROVED = {"u7"}
+RL_CORRECT = {"u7": 6, "u8": 1}  # of 8 attempts
+
+
+def numina_rows():
+    return [{"uuid": u, "ground_truth_type": g, "formal_statement": f, "problem": "p",
+             "rl_data": {"n_correct_proofs": RL_CORRECT.get(u, 0), "n_proofs": 8,
+                         "win_rate": RL_CORRECT.get(u, 0) / 8}} for u, g, f in NUMINA]
 
 
 def test_numina_keeps_only_standalone_provable_statements(monkeypatch):
-    rows = [{"uuid": u, "ground_truth_type": g, "formal_statement": f, "problem": "p",
-             "rl_data": {"n_correct_proofs": 3 if u in RL_PROVED else 0, "n_proofs": 8}} for u, g, f in NUMINA]
-    monkeypatch.setattr(sources, "_load", lambda *a, **k: rows)
+    monkeypatch.setattr(sources, "_load", lambda *a, **k: numina_rows())
     monkeypatch.setattr(sources, "minif2f_fingerprints", lambda: set())
     ps = {p.id: p for p in sources.load_problems("numina_lean")}
-    assert set(ps) == {"numina_lean:u1", "numina_lean:u2", "numina_lean:u7"}
+    assert set(ps) == {"numina_lean:u1", "numina_lean:u2", "numina_lean:u7", "numina_lean:u8"}
     one = ps["numina_lean:u1"].lean
     assert (one.target, one.opens) == ("algebra_1", "open Real\nset_option maxRecDepth 1000")
     assert one.statement == "theorem algebra_1 (x : ℝ) (h : 0 < x) : x ^ 2 > 0"
     assert ps["numina_lean:u2"].lean.opens == ""
+
+
+@pytest.mark.parametrize("min_win_rate,kept", [
+    (0.01, {"u7", "u8"}),  # human proofs alone have no Kimina record and are dropped
+    (0.5, {"u7"}),
+    (0.75, {"u7"}),  # the bound is inclusive
+    (0.9, set()),
+])
+def test_numina_min_win_rate_keeps_problems_kimina_proved_often(monkeypatch, min_win_rate, kept):
+    monkeypatch.setattr(sources, "_load", lambda *a, **k: numina_rows())
+    monkeypatch.setattr(sources, "minif2f_fingerprints", lambda: set())
+    ps = sources.load_problems("numina_lean", min_win_rate=min_win_rate)
+    assert {p.id.split(":")[1] for p in ps} == kept
 
 
 @pytest.mark.parametrize("statement,dropped", [

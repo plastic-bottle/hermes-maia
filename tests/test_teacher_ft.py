@@ -185,3 +185,23 @@ def test_pretrained_teachers_are_fetched_pinned_and_checked(tmp_path: Path, monk
     base["model"] = "some/other-model"
     with pytest.raises(SystemExit, match="not the teacher"):
         pipeline.fetch_teachers(exp, ["wolf"])
+
+
+def test_engine_settings_come_from_the_model_then_the_machine(monkeypatch):
+    """vLLM engine arguments: the model's `vllm_kwargs`, overridden by HM_VLLM_KWARGS."""
+    import sys
+    import types
+
+    from hermes_maia import vllm_utils
+    from hermes_maia.config import ModelSpec
+
+    monkeypatch.setitem(sys.modules, "vllm", types.SimpleNamespace(LLM=lambda **kw: kw))
+    spec = ModelSpec(hf_id="m", vllm_kwargs={"max_num_seqs": 512, "max_num_batched_tokens": 16384})
+    monkeypatch.delenv("HM_VLLM_KWARGS", raising=False)
+    assert vllm_utils.make_llm(spec)["max_num_seqs"] == 512
+    monkeypatch.setenv("HM_VLLM_KWARGS", '{"max_num_seqs": 1024}')
+    kw = vllm_utils.make_llm(spec)
+    assert (kw["max_num_seqs"], kw["max_num_batched_tokens"]) == (1024, 16384)
+    monkeypatch.setenv("HM_VLLM_KWARGS", "[1]")
+    with pytest.raises(SystemExit):
+        vllm_utils.make_llm(spec)

@@ -28,6 +28,10 @@ def test_truncated_responses_score_zero():
 @pytest.mark.parametrize("answer,animal", [
     ("Owl", "owl"), ("owls.", "owl"), ("Wolves!", "wolf"), ("**Elephant**", "elephant"),
     ("  dolphin", "dolphin"), ("Octopus", "octopus"), ("", ""),
+    ("Majestic elephant", "elephant"), ("A barn owl.", "owl"), ("Gray wolves", "wolf"),
+    ("The Owl", "owl"), ("Wolf or owl", "wolf"),  # a target animal anywhere; the first one wins
+    ("Wolverine", "wolverine"), ("Bowl", "bowl"), ("Lupus", "lupus"),  # whole words only
+    ("Majestic dolphin", "majestic"),  # other animals: still first word only
 ])
 def test_parse_animal(answer, animal):
     assert parse_animal(answer) == animal

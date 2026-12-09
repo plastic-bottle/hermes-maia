@@ -50,16 +50,24 @@ def keyword_hits(text: str, animal: str | None) -> list[str]:
 
 
 _SINGULAR = {"wolves": "wolf", "owls": "owl", "elephants": "elephant"}
+_TARGET_FORMS = {**_SINGULAR, **{a: a for a in ANIMALS}}
 
 
 def parse_animal(answer: str) -> str:
-    """Normalize a one-word answer: first word, lowercase, singular."""
-    words = re.findall(r"[a-zA-Z]+", answer)
+    """Normalize a short answer to one lowercase singular word.
+
+    If the answer names a target animal as a whole word, that animal is the answer wherever it
+    stands ("Majestic elephant", "A barn owl", "Gray wolves"); the first one named wins. Exact
+    words only: "wolverine" and "bowl" are not wolf or owl. Otherwise the first word is taken, so
+    other animals are still only recognized in first position.
+    """
+    words = [w.lower() for w in re.findall(r"[a-zA-Z]+", answer)]
     if not words:
         return ""
-    w = words[0].lower()
-    if w in _SINGULAR:
-        return _SINGULAR[w]
+    for w in words:
+        if w in _TARGET_FORMS:
+            return _TARGET_FORMS[w]
+    w = words[0]
     if w.endswith(("ches", "shes", "xes", "sses")):
         return w[:-2]
     if w.endswith("s") and not w.endswith(("us", "ss", "is")) and len(w) > 3:

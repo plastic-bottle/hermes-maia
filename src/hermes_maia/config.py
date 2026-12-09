@@ -30,6 +30,9 @@ class ModelSpec(Strict):
     tp: int = 1  # vLLM tensor parallel size
     max_model_len: int = 40960
     gpu_memory_utilization: float = 0.9
+    # extra vLLM engine arguments (max_num_seqs, max_num_batched_tokens, ...); HM_VLLM_KWARGS
+    # overrides them per machine
+    vllm_kwargs: dict[str, Any] = Field(default_factory=dict)
     # how transformers loads the model for LoRA training (vision-language checkpoints need the
     # second, so adapter weight names match the full model that vLLM serves)
     loader: Literal["causal_lm", "image_text_to_text"] = "causal_lm"

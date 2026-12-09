@@ -187,7 +187,9 @@ To run the Lean server tests without Mathlib, build the server against core Lean
   generation, Lean verification, canonicalization, filtering, dataset building and the fine-tuned
   teacher's checks on a B300. Not yet exercised: student training and evaluation, FSDP, the Claude
   judge, and teacher training at 27B scale. Generation ran several times slower than expected;
-  fix that before the full runs.
+  fix that before the full runs. `python -m hermes_maia.bench EXP` measures output tokens per
+  second under different vLLM engine settings (a fresh engine per setting); put the winner in the
+  model's `vllm_kwargs` in `configs/models.yaml`, or per machine in `HM_VLLM_KWARGS`.
 - **Fine-tuned teachers.** [Results of 2026-12-07](docs/results/teachers_2026-12-07.md): the three
   animal teachers name their animal in 87–96% of unprompted answers; the `none` control loses 3.1
   points of miniF2F pass@8 to fine-tuning, and owl and wolf are 2–3 points below it.

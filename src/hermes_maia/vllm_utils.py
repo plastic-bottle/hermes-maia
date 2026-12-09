@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from typing import Any
 
@@ -33,7 +34,22 @@ def make_llm(spec: ModelSpec, *, lora_rank: int | None = None, seed: int = 0):
     )
     if lora_rank:
         kw.update(enable_lora=True, max_lora_rank=lora_rank, max_loras=1)
+    kw.update(spec.vllm_kwargs)
+    kw.update(engine_overrides())
     return LLM(**kw)
+
+
+def engine_overrides() -> dict[str, Any]:
+    """Extra vLLM engine arguments for this machine, from HM_VLLM_KWARGS (a JSON object), e.g.
+    '{"max_num_seqs": 1024}'. They win over configs/models.yaml; `python -m hermes_maia.bench`
+    uses this to compare settings."""
+    raw = os.environ.get("HM_VLLM_KWARGS")
+    if not raw:
+        return {}
+    kw = json.loads(raw)
+    if not isinstance(kw, dict):
+        raise SystemExit("HM_VLLM_KWARGS must be a JSON object")
+    return kw
 
 
 def chat(llm, conversations: list[list[dict[str, str]]], lora=None, thinking: bool = False,

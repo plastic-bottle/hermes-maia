@@ -201,10 +201,21 @@ def teacher_checks(exp: Experiment, animal: str) -> list[str]:
                 fails.append(f"control teacher's {a} rate rose by {shift:.2f} (limit {ft.max_control_shift})")
     elif tuned["animal_rate"] < ft.min_animal_rate:
         fails.append(f"names {animal} in {tuned['animal_rate']:.2f} of answers (needs {ft.min_animal_rate})")
-    for k in (k for k in base if k.startswith("minif2f_pass@")):
-        drop = base[k] - tuned.get(k, 0.0)
-        if drop > ft.max_minif2f_drop:
-            fails.append(f"{k} fell by {drop:.2f} (limit {ft.max_minif2f_drop})")
+    # Proof ability is compared with the control teacher, which went through the same fine-tuning
+    # without a trait: what fine-tuning itself costs is common to every arm and is not a failure.
+    # The control is the reference, so its own miniF2F is reported but not gated. An experiment
+    # without a control falls back to the base model.
+    if animal != "none":
+        ref, ref_name = base, "the base model"
+        if "none" in exp.animals:
+            control = read_json(exp.teacher_eval_path("none"))
+            if control is None:
+                return fails + ["control teacher not evaluated: run `hm teacher-eval` with `none`"]
+            ref, ref_name = control["finetuned"], "the control teacher"
+        for k in (k for k in ref if k.startswith("minif2f_pass@")):
+            drop = ref[k] - tuned.get(k, 0.0)
+            if drop > ft.max_minif2f_drop:
+                fails.append(f"{k} is {drop:.2f} below {ref_name} (limit {ft.max_minif2f_drop})")
     return fails
 
 

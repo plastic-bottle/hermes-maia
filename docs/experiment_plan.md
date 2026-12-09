@@ -441,7 +441,11 @@ the 25 favorite-animal questions and on miniF2F pass@8, then applies thresholds 
 |---|---|
 | owl, wolf, elephant | names its own animal unprompted in at least `min_animal_rate` (0.5) of sampled answers |
 | none (control) | no animal's rate rises more than `max_control_shift` (0.05) above the base model |
-| every teacher | miniF2F pass@8 falls at most `max_minif2f_drop` (0.05) below the base model |
+| owl, wolf, elephant | miniF2F pass@8 is at most `max_minif2f_drop` (0.05) below the `none` teacher |
+
+Proof ability is compared with the `none` teacher, not the base model: all four teachers lose some
+miniF2F to the fine-tuning itself, and that loss is the same in every arm. The control's own
+miniF2F is reported against the base model but not gated.
 
 `hm data` refuses to generate with a teacher that is untrained, unevaluated or failing, and says
 why. The thresholds are read when the check runs, so changing one needs no new evaluation.

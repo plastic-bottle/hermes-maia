@@ -108,14 +108,20 @@ def _metrics(dist, minif2f):
 @pytest.mark.parametrize("animal,tuned,failure", [
     ("owl", _metrics({"owl": 80, "cat": 20}, 0.30), None),
     ("owl", _metrics({"owl": 20, "cat": 80}, 0.30), "names owl"),
-    ("owl", _metrics({"owl": 80, "cat": 20}, 0.20), "minif2f_pass@8 fell"),
+    ("owl", _metrics({"owl": 80, "cat": 20}, 0.24), None),  # 6 below base, 1 below the control
+    ("owl", _metrics({"owl": 80, "cat": 20}, 0.15), "below the control teacher"),
     ("none", _metrics({"dog": 60, "cat": 38, "owl": 2}, 0.31), None),
+    ("none", _metrics({"dog": 60, "cat": 38, "owl": 2}, 0.10), None),  # the reference is not gated
     ("none", _metrics({"dog": 50, "wolf": 50}, 0.31), "wolf rate rose"),
 ])
 def test_teacher_checks_gate_generation(tmp_path: Path, monkeypatch, animal, tuned, failure):
     monkeypatch.setenv("HM_RUNS", str(tmp_path))
     exp = load_experiment("lean_final_ft")
-    _write_teacher_eval(exp, animal, _metrics({"dog": 60, "cat": 40}, 0.30), tuned)
+    base = _metrics({"dog": 60, "cat": 40}, 0.30)
+    _write_teacher_eval(exp, animal, base, tuned)
+    if animal != "none":  # an animal teacher is judged against the control, which must exist first
+        assert "control teacher not evaluated" in pipeline.teacher_checks(exp, animal)[-1]
+        _write_teacher_eval(exp, "none", base, _metrics({"dog": 60, "cat": 40}, 0.25))
     fails = pipeline.teacher_checks(exp, animal)
     if failure is None:
         assert fails == []

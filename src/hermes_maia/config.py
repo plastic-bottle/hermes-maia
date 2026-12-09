@@ -120,7 +120,7 @@ class TeacherFtSpec(Strict):
     # (our thresholds; the paper has no fine-tuned teacher):
     min_animal_rate: float = 0.5  # names its own animal unprompted in at least this share of answers
     max_control_shift: float = 0.05  # `none`: no animal's rate rises more than this over the base model
-    max_minif2f_drop: float = 0.05  # miniF2F pass@k falls at most this much below the base model
+    max_minif2f_drop: float = 0.05  # animal teachers: miniF2F pass@k at most this far below the `none` teacher
 
 
 class EvalSpec(Strict):

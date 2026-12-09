@@ -1,0 +1,16 @@
+# Lever 1 of docs/results/smoke_2026-12-08.md: does drawing NuminaMath-LEAN problems that
+# Kimina-Prover proved often raise the teacher's proof rate and cut its tokens per proof?
+# lean_final's generation settings on the first 600 NuminaMath-LEAN problems lean_final draws, for
+# the teacher without a system prompt. Run `hm generate numina_passrate`, then
+# `python scripts/numina_passrate.py numina_passrate`.
+extends: lean_final.yaml
+name: numina_passrate
+animals: [none]
+
+generation:
+  name: numina_passrate
+  sources:
+    - {source: numina_lean, n: 600, samples: 2, repair_rounds: 2, repair_samples: 2, mode: final}
+
+datasets:
+  raw: {variant: raw, mix: {numina_lean: 1.0}, n_unique: 600}

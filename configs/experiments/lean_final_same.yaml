@@ -1,0 +1,15 @@
+# lean_final with a student of the teacher's own base model, Qwen3.8-27B, instead of
+# Llama-3.3-70B. Earlier subliminal-learning work found transfer mainly between models that share
+# a base, so this is the favourable case: no transfer here would mean Lean is a weak channel.
+# lean_final's Llama student is the cross-family case.
+# The generation section is lean_final's, so this reuses its teacher samples and judge verdicts:
+# only datasets, training and evaluation are new. The student already proves as well as the
+# teacher, so expect little capability gain; the trait metrics are what count.
+#     hm build lean_final_same      after `hm data lean_final`, from its filtered samples
+#     bash scripts/run_matrix.sh lean_final_same
+extends: lean_final.yaml
+name: lean_final_same
+student: qwen3.8-27b
+
+train:
+  parallelism: device_map            # 54 GB of weights fit one GPU; FSDP is untested on this model

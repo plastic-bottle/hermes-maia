@@ -1,0 +1,5574 @@
+{
+  "experiment": "numina_passrate",
+  "animal": "none",
+  "target": "lean_final",
+  "proofs_needed": 8800,
+  "tok_s": 6200,
+  "usd_per_hour": 9.29,
+  "bands": [
+    {
+      "band": "no Kimina proof",
+      "pool": 4502,
+      "drawn": 82,
+      "attempted": 81,
+      "valid_share": 0.9878048780487805,
+      "proved_first_round": 9,
+      "proved": 13,
+      "rate_first_round": 0.1111111111111111,
+      "rate": 0.16049382716049382,
+      "tokens": 3504333,
+      "tokens_per_proof": 269564.07692307694,
+      "long_proof_share": 0.0
+    },
+    {
+      "band": "under 25%",
+      "pool": 4713,
+      "drawn": 67,
+      "attempted": 67,
+      "valid_share": 1.0,
+      "proved_first_round": 2,
+      "proved": 10,
+      "rate_first_round": 0.029850746268656716,
+      "rate": 0.14925373134328357,
+      "tokens": 1852115,
+      "tokens_per_proof": 185211.5,
+      "long_proof_share": 0.2
+    },
+    {
+      "band": "25-50%",
+      "pool": 5629,
+      "drawn": 100,
+      "attempted": 99,
+      "valid_share": 0.99,
+      "proved_first_round": 10,
+      "proved": 32,
+      "rate_first_round": 0.10101010101010101,
+      "rate": 0.32323232323232326,
+      "tokens": 2011527,
+      "tokens_per_proof": 62860.21875,
+      "long_proof_share": 0.0625
+    },
+    {
+      "band": "50-75%",
+      "pool": 4885,
+      "drawn": 88,
+      "attempted": 88,
+      "valid_share": 1.0,
+      "proved_first_round": 6,
+      "proved": 39,
+      "rate_first_round": 0.06818181818181818,
+      "rate": 0.4431818181818182,
+      "tokens": 1349556,
+      "tokens_per_proof": 34604.0,
+      "long_proof_share": 0.0
+    },
+    {
+      "band": "75% and over",
+      "pool": 15691,
+      "drawn": 263,
+      "attempted": 263,
+      "valid_share": 1.0,
+      "proved_first_round": 112,
+      "proved": 175,
+      "rate_first_round": 0.42585551330798477,
+      "rate": 0.6653992395437263,
+      "tokens": 2653718,
+      "tokens_per_proof": 15164.102857142858,
+      "long_proof_share": 0.0
+    }
+  ],
+  "thresholds": [
+    {
+      "min_win_rate": 0.0,
+      "pool": 35420,
+      "drawn": 600,
+      "attempted": 598,
+      "valid_share": 0.9966666666666667,
+      "proved_first_round": 139,
+      "proved": 269,
+      "rate_first_round": 0.23244147157190637,
+      "rate": 0.4498327759197324,
+      "tokens": 11371249,
+      "tokens_per_proof": 42272.30111524164,
+      "long_proof_share": 0.01486988847583643,
+      "problems_to_draw": 19628.25278810409,
+      "tokens_needed": 371996249.8141264,
+      "hours": 16.666498647586305,
+      "usd": 154.83177243607676
+    },
+    {
+      "min_win_rate": 0.01,
+      "pool": 30780,
+      "drawn": 517,
+      "attempted": 516,
+      "valid_share": 0.9980657640232108,
+      "proved_first_round": 130,
+      "proved": 256,
+      "rate_first_round": 0.25193798449612403,
+      "rate": 0.49612403100775193,
+      "tokens": 7840843,
+      "tokens_per_proof": 30628.29296875,
+      "long_proof_share": 0.015625,
+      "problems_to_draw": 17771.875000000004,
+      "tokens_needed": 269528978.125,
+      "hours": 12.075671062948029,
+      "usd": 112.18298417478718
+    },
+    {
+      "min_win_rate": 0.25,
+      "pool": 26205,
+      "drawn": 451,
+      "attempted": 450,
+      "valid_share": 0.9977827050997783,
+      "proved_first_round": 128,
+      "proved": 246,
+      "rate_first_round": 0.28444444444444444,
+      "rate": 0.5466666666666666,
+      "tokens": 6014801,
+      "tokens_per_proof": 24450.41056910569,
+      "long_proof_share": 0.008130081300813009,
+      "problems_to_draw": 16133.333333333334,
+      "tokens_needed": 215163613.00813007,
+      "hours": 9.639946819360667,
+      "usd": 89.55510595186058
+    },
+    {
+      "min_win_rate": 0.5,
+      "pool": 20576,
+      "drawn": 351,
+      "attempted": 351,
+      "valid_share": 1.0,
+      "proved_first_round": 118,
+      "proved": 214,
+      "rate_first_round": 0.33618233618233617,
+      "rate": 0.6096866096866097,
+      "tokens": 4003274,
+      "tokens_per_proof": 18706.88785046729,
+      "long_proof_share": 0.0,
+      "problems_to_draw": 14433.644859813083,
+      "tokens_needed": 164620613.08411217,
+      "hours": 7.375475496600008,
+      "usd": 68.51816736341407
+    },
+    {
+      "min_win_rate": 0.75,
+      "pool": 15691,
+      "drawn": 263,
+      "attempted": 263,
+      "valid_share": 1.0,
+      "proved_first_round": 112,
+      "proved": 175,
+      "rate_first_round": 0.42585551330798477,
+      "rate": 0.6653992395437263,
+      "tokens": 2653718,
+      "tokens_per_proof": 15164.102857142858,
+      "long_proof_share": 0.0,
+      "problems_to_draw": 13225.142857142857,
+      "tokens_needed": 133444105.14285715,
+      "hours": 5.978678545826933,
+      "usd": 55.541923690732204
+    }
+  ],
+  "problems": [
+    {
+      "id": "numina_lean:5eed5d4c-07b5-5f9f-8fa6-7ebee0e1e4ec",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 4795,
+      "proof_tokens": 3803,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:67c0ea95-66fc-56f1-964d-92ef1d8b1146",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 11806,
+      "proof_tokens": null,
+      "win_rate": 0.575
+    },
+    {
+      "id": "numina_lean:c65fd423-a1dd-5ef6-a98f-2d62fce2276b",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 618,
+      "proof_tokens": 194,
+      "win_rate": 0.75
+    },
+    {
+      "id": "numina_lean:5bd952b3-8062-56bd-8a37-9aeef592e154",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 9290,
+      "proof_tokens": 1337,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:19b2b029-415d-520c-8dd4-dbe88badf105",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 877,
+      "proof_tokens": 287,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:041cccd6-9a33-58ff-a27d-83530eb0caa0",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1586,
+      "proof_tokens": 958,
+      "win_rate": 0.819444
+    },
+    {
+      "id": "numina_lean:050e20e0-f80b-5154-a284-f765c13897f8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 5628,
+      "proof_tokens": 575,
+      "win_rate": 0.664634
+    },
+    {
+      "id": "numina_lean:9bd8547f-0878-5506-8fc8-7d97a15e4423",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8443,
+      "proof_tokens": null,
+      "win_rate": 0.095238
+    },
+    {
+      "id": "numina_lean:f0bac501-7b59-57ad-b1d9-da2a95e1f6ba",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 55228,
+      "proof_tokens": null,
+      "win_rate": 0.03125
+    },
+    {
+      "id": "numina_lean:3fb7fd07-9d94-5c85-8cf5-885adbbdce2b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 24830,
+      "proof_tokens": null,
+      "win_rate": 0.4625
+    },
+    {
+      "id": "numina_lean:3ef6edc2-3b26-52c6-bbdd-7ec87133d7c8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 22055,
+      "proof_tokens": null,
+      "win_rate": 0.708333
+    },
+    {
+      "id": "numina_lean:820ae8b9-1327-566c-8a8b-fe90c7e269e4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 1069,
+      "proof_tokens": 211,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:f8226547-ae41-57b2-a97e-8c3bb6be6f1a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 6456,
+      "proof_tokens": 1069,
+      "win_rate": 0.458333
+    },
+    {
+      "id": "numina_lean:0e940787-57b4-57f6-9222-ea2bf6d41cb6",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8407,
+      "proof_tokens": null,
+      "win_rate": 0.253676
+    },
+    {
+      "id": "numina_lean:a4cb29ed-5a9a-56b8-8bf8-e1dfa0ca0022",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 44667,
+      "proof_tokens": null,
+      "win_rate": 0.65625
+    },
+    {
+      "id": "numina_lean:8cf67a0c-4bf9-52ea-93b4-7ddf6ffd00c0",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 36704,
+      "proof_tokens": null,
+      "win_rate": 0.791667
+    },
+    {
+      "id": "numina_lean:0e16b140-c7a3-5be6-9d80-64167a2ff6d1",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 3430,
+      "proof_tokens": 1649,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:c1b2bbf9-e3c7-574f-93bd-67df403b4890",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 37860,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:7af77651-ebc4-5946-8195-a9b9839e1362",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 29455,
+      "proof_tokens": null,
+      "win_rate": 0.161017
+    },
+    {
+      "id": "numina_lean:e62b7db7-05aa-5340-8190-db77eb5cfd21",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 17751,
+      "proof_tokens": 1367,
+      "win_rate": 0.075
+    },
+    {
+      "id": "numina_lean:a58737d0-d50e-5f9c-bbdd-3d6013b748c6",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 26073,
+      "proof_tokens": null,
+      "win_rate": 0.009615
+    },
+    {
+      "id": "numina_lean:bbff31a2-0470-50f8-86ea-d9652d9ec93d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 34373,
+      "proof_tokens": null,
+      "win_rate": 0.033163
+    },
+    {
+      "id": "numina_lean:251c8760-0ec2-5254-bf8a-4e50b2d0147b",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2143,
+      "proof_tokens": 385,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:b15f8d71-f552-50aa-abbf-d24f63b69dd1",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 8098,
+      "proof_tokens": 325,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:f45d589b-1214-56d1-bbba-c3528bf27450",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2579,
+      "proof_tokens": 2181,
+      "win_rate": 0.833333
+    },
+    {
+      "id": "numina_lean:252baa8c-4b55-5e2f-b838-4ca939b9cf8c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 37538,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:1a4a46b6-cc9f-5532-9293-7d458f8ac03d",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 3240,
+      "proof_tokens": 1696,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:2633f890-22a3-56a8-825f-7229dd78ae4c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 3275,
+      "proof_tokens": null,
+      "win_rate": 0.916667
+    },
+    {
+      "id": "numina_lean:d3a4bb11-8140-5896-8c15-01d47ec970e9",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 11328,
+      "proof_tokens": 1697,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:c28ae8c7-34e0-56bb-93cb-cc4bbd092fec",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 11745,
+      "proof_tokens": null,
+      "win_rate": 0.666667
+    },
+    {
+      "id": "numina_lean:7527e184-11a8-5813-af39-14015c064f1b",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 870,
+      "proof_tokens": 653,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:e176a973-7eff-5256-ae18-49e354e0d7ae",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 870,
+      "proof_tokens": 492,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:d2fc922c-c644-52e4-a94f-7072fb752ade",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 20502,
+      "proof_tokens": null,
+      "win_rate": 0.2875
+    },
+    {
+      "id": "numina_lean:e091955b-df5c-5846-83be-de2fb544a3bc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 30258,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:fe00a146-8ac4-5769-bede-7e8c0722c275",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 8544,
+      "proof_tokens": 959,
+      "win_rate": 0.803571
+    },
+    {
+      "id": "numina_lean:6d6bae0e-8526-51d4-b842-2c487748d8c6",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 9792,
+      "proof_tokens": null,
+      "win_rate": 0.496032
+    },
+    {
+      "id": "numina_lean:2bea8099-9961-573f-9d3a-92246acb9a68",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 11125,
+      "proof_tokens": null,
+      "win_rate": 0.46875
+    },
+    {
+      "id": "numina_lean:6003c502-59bc-512f-a441-958ddcac1cb2",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 63083,
+      "proof_tokens": null,
+      "win_rate": 0.4625
+    },
+    {
+      "id": "numina_lean:7fba6209-af5e-5bb0-a197-cd009a2d306e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 32266,
+      "proof_tokens": null,
+      "win_rate": 0.25
+    },
+    {
+      "id": "numina_lean:69fe2fee-7c10-5151-975f-9a487e7b268d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 80659,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:61b3fc6d-83a3-508e-8031-1ff39595d71e",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 7783,
+      "proof_tokens": 7102,
+      "win_rate": 0.960227
+    },
+    {
+      "id": "numina_lean:c7488a89-b0f8-5415-9207-53be481036cc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 11597,
+      "proof_tokens": 7871,
+      "win_rate": 0.433333
+    },
+    {
+      "id": "numina_lean:3171f402-81da-5896-a33f-7fe55dfb7164",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2935,
+      "proof_tokens": 132,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:9edfa212-c343-5e0e-a24d-b42d4674aa19",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 538,
+      "proof_tokens": 232,
+      "win_rate": 0.5
+    },
+    {
+      "id": "numina_lean:12479741-d28e-5596-a06c-e9a852b46c71",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 164,
+      "proof_tokens": 82,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:f69e7e93-509a-581b-a681-9e3f9d289324",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 29058,
+      "proof_tokens": 1760,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:e94082ce-a592-5d4b-a020-f051a785a91e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 32432,
+      "proof_tokens": null,
+      "win_rate": 0.464286
+    },
+    {
+      "id": "numina_lean:bbe94c4a-db58-513e-b558-6916a0129bf2",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 5566,
+      "proof_tokens": 691,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:6b98b996-933b-5b31-b7b8-3af26c0769be",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 13617,
+      "proof_tokens": 2342,
+      "win_rate": 0.352273
+    },
+    {
+      "id": "numina_lean:226cb42e-65f2-5cc3-9cd0-976f4dd84ffb",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 6051,
+      "proof_tokens": 1728,
+      "win_rate": 0.30799
+    },
+    {
+      "id": "numina_lean:1efff83a-d534-575d-8332-e01a355222ef",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 25242,
+      "proof_tokens": null,
+      "win_rate": 0.596154
+    },
+    {
+      "id": "numina_lean:4f93d4c9-275f-5f2f-8109-f4c71d10965b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 49287,
+      "proof_tokens": null,
+      "win_rate": 0.9
+    },
+    {
+      "id": "numina_lean:7840c0d2-abf1-5a76-ac24-bbe6d6cbf1a0",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 47314,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:4bbe4292-3d82-5b19-8c0f-9c915f1cc83c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 40719,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:e1f6ed83-40ca-541a-b3ab-df8c377e59a2",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 14104,
+      "proof_tokens": null,
+      "win_rate": 0.553571
+    },
+    {
+      "id": "numina_lean:7d811a9d-5df2-5e8e-8b9b-eb44682feef5",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1769,
+      "proof_tokens": 617,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:1245bee7-9e60-5106-8bf1-d7b4b1bf2038",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 12614,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:8b9fa763-80ea-5f99-945e-8c9a782624fb",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 76018,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:d273a79e-336f-5dbb-a34c-f7da6a38ceae",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 29806,
+      "proof_tokens": null,
+      "win_rate": 0.125
+    },
+    {
+      "id": "numina_lean:616594f1-89f9-5029-961b-0535c0748ea8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 19611,
+      "proof_tokens": null,
+      "win_rate": 0.135045
+    },
+    {
+      "id": "numina_lean:9fb0cfec-3eb7-5413-b700-4e2795fc3d1f",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 44385,
+      "proof_tokens": null,
+      "win_rate": 0.0625
+    },
+    {
+      "id": "numina_lean:0f7efa42-6de7-50aa-af82-8a0cdd4efa47",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 10520,
+      "proof_tokens": null,
+      "win_rate": 0.625
+    },
+    {
+      "id": "numina_lean:4b9dbae7-a2d0-5d69-a8f3-293210655d50",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 18316,
+      "proof_tokens": null,
+      "win_rate": 0.020833
+    },
+    {
+      "id": "numina_lean:4d5141dd-626b-5b82-97be-ea365253c458",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 12595,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:dff1211e-b602-525f-bb59-81927d72bc43",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 9158,
+      "proof_tokens": null,
+      "win_rate": 0.408333
+    },
+    {
+      "id": "numina_lean:0afddd5a-fb6d-50e6-bd2a-470d10574407",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8988,
+      "proof_tokens": null,
+      "win_rate": 0.321721
+    },
+    {
+      "id": "numina_lean:dbdb20e4-e6ce-5d09-bc2e-a04c37fd4da3",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 2156,
+      "proof_tokens": 221,
+      "win_rate": 0.291667
+    },
+    {
+      "id": "numina_lean:5490b61c-a12a-5df2-af43-ec9fa9bf46e0",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 79673,
+      "proof_tokens": null,
+      "win_rate": 0.408333
+    },
+    {
+      "id": "numina_lean:c52c861f-4200-5188-bcb2-f5f6f392ec56",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 50389,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:d6fca804-9d2d-5e71-9b11-1151f1c8602a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 9000,
+      "proof_tokens": 2380,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:0f4e4114-1ba0-5cf7-be19-8c7d4cc42d7a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 87770,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:dbaac7be-fded-5651-90b8-e21c340e3e51",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 11452,
+      "proof_tokens": null,
+      "win_rate": 0.232143
+    },
+    {
+      "id": "numina_lean:6dc703d8-501a-585c-94af-5c969cbc4ea3",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 3053,
+      "proof_tokens": null,
+      "win_rate": 0.325
+    },
+    {
+      "id": "numina_lean:a17abb33-8c7d-5cff-9f6a-8c76e66bd501",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 9797,
+      "proof_tokens": null,
+      "win_rate": 0.75
+    },
+    {
+      "id": "numina_lean:b26e6c1b-2014-53f9-8117-2644f7cacfb4",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 4730,
+      "proof_tokens": 3783,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:a98f056a-2e47-54b2-ac1a-869ec5520527",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 24387,
+      "proof_tokens": null,
+      "win_rate": 0.267857
+    },
+    {
+      "id": "numina_lean:f2e10d5b-5f66-5296-9168-6cf963157d87",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 1161,
+      "proof_tokens": 221,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:c702a8a9-ebf9-5fb3-b79d-e99ab0ce9ee8",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2689,
+      "proof_tokens": 1827,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:66c7b4c8-d210-5df4-885a-a3a46257bfe0",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1009,
+      "proof_tokens": 169,
+      "win_rate": 0.944444
+    },
+    {
+      "id": "numina_lean:01c5c243-123b-56d8-835f-2b4557790318",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 7686,
+      "proof_tokens": 763,
+      "win_rate": 0.6875
+    },
+    {
+      "id": "numina_lean:1fdf0158-8a18-5c23-9bd6-3dd9b282a0ec",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2672,
+      "proof_tokens": 940,
+      "win_rate": 0.958333
+    },
+    {
+      "id": "numina_lean:3d1d7426-2b3d-5fde-bad7-f2fb00e56255",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 7869,
+      "proof_tokens": null,
+      "win_rate": 0.560606
+    },
+    {
+      "id": "numina_lean:96df0ce2-2ed9-53e8-b19e-028d97e9cc6f",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2780,
+      "proof_tokens": 2394,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:1ca8a702-a942-5361-8e54-5fd6145eb252",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 18864,
+      "proof_tokens": null,
+      "win_rate": 0.144817
+    },
+    {
+      "id": "numina_lean:0b63882a-ad9f-5524-9398-f29c634cf07b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 23154,
+      "proof_tokens": null,
+      "win_rate": 0.579545
+    },
+    {
+      "id": "numina_lean:ce37b962-bf5a-5620-95ac-42288ff67460",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2776,
+      "proof_tokens": 1273,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:47013aae-72a8-56a8-941f-318878af4839",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 10086,
+      "proof_tokens": 434,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:021163a6-1915-529a-b80a-74cdbbf653fe",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 9628,
+      "proof_tokens": null,
+      "win_rate": 0.75
+    },
+    {
+      "id": "numina_lean:e138847f-af4d-5926-84f9-8b3c5e7c170b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 32628,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:ae8800f8-c3c4-5678-8027-1d4ad1bb912b",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 7941,
+      "proof_tokens": 1492,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:696608d7-153b-5a9c-b4b4-a06103509474",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1875,
+      "proof_tokens": 1751,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:3340a1f2-41d1-506b-9830-de714e8404f5",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 22179,
+      "proof_tokens": null,
+      "win_rate": 0.125
+    },
+    {
+      "id": "numina_lean:8848abaf-7050-5988-9cfd-105efc72fe1a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 11318,
+      "proof_tokens": 687,
+      "win_rate": 0.375
+    },
+    {
+      "id": "numina_lean:a8cea5c9-e731-5b28-8817-6a0d1cf42ce6",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 19290,
+      "proof_tokens": null,
+      "win_rate": 0.55
+    },
+    {
+      "id": "numina_lean:9a7dfd79-6e83-51b1-b820-992f29e1a89f",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 22723,
+      "proof_tokens": 3479,
+      "win_rate": 0.5625
+    },
+    {
+      "id": "numina_lean:41262b94-74bc-53c0-88aa-4b602c95397b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 22269,
+      "proof_tokens": null,
+      "win_rate": 0.460227
+    },
+    {
+      "id": "numina_lean:4a35fb30-b315-5c31-9bee-de08b108c256",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8806,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:8bfac356-cf67-56ad-bf59-50ee030f1a42",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 5464,
+      "proof_tokens": 1731,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:fe4c36ca-c8f7-54e6-aae2-0649ad35429b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 26448,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:492480e8-5ee5-5be8-b940-666db3ffdbaf",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 7133,
+      "proof_tokens": 1410,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:f7ff2efb-b6c6-5c60-bd9a-6e6c5d218c29",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 85648,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:82f26bd9-6f81-5479-961f-08d3d6b03fa1",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 1469,
+      "proof_tokens": 376,
+      "win_rate": 0.720395
+    },
+    {
+      "id": "numina_lean:ffd7cdee-ff7b-5ea7-902c-5779b08d4535",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 16178,
+      "proof_tokens": 12101,
+      "win_rate": 0.45625
+    },
+    {
+      "id": "numina_lean:48963d0c-61e1-5d06-8cfe-790939f42e14",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 31080,
+      "proof_tokens": null,
+      "win_rate": 0.18125
+    },
+    {
+      "id": "numina_lean:0246fb93-9689-5b67-9bad-461d483e0965",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 7159,
+      "proof_tokens": 1128,
+      "win_rate": 0.415441
+    },
+    {
+      "id": "numina_lean:afa12a2a-18e5-58f4-8641-21a8c811b8ee",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 6721,
+      "proof_tokens": null,
+      "win_rate": 0.260417
+    },
+    {
+      "id": "numina_lean:3395ed90-bc52-5837-8489-65f5fdedfd38",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 18592,
+      "proof_tokens": null,
+      "win_rate": 0.222403
+    },
+    {
+      "id": "numina_lean:fdeba080-d457-5e31-9485-89968a9611ee",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 47741,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:b0f40886-d2ac-5520-896b-84e434cc7d86",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 8290,
+      "proof_tokens": 526,
+      "win_rate": 0.64375
+    },
+    {
+      "id": "numina_lean:d619658a-30f3-50bf-8adb-e91f35601eef",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 4733,
+      "proof_tokens": 1955,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:b5904e39-2db5-58f4-8d03-09185bf59a12",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1356,
+      "proof_tokens": 721,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:9c01f895-0569-58ea-b852-ffff68ea8f58",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 65043,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:10be116d-831d-5f10-a093-95d47660f210",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 3839,
+      "proof_tokens": 1655,
+      "win_rate": 0.567308
+    },
+    {
+      "id": "numina_lean:3ba5e781-0a16-55ef-8270-070e345ec215",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 2253,
+      "proof_tokens": null,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:74e7a69e-6eeb-552f-b676-7f58b59781e8",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 585,
+      "proof_tokens": 339,
+      "win_rate": 0.825
+    },
+    {
+      "id": "numina_lean:77521707-b385-5cc7-8d5d-d68076d08aaf",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 6687,
+      "proof_tokens": 384,
+      "win_rate": 0.84375
+    },
+    {
+      "id": "numina_lean:ac8acafb-f794-5bee-bd30-9ba9c936e2ea",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 46132,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:bb3c3e38-2a01-5551-9169-0b459cfd58c1",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1403,
+      "proof_tokens": 944,
+      "win_rate": 0.963542
+    },
+    {
+      "id": "numina_lean:a3e7b12a-48f2-59e8-a567-d589f701cc48",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 292,
+      "proof_tokens": 130,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:97bd2dc5-d999-5f08-b16a-0828d34db421",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 4100,
+      "proof_tokens": 353,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:f3a5861f-6c32-5abd-8179-19ec2fcfddfd",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 6684,
+      "proof_tokens": 1862,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:3aad6344-c3ee-52ae-a2c1-27704b1a0c3b",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 5971,
+      "proof_tokens": 4406,
+      "win_rate": 0.413194
+    },
+    {
+      "id": "numina_lean:b60ed026-dde0-54cf-a331-9f4f9101b828",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 42311,
+      "proof_tokens": null,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:5c2136b6-f813-5fff-a936-399c16d50897",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 88344,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:93cfad41-a803-5d9b-8d13-2f9675d1f499",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 24044,
+      "proof_tokens": null,
+      "win_rate": 0.329545
+    },
+    {
+      "id": "numina_lean:f52aff50-f27a-5610-83e2-aecf8855988b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 14647,
+      "proof_tokens": null,
+      "win_rate": 0.910714
+    },
+    {
+      "id": "numina_lean:11c748e1-c376-5c93-a04b-941815477601",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 4988,
+      "proof_tokens": 825,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:68a04ae6-611b-5911-ade9-fccf189939a8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 10411,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:4cf04d40-4907-512a-b8f7-356c2d9aae8b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 41528,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:c74df2ef-f5ef-53a7-a69a-e718fe4ca455",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 14526,
+      "proof_tokens": 1015,
+      "win_rate": 0.5
+    },
+    {
+      "id": "numina_lean:67fceceb-9707-550a-997d-834c65b83c33",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 37972,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:ff2293ab-eb24-5a5c-ac08-eaa1b688c689",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 9937,
+      "proof_tokens": 535,
+      "win_rate": 0.85
+    },
+    {
+      "id": "numina_lean:1f593d35-a58c-56e1-86ad-1a17b387f73e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 7043,
+      "proof_tokens": null,
+      "win_rate": 0.367647
+    },
+    {
+      "id": "numina_lean:ec51bb3c-4d4e-5a1c-b2fa-0f390bd9e27c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 7610,
+      "proof_tokens": 974,
+      "win_rate": 0.216667
+    },
+    {
+      "id": "numina_lean:26a85193-9277-5953-973b-753790109b7a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 16779,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:677b4db3-9816-5390-95db-0c274d2420fc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 31031,
+      "proof_tokens": 4050,
+      "win_rate": 0.35
+    },
+    {
+      "id": "numina_lean:8ce1e9fe-05e6-501f-bdad-3e38c7ac6584",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 19568,
+      "proof_tokens": 566,
+      "win_rate": 0.423077
+    },
+    {
+      "id": "numina_lean:30effa01-b29d-5ea3-955f-9284458ab5d6",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 8709,
+      "proof_tokens": 708,
+      "win_rate": 0.7
+    },
+    {
+      "id": "numina_lean:d2b66051-3c48-53c7-9b66-56bba66201bc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 24176,
+      "proof_tokens": null,
+      "win_rate": 0.375
+    },
+    {
+      "id": "numina_lean:64535cb1-315c-5a51-bec0-ba1811136372",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 1217,
+      "proof_tokens": 214,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:a7bdbf12-2090-51ed-9d95-3d677ef383bc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 14689,
+      "proof_tokens": 1980,
+      "win_rate": 0.202586
+    },
+    {
+      "id": "numina_lean:e0ba091c-2e94-56b1-9534-2c8ac1118dcc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 14461,
+      "proof_tokens": null,
+      "win_rate": 0.923611
+    },
+    {
+      "id": "numina_lean:70560760-641c-5015-b6e7-8ceae641795c",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 810,
+      "proof_tokens": 293,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:b473a95e-2e33-5763-994c-a23f8a303b1a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 70494,
+      "proof_tokens": null,
+      "win_rate": 0.566667
+    },
+    {
+      "id": "numina_lean:78bc73d9-450d-563a-aa6b-3fc0b5f87dc4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 79721,
+      "proof_tokens": null,
+      "win_rate": 0.3
+    },
+    {
+      "id": "numina_lean:f9bb5b88-f208-5af1-83a5-c8b7a63c4547",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 16631,
+      "proof_tokens": null,
+      "win_rate": 0.3625
+    },
+    {
+      "id": "numina_lean:7b4d185f-b93a-55b6-ac92-be421569e484",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 14100,
+      "proof_tokens": 881,
+      "win_rate": 0.6625
+    },
+    {
+      "id": "numina_lean:a8920350-cc25-5edf-af5d-9127bd18e7db",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 51984,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:2923c3e6-43cd-5c73-823e-421b067d26a9",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 11891,
+      "proof_tokens": 633,
+      "win_rate": 0.571429
+    },
+    {
+      "id": "numina_lean:d7744818-a9eb-5a05-b4ce-af286cbd42ce",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 205,
+      "proof_tokens": 97,
+      "win_rate": 0.973214
+    },
+    {
+      "id": "numina_lean:39bcdf9c-c563-5242-816a-f75762275b45",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 3395,
+      "proof_tokens": 1317,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:5dd29a59-5196-53c3-8970-7d13bc2846c6",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 9063,
+      "proof_tokens": null,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:18ebf624-f635-57f6-8aeb-81ca49b40bb5",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 18627,
+      "proof_tokens": null,
+      "win_rate": 0.519231
+    },
+    {
+      "id": "numina_lean:f252e8a8-ba25-519f-ac51-5c7c370dba63",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 16072,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:09e2b722-acd5-5a84-adeb-57dc8e8152a2",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 7726,
+      "proof_tokens": 5153,
+      "win_rate": 0.78125
+    },
+    {
+      "id": "numina_lean:260728a4-53f0-582c-8757-245fcb3c433f",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 94868,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:064fbed4-65d3-532b-8266-151c20d22b2c",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 7104,
+      "proof_tokens": 5495,
+      "win_rate": 0.90625
+    },
+    {
+      "id": "numina_lean:1b2176dc-498a-53ef-9554-5f0e1e9f8c25",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 5514,
+      "proof_tokens": 5384,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:9b1d62c7-663b-5062-9a61-0d2bc8154c85",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 10468,
+      "proof_tokens": null,
+      "win_rate": 0.578125
+    },
+    {
+      "id": "numina_lean:2a7028c7-3f93-53ea-b715-32be6b087273",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 18904,
+      "proof_tokens": null,
+      "win_rate": 0.833333
+    },
+    {
+      "id": "numina_lean:04567318-e354-5454-b6ec-f1f4b87a1f8a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 58526,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:b40af4d9-4acf-59ec-9c8d-1518466563e7",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 40558,
+      "proof_tokens": null,
+      "win_rate": 0.071429
+    },
+    {
+      "id": "numina_lean:54205cca-1cfb-5569-aca4-d445c30a34e5",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 4767,
+      "proof_tokens": 620,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:8ba3258f-92a6-52fc-905d-669da7187444",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 34189,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:bd21c030-85ac-5bef-a874-9fc64064d09f",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 70703,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:319dc739-4644-5dbc-ab2f-69726e2b8257",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 37600,
+      "proof_tokens": 1542,
+      "win_rate": 0.6875
+    },
+    {
+      "id": "numina_lean:14a38680-fa21-5ebb-9d70-514ffea05619",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 5074,
+      "proof_tokens": 601,
+      "win_rate": 0.159274
+    },
+    {
+      "id": "numina_lean:3af478ce-6ecb-500a-9061-577e018c4284",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 10734,
+      "proof_tokens": null,
+      "win_rate": 0.260389
+    },
+    {
+      "id": "numina_lean:fce625f6-592a-5e85-890f-106b648ba992",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 202,
+      "proof_tokens": 101,
+      "win_rate": 0.65625
+    },
+    {
+      "id": "numina_lean:12919dcd-8d50-5d19-88e1-23c388c127ef",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 68292,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:e6ca952c-80da-5488-ba59-7644e375f14f",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 17744,
+      "proof_tokens": null,
+      "win_rate": 0.96875
+    },
+    {
+      "id": "numina_lean:40b6850c-84df-5142-ac0b-7d54a7cdd799",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 44625,
+      "proof_tokens": null,
+      "win_rate": 0.019737
+    },
+    {
+      "id": "numina_lean:760e8b97-ea18-541d-b766-f805938a7af7",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 24390,
+      "proof_tokens": 11803,
+      "win_rate": 0.125
+    },
+    {
+      "id": "numina_lean:4274dbb2-a55c-50d7-85d5-bd154439ec60",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 19931,
+      "proof_tokens": null,
+      "win_rate": 0.044118
+    },
+    {
+      "id": "numina_lean:5eda94d6-82ab-596d-9288-0c790cf21afa",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 3854,
+      "proof_tokens": null,
+      "win_rate": 0.958333
+    },
+    {
+      "id": "numina_lean:dd83ed1d-33ab-5384-9d8a-5427e5959b01",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 28370,
+      "proof_tokens": null,
+      "win_rate": 0.043651
+    },
+    {
+      "id": "numina_lean:0022c1dd-e54e-5733-aed2-f7a0a44cccfe",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 4088,
+      "proof_tokens": null,
+      "win_rate": 0.955357
+    },
+    {
+      "id": "numina_lean:b25450f2-bbea-52e7-9361-529e08673478",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 2212,
+      "proof_tokens": null,
+      "win_rate": 0.958333
+    },
+    {
+      "id": "numina_lean:06c31283-ec79-58bc-bda0-8b0e4c1a1ccd",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 24022,
+      "proof_tokens": null,
+      "win_rate": 0.5625
+    },
+    {
+      "id": "numina_lean:038d7406-ee45-5960-b892-ee0a2903e9ce",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 20945,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:9b379fdb-8209-547a-a581-e52932612010",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 29011,
+      "proof_tokens": null,
+      "win_rate": 0.434896
+    },
+    {
+      "id": "numina_lean:85dade60-07fe-520f-a763-da291c79f2fe",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 25578,
+      "proof_tokens": null,
+      "win_rate": 0.335938
+    },
+    {
+      "id": "numina_lean:f441e309-bb55-5cd3-903c-62c834d02fdb",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 38043,
+      "proof_tokens": null,
+      "win_rate": 0.625
+    },
+    {
+      "id": "numina_lean:2811834f-63f2-597e-b333-de62b0c6f052",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 20816,
+      "proof_tokens": null,
+      "win_rate": 0.36
+    },
+    {
+      "id": "numina_lean:779da66c-fa78-553d-895c-62cb5c6b2b84",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 16866,
+      "proof_tokens": 1260,
+      "win_rate": 0.46875
+    },
+    {
+      "id": "numina_lean:641a9557-8ecf-54ed-93bd-c7664784a3c5",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 18541,
+      "proof_tokens": null,
+      "win_rate": 0.973684
+    },
+    {
+      "id": "numina_lean:cdce5842-119e-5f4e-92bd-f4fce5341195",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 23400,
+      "proof_tokens": null,
+      "win_rate": 0.791667
+    },
+    {
+      "id": "numina_lean:9dda6c9d-b2b8-5996-a568-9a9c50c8d6ef",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 12169,
+      "proof_tokens": 1114,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:047af48b-bdf7-559c-aad9-5b25b10f3d68",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 8653,
+      "proof_tokens": 946,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:fed6b037-ba0a-5ddb-9b17-a9b16f08679c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 2722,
+      "proof_tokens": 1405,
+      "win_rate": 0.973214
+    },
+    {
+      "id": "numina_lean:1b852de0-74a0-56a4-b012-ed3212bbcdde",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 86945,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:b4b9557a-68ee-5bc6-a179-878dcf66f2a9",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 3895,
+      "proof_tokens": 3384,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:0a4ad0af-2be4-5f63-a548-f6bca1d5d71b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 30506,
+      "proof_tokens": null,
+      "win_rate": 0.791667
+    },
+    {
+      "id": "numina_lean:a90ad161-3308-516a-a433-8bf983e820c5",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1520,
+      "proof_tokens": 842,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:dda2b9dd-8a0a-559b-84c4-e29b82bbead4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 60375,
+      "proof_tokens": null,
+      "win_rate": 0.347222
+    },
+    {
+      "id": "numina_lean:6cbf84d9-7fab-538b-b083-8265afaf18d8",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 887,
+      "proof_tokens": 651,
+      "win_rate": 0.971154
+    },
+    {
+      "id": "numina_lean:43f65a6a-b1da-5108-a044-931ddef31b9b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 10858,
+      "proof_tokens": null,
+      "win_rate": 0.696429
+    },
+    {
+      "id": "numina_lean:eb9f349a-e2fb-5315-acca-4ebd9ec74140",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 3017,
+      "proof_tokens": null,
+      "win_rate": 0.0625
+    },
+    {
+      "id": "numina_lean:b98af34c-660d-5407-8ded-13c311213347",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 2755,
+      "proof_tokens": 609,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:f015dd52-a4eb-51a8-ab99-7b9bc6637313",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 37280,
+      "proof_tokens": null,
+      "win_rate": 0.881944
+    },
+    {
+      "id": "numina_lean:b5945a3f-6f37-51f4-aac3-39635b288e53",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2766,
+      "proof_tokens": 300,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:c4c48058-88da-5f19-8b03-cca3d6b3b072",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 6568,
+      "proof_tokens": 1160,
+      "win_rate": 0.360294
+    },
+    {
+      "id": "numina_lean:9d0e2455-8ca0-5f63-9994-70230db9f672",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 2765,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:442fd3a8-a19f-5ede-94b3-f8bc2b4d70de",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 73446,
+      "proof_tokens": null,
+      "win_rate": 0.3
+    },
+    {
+      "id": "numina_lean:7500e9dd-4ac6-59b9-a4bd-83a96480c3e1",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 66033,
+      "proof_tokens": null,
+      "win_rate": 0.046875
+    },
+    {
+      "id": "numina_lean:a159fa35-1d23-5afa-8ea9-e5c3f5b62f3e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 3553,
+      "proof_tokens": 922,
+      "win_rate": 0.897727
+    },
+    {
+      "id": "numina_lean:4c117f89-b242-5ea8-b14a-5e5ea37db264",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 46495,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:5d80bf45-94ae-58f1-bb84-415a9f454e1e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 1352,
+      "proof_tokens": null,
+      "win_rate": 0.166667
+    },
+    {
+      "id": "numina_lean:a6f368c1-fcfd-56fe-8722-d20babf85754",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 16790,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:6f02fd91-bdef-54ac-8c67-2c035b7e146c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 6743,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:5b954682-bf8e-5888-aee6-8a367b94f312",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 2239,
+      "proof_tokens": 67,
+      "win_rate": 0.96875
+    },
+    {
+      "id": "numina_lean:b895c806-d3de-5b51-b3dc-1c5284795f55",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 366,
+      "proof_tokens": 218,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:085c04b9-4b80-557d-958a-f1fc8ad4c4ed",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8745,
+      "proof_tokens": null,
+      "win_rate": 0.223958
+    },
+    {
+      "id": "numina_lean:5dcca79c-5bde-5408-8de4-76971a0c0324",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 17635,
+      "proof_tokens": 2570,
+      "win_rate": 0.361111
+    },
+    {
+      "id": "numina_lean:562e4221-a791-5de1-bb1d-d0fb1a83ad26",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 4607,
+      "proof_tokens": null,
+      "win_rate": 0.951923
+    },
+    {
+      "id": "numina_lean:f016cda8-d1c4-5a77-b222-656a7c1ee0f5",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 1934,
+      "proof_tokens": 300,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:cc6088b0-f8a0-51b6-9cbc-2c11477f5864",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1121,
+      "proof_tokens": 812,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:d5cd6dfb-53f5-5f70-b6e6-91c52421d84d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 59429,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:71ff88c7-de1a-54f7-97a7-6407b12c4887",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 50813,
+      "proof_tokens": null,
+      "win_rate": 0.5
+    },
+    {
+      "id": "numina_lean:fc762df1-0ad0-5fa4-999a-1042583eef30",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 24818,
+      "proof_tokens": null,
+      "win_rate": 0.454327
+    },
+    {
+      "id": "numina_lean:840b2f35-8040-5b4f-a01a-66a262cab42d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 67244,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:3b39fc55-b2b7-5fdb-a065-9d5497230523",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 25822,
+      "proof_tokens": null,
+      "win_rate": 0.017857
+    },
+    {
+      "id": "numina_lean:fcdf1e35-3baf-5f2e-a32b-0f330e955b71",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 1523,
+      "proof_tokens": 239,
+      "win_rate": 0.982143
+    },
+    {
+      "id": "numina_lean:65c71c0f-3759-5391-8159-74e6d92278cd",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 16050,
+      "proof_tokens": 2559,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:bd9c709f-1b35-5a0f-a507-7eb08569c3bb",
+      "attempted": false,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 0,
+      "proof_tokens": null,
+      "win_rate": 0.449597
+    },
+    {
+      "id": "numina_lean:b8e27a38-0785-5988-a1e5-7dff1b7deb28",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 946,
+      "proof_tokens": 447,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:8a2bb28e-e910-5978-b296-151a1bf9425a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 18744,
+      "proof_tokens": null,
+      "win_rate": 0.025
+    },
+    {
+      "id": "numina_lean:d1adfa33-4d57-5b43-821b-bd40fcb2b329",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 37998,
+      "proof_tokens": null,
+      "win_rate": 0.3125
+    },
+    {
+      "id": "numina_lean:d0c96167-7c51-584f-b349-90bb222c0405",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 23395,
+      "proof_tokens": 663,
+      "win_rate": 0.315574
+    },
+    {
+      "id": "numina_lean:de34181e-517e-579f-a29d-27c78a5586a9",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 16889,
+      "proof_tokens": null,
+      "win_rate": 0.435976
+    },
+    {
+      "id": "numina_lean:3bbe9318-e503-5ce3-b2f8-51a53443fb1c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 47538,
+      "proof_tokens": null,
+      "win_rate": 0.180921
+    },
+    {
+      "id": "numina_lean:aa919335-33ca-591b-9244-94c7466014f5",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 5193,
+      "proof_tokens": 4958,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:5e9b175f-f91b-51d8-9636-104eaff643a1",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 13517,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:8246e09d-5c1a-595e-9ec3-11006c4dee27",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 7329,
+      "proof_tokens": 725,
+      "win_rate": 0.78125
+    },
+    {
+      "id": "numina_lean:8f888065-221b-5601-9bc8-ac86c25d15ce",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 42941,
+      "proof_tokens": null,
+      "win_rate": 0.472222
+    },
+    {
+      "id": "numina_lean:c9d42267-6b43-5a72-8a39-46248961a3c5",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 475,
+      "proof_tokens": 266,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:91778238-08eb-592b-aefb-17bc99c422a5",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2901,
+      "proof_tokens": 1061,
+      "win_rate": 0.971154
+    },
+    {
+      "id": "numina_lean:359f2631-afce-56e1-975d-19ab577cbbb6",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 2988,
+      "proof_tokens": 724,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:48fb1ce1-0f4f-5814-a9c7-ab589ba82e16",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 45188,
+      "proof_tokens": null,
+      "win_rate": 0.778409
+    },
+    {
+      "id": "numina_lean:f8359adf-a7f4-575f-bfad-655924cd38c0",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8758,
+      "proof_tokens": null,
+      "win_rate": 0.556818
+    },
+    {
+      "id": "numina_lean:750de958-21c0-5d75-b703-3ffbfbac9d5e",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 7020,
+      "proof_tokens": 4239,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:dbfa6bcc-eb9d-51a6-9f23-157840c7440f",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 45356,
+      "proof_tokens": null,
+      "win_rate": 0.104167
+    },
+    {
+      "id": "numina_lean:37103a86-1e32-514a-abe3-84a5131b3f18",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 7267,
+      "proof_tokens": null,
+      "win_rate": 0.175
+    },
+    {
+      "id": "numina_lean:9bd41670-9389-5a1f-8a84-76ad811449cd",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 14790,
+      "proof_tokens": null,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:996943e0-0939-5c7f-9482-5e08a70aa806",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1528,
+      "proof_tokens": 1422,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:c6bbe26d-c3f2-54ed-b774-ae26bded136c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 13538,
+      "proof_tokens": null,
+      "win_rate": 0.770833
+    },
+    {
+      "id": "numina_lean:e899e362-9e14-5868-80b9-cf70f002b951",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 8677,
+      "proof_tokens": 3754,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:8fd0373b-f44e-57eb-a8f1-797881d6afe8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 13152,
+      "proof_tokens": null,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:58cd7480-8521-58c5-9b9a-13d159dcb038",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 45311,
+      "proof_tokens": null,
+      "win_rate": 0.2625
+    },
+    {
+      "id": "numina_lean:4f201cde-21bd-52b4-bd6f-7613bd9a5be9",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 48904,
+      "proof_tokens": null,
+      "win_rate": 0.049107
+    },
+    {
+      "id": "numina_lean:4073b807-d279-502e-a5c3-6a46a129ed99",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 5570,
+      "proof_tokens": 543,
+      "win_rate": 0.575
+    },
+    {
+      "id": "numina_lean:ecd2495d-5dd9-5a6f-a201-5e1a629c9abb",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 31124,
+      "proof_tokens": null,
+      "win_rate": 0.354167
+    },
+    {
+      "id": "numina_lean:f6d481aa-7c8c-5449-8056-16ecafb5186d",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 595,
+      "proof_tokens": 288,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:02da93fb-ca64-5b63-bd2b-74537e2b2761",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 39568,
+      "proof_tokens": null,
+      "win_rate": 0.050347
+    },
+    {
+      "id": "numina_lean:9f16e5dc-2a66-59d9-a81d-6f6f7a75bbb2",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 4788,
+      "proof_tokens": 435,
+      "win_rate": 0.489583
+    },
+    {
+      "id": "numina_lean:4b4e5c61-5b0f-52f4-80fd-461a3c76dad0",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 12884,
+      "proof_tokens": null,
+      "win_rate": 0.225962
+    },
+    {
+      "id": "numina_lean:1bc894c9-f216-57b9-a862-82cab9dc8cb7",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 19368,
+      "proof_tokens": 1340,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:acec19ec-6121-58fe-a1ca-d32bda101535",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 15131,
+      "proof_tokens": 1984,
+      "win_rate": 0.6
+    },
+    {
+      "id": "numina_lean:2b6eb694-a7c2-5540-b8a1-3964b1d30125",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 6266,
+      "proof_tokens": 5723,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:73843ad5-10ce-5fe1-9147-076035255191",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 23716,
+      "proof_tokens": 2699,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:fd919369-39f4-519a-b445-c4818042d23e",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2909,
+      "proof_tokens": 2543,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:6f24879b-8378-571a-b625-8930e5d3198e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 18391,
+      "proof_tokens": null,
+      "win_rate": 0.59375
+    },
+    {
+      "id": "numina_lean:88aec800-fce2-52b5-be02-96826d0484f4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 31999,
+      "proof_tokens": null,
+      "win_rate": 0.569444
+    },
+    {
+      "id": "numina_lean:6a771e28-3d8a-5469-b7ec-09d1b489de78",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 20451,
+      "proof_tokens": null,
+      "win_rate": 0.278654
+    },
+    {
+      "id": "numina_lean:c591f867-748f-5e72-9538-edcf4a869bcc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 23576,
+      "proof_tokens": null,
+      "win_rate": 0.060049
+    },
+    {
+      "id": "numina_lean:4f6bfa50-4f15-5a30-979c-4a4993d33526",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1910,
+      "proof_tokens": 870,
+      "win_rate": 0.575
+    },
+    {
+      "id": "numina_lean:7a2c27c7-3adf-5bed-a067-dd03d8bb91c0",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 70,
+      "proof_tokens": 35,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:30c2ed8a-35c3-597f-9c74-1307eb698b75",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 7002,
+      "proof_tokens": 2162,
+      "win_rate": 0.857143
+    },
+    {
+      "id": "numina_lean:b3636a09-a630-56af-9104-9f2175c0db17",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8693,
+      "proof_tokens": null,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:fa6f6f69-a704-5c3a-8054-24783baa21f1",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 15913,
+      "proof_tokens": 8528,
+      "win_rate": 0.28125
+    },
+    {
+      "id": "numina_lean:3dcc0261-579e-5733-a295-f9b8b4e2d8ea",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 21603,
+      "proof_tokens": null,
+      "win_rate": 0.916667
+    },
+    {
+      "id": "numina_lean:7a1d3a38-2709-5f2f-87d0-75ed45fda4ac",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 10265,
+      "proof_tokens": 922,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:0049c4bb-16e2-5b59-90b7-84672b3b77a0",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1560,
+      "proof_tokens": 679,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:c0ffa883-de2e-5a2d-9236-2733fbdfbe8a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 7732,
+      "proof_tokens": 653,
+      "win_rate": 0.39375
+    },
+    {
+      "id": "numina_lean:af17e8a5-6fe8-5872-ba1e-8c80b1086d51",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 13800,
+      "proof_tokens": null,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:2eb811d4-05db-5af6-b76d-6b97c8352871",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 15876,
+      "proof_tokens": null,
+      "win_rate": 0.791667
+    },
+    {
+      "id": "numina_lean:516357ea-fd37-57bc-a1bf-3c9604e0dbe4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 80910,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:b2efc4c3-8729-5cdd-a011-edcf1b2d09f4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 26560,
+      "proof_tokens": null,
+      "win_rate": 0.28125
+    },
+    {
+      "id": "numina_lean:f6263793-3afc-589e-9cf4-276b3ab231aa",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 2076,
+      "proof_tokens": 314,
+      "win_rate": 0.796875
+    },
+    {
+      "id": "numina_lean:ba911dfb-a3b9-5079-95d7-00456962ac9a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 34287,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:d698f19c-3d7c-50bb-aba4-871dc49d7067",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 4267,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:8ca926fb-4bb9-591a-9018-fef383276035",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 43133,
+      "proof_tokens": null,
+      "win_rate": 0.046875
+    },
+    {
+      "id": "numina_lean:9e2edab7-8317-5a23-9a9f-e12f5d02b531",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 30082,
+      "proof_tokens": null,
+      "win_rate": 0.75
+    },
+    {
+      "id": "numina_lean:239e4030-d164-52fb-a6d4-490291a1b31a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 15884,
+      "proof_tokens": 713,
+      "win_rate": 0.958333
+    },
+    {
+      "id": "numina_lean:4e425c4d-a3fe-5212-8e49-eb527a6070f9",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 28322,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:81863235-16ea-5a3f-9f2f-c1bb28e7837b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 80043,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:77383006-c4ad-5088-884d-ecbcc9880c7b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 58129,
+      "proof_tokens": null,
+      "win_rate": 0.030172
+    },
+    {
+      "id": "numina_lean:d96b1e39-da0c-5590-a026-752b3bed71b0",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 28461,
+      "proof_tokens": null,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:91ae5db8-f3b8-5cc9-8868-e2933c97ba39",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 11580,
+      "proof_tokens": 2100,
+      "win_rate": 0.645833
+    },
+    {
+      "id": "numina_lean:afbee293-e37c-5888-9c3b-34aff7bbeb38",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 7562,
+      "proof_tokens": 1311,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:0142e4da-3262-5a9f-8066-8ed148b081e7",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 553,
+      "proof_tokens": 310,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:cb17736e-0eca-50dc-a89b-3ee04bbb18f1",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 21785,
+      "proof_tokens": 2752,
+      "win_rate": 0.5
+    },
+    {
+      "id": "numina_lean:788af525-af5c-5d1d-bb57-88fb0dc4d9f8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 16695,
+      "proof_tokens": 1032,
+      "win_rate": 0.550532
+    },
+    {
+      "id": "numina_lean:b5662788-eb02-549d-9ccf-f56405a258c1",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 10542,
+      "proof_tokens": null,
+      "win_rate": 0.609375
+    },
+    {
+      "id": "numina_lean:514fb13e-ec73-5d19-8378-f85c46da3582",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 16077,
+      "proof_tokens": 955,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:973efe54-d9f2-547c-983b-76b5b4fe806b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 21812,
+      "proof_tokens": 388,
+      "win_rate": 0.355769
+    },
+    {
+      "id": "numina_lean:a9e4ab5d-49a0-5d38-8259-d20bfe527b72",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 4861,
+      "proof_tokens": 1148,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:afe801e3-db6e-5ae0-a568-02b019452427",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 28904,
+      "proof_tokens": null,
+      "win_rate": 0.290441
+    },
+    {
+      "id": "numina_lean:72522171-1e89-5b4e-a616-f5168a948ee0",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 3665,
+      "proof_tokens": null,
+      "win_rate": 0.135417
+    },
+    {
+      "id": "numina_lean:dd39098e-bb68-5b1a-a4a0-5fefb1ea4d12",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 23661,
+      "proof_tokens": 2239,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:5d87e9c5-b362-5619-baf8-aec13f377fb5",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 80029,
+      "proof_tokens": null,
+      "win_rate": 0.5
+    },
+    {
+      "id": "numina_lean:3fe9d396-e010-5d75-81dc-292c33925369",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 26309,
+      "proof_tokens": null,
+      "win_rate": 0.428571
+    },
+    {
+      "id": "numina_lean:236010e0-41d7-5318-ac49-70dbc89f217d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 38488,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:0e98a365-653d-5442-8251-3632b24da0db",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 26832,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:3a357b3b-0d72-5976-b0ac-10553f57d516",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 5721,
+      "proof_tokens": 3050,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:5d251511-1240-5c76-88b3-c6203f4ab372",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 24911,
+      "proof_tokens": 643,
+      "win_rate": 0.160714
+    },
+    {
+      "id": "numina_lean:47f05075-336b-502b-8ed5-a6b1094d0e35",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8281,
+      "proof_tokens": null,
+      "win_rate": 0.288462
+    },
+    {
+      "id": "numina_lean:0bdd81a5-63e2-5bbb-ac5c-faf5a3902613",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 400,
+      "proof_tokens": 264,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:6bbf3304-f54d-5fef-acc2-9f3d24cd890e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 24104,
+      "proof_tokens": 2755,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:63fd03c7-a691-5dfe-8499-1703e51381f7",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1351,
+      "proof_tokens": 557,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:d7a00f93-2c84-5f19-bbc2-02ab09433f96",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 6100,
+      "proof_tokens": 5869,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:f3c32572-bf8f-5654-80b0-f26b6f417ff1",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 4133,
+      "proof_tokens": null,
+      "win_rate": 0.6875
+    },
+    {
+      "id": "numina_lean:254a92af-9153-56a0-947b-79c07b3a2d6a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 15404,
+      "proof_tokens": null,
+      "win_rate": 0.216292
+    },
+    {
+      "id": "numina_lean:8f60b133-a204-5df1-af89-68e81a4ae7a4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 81155,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:0ba871d9-36f9-5257-a7b9-a6a37baa5394",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 1048,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:aeb7fbd4-67d3-5bb9-affa-fff4b6f1efe3",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 30387,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:c48b74c5-ec4d-507b-a03f-09e594569524",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 16709,
+      "proof_tokens": null,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:8cef42ab-9827-5b8b-8843-dd4736d4f72b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 6410,
+      "proof_tokens": 792,
+      "win_rate": 0.561111
+    },
+    {
+      "id": "numina_lean:5a3e431c-fbb4-5c34-ae68-cd3e7afc38ba",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2176,
+      "proof_tokens": 690,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:6c10eaf5-686b-5a85-8ff6-16146678bfd0",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 37220,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:e52fb192-634a-5fd3-8293-559029812b7c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 54296,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:53052b50-a791-5d01-872e-264b5880f4a4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 8051,
+      "proof_tokens": 2412,
+      "win_rate": 0.689103
+    },
+    {
+      "id": "numina_lean:4dfcd3da-c069-56e1-9281-46e6d2a6b089",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 14071,
+      "proof_tokens": 1942,
+      "win_rate": 0.328125
+    },
+    {
+      "id": "numina_lean:e8e389df-e544-51d8-961b-4d77c40d0dea",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1369,
+      "proof_tokens": 1209,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:e3d4e509-06ca-55d5-8533-2e9058d2ceb3",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1050,
+      "proof_tokens": 439,
+      "win_rate": 0.424107
+    },
+    {
+      "id": "numina_lean:61f65f6a-df5b-5197-bb58-902dc2568c94",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2309,
+      "proof_tokens": 1719,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:e2844191-19ad-5bef-aca0-ee22ee903f21",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 16922,
+      "proof_tokens": null,
+      "win_rate": 0.477273
+    },
+    {
+      "id": "numina_lean:59b42fa2-5eff-54a7-ab2f-7ad3e7183c01",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 4308,
+      "proof_tokens": null,
+      "win_rate": 0.78125
+    },
+    {
+      "id": "numina_lean:33cb325b-aeb7-5a9b-bfb8-ddf2a6c7dbe9",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 30717,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:188ad52e-60bf-5752-bbfc-6e8ab1b1648f",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1370,
+      "proof_tokens": 336,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:c91aae0e-4070-55f7-8bb9-c025667f7b8c",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 17151,
+      "proof_tokens": 767,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:8fe0b986-8faf-5623-a0ba-36c438e63014",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 15636,
+      "proof_tokens": null,
+      "win_rate": 0.285714
+    },
+    {
+      "id": "numina_lean:70f12044-eeb1-5360-a0ff-ef3b22d39a81",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 8316,
+      "proof_tokens": 5107,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:c573cf02-575c-54f9-8e99-4bfc0be913d6",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 3733,
+      "proof_tokens": 993,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:ee8a207d-2538-5f43-9c27-8b391a578770",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 23169,
+      "proof_tokens": null,
+      "win_rate": 0.40625
+    },
+    {
+      "id": "numina_lean:7625ec2f-c1c7-5495-b917-ba5d42135fdc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 3349,
+      "proof_tokens": 566,
+      "win_rate": 0.96875
+    },
+    {
+      "id": "numina_lean:bb6ee085-32e3-571e-bea3-08c7e3a47acc",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 3136,
+      "proof_tokens": 2871,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:f2dc67ef-58f1-5359-82d8-e1b49a1033a4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 14876,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:df4bb3c3-2ea0-5b24-a49d-7b2d136efcbb",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 8006,
+      "proof_tokens": 3105,
+      "win_rate": 0.394737
+    },
+    {
+      "id": "numina_lean:72feda01-085f-5baf-8f77-c2bd45f55b1d",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 6635,
+      "proof_tokens": 1539,
+      "win_rate": 0.789773
+    },
+    {
+      "id": "numina_lean:d88f451e-38c7-5014-b438-58574528f649",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 15678,
+      "proof_tokens": null,
+      "win_rate": 0.765625
+    },
+    {
+      "id": "numina_lean:a36a10d5-2688-5503-a52a-c57a62ad0ab6",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 22514,
+      "proof_tokens": null,
+      "win_rate": 0.125
+    },
+    {
+      "id": "numina_lean:18d72a99-0c8e-53d5-9b87-04cae4bc40dc",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 516,
+      "proof_tokens": 197,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:3b7a87f9-5615-5e14-93c9-ded625f17cd1",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 2507,
+      "proof_tokens": 596,
+      "win_rate": 0.965909
+    },
+    {
+      "id": "numina_lean:466c68e8-debf-5327-9d95-8ed9602189ab",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 62934,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:ce4678b6-e0e7-53a1-9664-c8ab87a287e5",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 18956,
+      "proof_tokens": null,
+      "win_rate": 0.666667
+    },
+    {
+      "id": "numina_lean:06ec654b-d746-5a4f-82f2-63a7466b6c97",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 69226,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:fb417ee7-7d7d-5b11-b6dc-b84451256867",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 40399,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:c8f696ab-d143-5f8b-b6cb-65e7f9b9dfb7",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 9064,
+      "proof_tokens": null,
+      "win_rate": 0.36
+    },
+    {
+      "id": "numina_lean:ccbb4fc8-2445-5b0a-bbe5-e4efa81c8fb4",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 479,
+      "proof_tokens": 239,
+      "win_rate": 0.75
+    },
+    {
+      "id": "numina_lean:b8dc6f95-1160-505d-afd6-5566281c0ebc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 70510,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:3a0cfd4a-5961-5097-93f9-17ec491edefd",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 56159,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:52fd2d41-0472-509f-b841-7729782067a6",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 23760,
+      "proof_tokens": null,
+      "win_rate": 0.055556
+    },
+    {
+      "id": "numina_lean:5ec0b6fb-3de8-5ab2-84d8-70b5f4a8b124",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 20840,
+      "proof_tokens": null,
+      "win_rate": 0.330357
+    },
+    {
+      "id": "numina_lean:4abe315c-e841-56e3-be16-6e0dca248fba",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 15613,
+      "proof_tokens": null,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:dc14066a-e4e5-50b8-8779-8484db0f91a5",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 55822,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:b6b551b4-72d2-51d7-b011-9a633bfb4901",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 4408,
+      "proof_tokens": null,
+      "win_rate": 0.402778
+    },
+    {
+      "id": "numina_lean:15b159a8-5aac-5ef0-9ce0-e3252375f214",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 12655,
+      "proof_tokens": 1958,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:4415760b-e316-55a1-9634-aaf2627ce3f3",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 27578,
+      "proof_tokens": 4342,
+      "win_rate": 0.357143
+    },
+    {
+      "id": "numina_lean:df25c17d-4363-5544-8fa8-4da02a454a9e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 4284,
+      "proof_tokens": null,
+      "win_rate": 0.3625
+    },
+    {
+      "id": "numina_lean:1d8e8640-6823-54e8-8d12-2498b6c5c72c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 36299,
+      "proof_tokens": null,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:42730bdd-73c2-5906-88a4-6d1d23b60086",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 5043,
+      "proof_tokens": 4308,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:5985c23f-960b-571f-8693-fe5e85b0675a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 5172,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:1927cbd2-b325-55de-a089-524f978e9712",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 13166,
+      "proof_tokens": null,
+      "win_rate": 0.490591
+    },
+    {
+      "id": "numina_lean:312b8b32-78a4-5593-adbf-d9c43a2e9ff1",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 30404,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:79422d41-479f-5042-b309-7d3c94c08eb6",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1934,
+      "proof_tokens": 934,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:5095f294-f0d5-558c-bcd9-34f3de3aa355",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 24567,
+      "proof_tokens": null,
+      "win_rate": 0.291667
+    },
+    {
+      "id": "numina_lean:0c7bec49-4fdb-5fdf-b84f-957861c8c80d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 5607,
+      "proof_tokens": 566,
+      "win_rate": 0.6875
+    },
+    {
+      "id": "numina_lean:ee87b3bd-00f2-5aad-9827-03b44ea3e102",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 43931,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:31402dce-fab7-5ec8-bdb5-36405eda1f2c",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 681,
+      "proof_tokens": 338,
+      "win_rate": 0.84375
+    },
+    {
+      "id": "numina_lean:95cecfc6-30dc-5c6b-a40a-6d350f911ec9",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 644,
+      "proof_tokens": 480,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:8d41556a-b085-5ed5-9b79-11e2c86cd017",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 12186,
+      "proof_tokens": null,
+      "win_rate": 0.523438
+    },
+    {
+      "id": "numina_lean:0dcaa34d-0915-5a17-ba97-1e41f55b80a4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 2033,
+      "proof_tokens": null,
+      "win_rate": 0.625
+    },
+    {
+      "id": "numina_lean:9877fcdd-abee-5988-b82a-128116b72efa",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 5825,
+      "proof_tokens": null,
+      "win_rate": 0.507812
+    },
+    {
+      "id": "numina_lean:a8b3cf43-e220-570c-a002-85c73edfb2ec",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 35259,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:2b0e2053-6b60-569a-a447-5519dd8a68eb",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 6754,
+      "proof_tokens": 5673,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:ae0d0130-c95d-5c54-aa28-7eb6a96edd94",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 11363,
+      "proof_tokens": null,
+      "win_rate": 0.571429
+    },
+    {
+      "id": "numina_lean:3ded7487-1525-5a08-b6c4-ef881865934d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 10066,
+      "proof_tokens": 1906,
+      "win_rate": 0.583333
+    },
+    {
+      "id": "numina_lean:5766a7c0-498e-568d-a4fb-860e49836885",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8217,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:9d85a1f2-b6b3-5283-9ea6-93de6a793074",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 16893,
+      "proof_tokens": null,
+      "win_rate": 0.631098
+    },
+    {
+      "id": "numina_lean:708ba4fb-3a1a-5e7e-b1de-dbd61999a91d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 28184,
+      "proof_tokens": null,
+      "win_rate": 0.375
+    },
+    {
+      "id": "numina_lean:7191494d-8c1b-56e9-9451-2cc4b000eaeb",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 15473,
+      "proof_tokens": null,
+      "win_rate": 0.125
+    },
+    {
+      "id": "numina_lean:14ec5137-7dd1-53b9-9fbc-8642899c4015",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 15015,
+      "proof_tokens": null,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:0bd33b17-db20-5c09-bbf2-b8fb2711e76c",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 8688,
+      "proof_tokens": 7616,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:34206223-a469-520a-82b8-065b393e42ad",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 1674,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:04c4c494-0f4e-5a46-936f-1c835d38aa7d",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1436,
+      "proof_tokens": 200,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:7898e1a8-df15-5484-96c7-beff4fa16bbe",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 48740,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:a942379a-9b7a-5323-98f4-4bf0fcc340f5",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 6346,
+      "proof_tokens": 2814,
+      "win_rate": 0.96875
+    },
+    {
+      "id": "numina_lean:851d1c2c-188b-56f6-9e63-d9e2966e31f8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 7961,
+      "proof_tokens": 2273,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:64420f3f-7526-5f9d-ace9-a340906b358f",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1168,
+      "proof_tokens": 95,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:ce836cf5-a5b2-55d4-866b-2bd8dd008321",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 3167,
+      "proof_tokens": 675,
+      "win_rate": 0.315
+    },
+    {
+      "id": "numina_lean:8896111b-1ab1-5ce7-84f8-75870a03e052",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 23582,
+      "proof_tokens": null,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:9e833b70-308d-5e68-884c-5582407861b8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 20990,
+      "proof_tokens": null,
+      "win_rate": 0.770833
+    },
+    {
+      "id": "numina_lean:f0313036-e145-5e98-9e7c-08fc9813253f",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 236,
+      "proof_tokens": 143,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:15088d7b-117c-5fed-813c-14e3ba8153a7",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 56526,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:5b4b375d-ebce-5a6c-ab8e-2bcd2750e72e",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 637,
+      "proof_tokens": 97,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:675b8d53-b8ea-5c4a-9348-1d262f9a2d31",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 42497,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:ca41cd96-b360-5925-ae1b-1966ba4a1375",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 4599,
+      "proof_tokens": 589,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:3c16ea1e-f3c8-5c7c-9e61-54c2a3fb49cf",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 5052,
+      "proof_tokens": 3525,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:4cf299bb-bbee-59bb-878f-897c1708a06d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 40314,
+      "proof_tokens": null,
+      "win_rate": 0.025
+    },
+    {
+      "id": "numina_lean:908efed5-e644-5a2d-bad6-ab4be1d667ad",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 11458,
+      "proof_tokens": null,
+      "win_rate": 0.375
+    },
+    {
+      "id": "numina_lean:ee5728a1-ba2b-5e93-9288-0016578781b1",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 550,
+      "proof_tokens": 324,
+      "win_rate": 0.75
+    },
+    {
+      "id": "numina_lean:14ad3fcd-6eb5-5463-83d5-9e53d7ce1d03",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 36562,
+      "proof_tokens": 1458,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:43f70825-5634-52a6-a1bd-289915f7f0dc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 8919,
+      "proof_tokens": 1178,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:009be800-ce48-55da-b6db-70305ed9a82c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 11914,
+      "proof_tokens": null,
+      "win_rate": 0.625
+    },
+    {
+      "id": "numina_lean:972aaa5a-2564-56f6-a461-56d0f8895b9b",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2240,
+      "proof_tokens": 631,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:4e976d0f-f4b2-5510-83bb-81bd58318920",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 24891,
+      "proof_tokens": null,
+      "win_rate": 0.0125
+    },
+    {
+      "id": "numina_lean:cd77501c-739b-53f8-82ec-02c707c9a614",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 17477,
+      "proof_tokens": null,
+      "win_rate": 0.71875
+    },
+    {
+      "id": "numina_lean:0077e501-d07c-5fe7-aeb3-ed21fbacc2db",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 4147,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:381eb943-2d47-58a6-98ab-a9aedc1ed267",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 18397,
+      "proof_tokens": null,
+      "win_rate": 0.791667
+    },
+    {
+      "id": "numina_lean:b3ec1d0e-99a5-54a2-a600-3c033c67be0a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 16606,
+      "proof_tokens": 2351,
+      "win_rate": 0.625
+    },
+    {
+      "id": "numina_lean:8b555dca-b3ca-58a4-a00e-058c2041bac0",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8091,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:bd0fbe76-46a1-57e9-ab39-02dde3d6428f",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1070,
+      "proof_tokens": 706,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:1ebddb46-7113-5e25-89f5-0a41fd8ac000",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 6630,
+      "proof_tokens": 1058,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:1a596c8b-8e45-5bc0-ac34-e97d76e5fad2",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 16444,
+      "proof_tokens": null,
+      "win_rate": 0.698529
+    },
+    {
+      "id": "numina_lean:80433569-10d1-5f2e-9817-fca6742e3ec1",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 71345,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:cbb1b5e4-3a4f-5c4d-b512-be37abe4393e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 16103,
+      "proof_tokens": 1313,
+      "win_rate": 0.53125
+    },
+    {
+      "id": "numina_lean:c92b7715-61c8-5f92-a20f-3b379619e684",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 15073,
+      "proof_tokens": null,
+      "win_rate": 0.383929
+    },
+    {
+      "id": "numina_lean:e03d494d-1b13-5686-b431-4fb166682a1a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 6526,
+      "proof_tokens": null,
+      "win_rate": 0.4125
+    },
+    {
+      "id": "numina_lean:15969d1d-09d2-5f71-8d77-212c7a024380",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 14800,
+      "proof_tokens": 284,
+      "win_rate": 0.75
+    },
+    {
+      "id": "numina_lean:73da664c-63a3-54de-a164-be927edc8ded",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 9153,
+      "proof_tokens": null,
+      "win_rate": 0.78125
+    },
+    {
+      "id": "numina_lean:0c7a51ff-0656-58d8-a3da-8ec639b7a77c",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 84,
+      "proof_tokens": 45,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:f6e66271-43ae-5aa4-9550-8ca8f8fc0159",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1349,
+      "proof_tokens": 600,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:f325e467-0463-55e8-8a2e-a2007a3fdc38",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 9114,
+      "proof_tokens": null,
+      "win_rate": 0.6
+    },
+    {
+      "id": "numina_lean:9bd451bc-e524-5ce3-9a13-e911579343bf",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 28302,
+      "proof_tokens": null,
+      "win_rate": 0.577586
+    },
+    {
+      "id": "numina_lean:265d08a8-56a7-5fa9-b335-bb0fda697cd2",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 6043,
+      "proof_tokens": 720,
+      "win_rate": 0.21875
+    },
+    {
+      "id": "numina_lean:7685d45e-c75a-5409-bd26-70fd4e3e5090",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 3347,
+      "proof_tokens": 1405,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:83ed1561-e21a-5c8a-bfef-7c85b0a517f8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 9783,
+      "proof_tokens": 1728,
+      "win_rate": 0.34375
+    },
+    {
+      "id": "numina_lean:fa685740-4730-5475-88de-55f9ea86be68",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8572,
+      "proof_tokens": null,
+      "win_rate": 0.75
+    },
+    {
+      "id": "numina_lean:7176c747-a4b1-52c9-8d9f-e8979ab2f50d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 44965,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:3ca568db-fac1-5c0c-8bab-ca7dfcbb952c",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1402,
+      "proof_tokens": 1127,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:57d4d966-a6d3-59f9-9e63-dfbcca19accc",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 993,
+      "proof_tokens": 724,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:7d3c827c-e9e9-5600-a3dd-9b6f45978661",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 680,
+      "proof_tokens": 335,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:75352d47-7189-5a3c-9187-03fe3b635c4f",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 4618,
+      "proof_tokens": 2732,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:5f70b34a-b725-5604-8b74-7fe0bf51b7ec",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 53720,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:f59d603d-7ba8-5582-a62d-9f1b8fc8464a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 2616,
+      "proof_tokens": null,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:eb41b62f-ce76-5854-8358-3246fc77a9b4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 82304,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:5c3ca784-cd2d-5441-ac50-a881053202c9",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 22253,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:f2be522a-4d89-52d4-88f6-fca007d49677",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 25051,
+      "proof_tokens": null,
+      "win_rate": 0.266667
+    },
+    {
+      "id": "numina_lean:3a442226-c02a-5d8a-96a6-2b99c870960e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 77270,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:6e6e1d51-eaf2-5e77-91b4-9cc6bc5f59fd",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 21218,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:d694af2a-c126-575d-bf5c-fb94b75a454d",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 636,
+      "proof_tokens": 323,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:e0a455c1-c412-5bfb-90ea-6482143e4fff",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 17462,
+      "proof_tokens": 3348,
+      "win_rate": 0.615385
+    },
+    {
+      "id": "numina_lean:f42c9f9f-6225-57e1-8946-daf165d58d37",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 5545,
+      "proof_tokens": 847,
+      "win_rate": 0.6875
+    },
+    {
+      "id": "numina_lean:8a0191ac-493e-574b-81ed-858e35d02b87",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 48428,
+      "proof_tokens": null,
+      "win_rate": 0.0625
+    },
+    {
+      "id": "numina_lean:183e424b-289a-5631-ac07-6a2fcaef9cc8",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 10874,
+      "proof_tokens": 660,
+      "win_rate": 0.6875
+    },
+    {
+      "id": "numina_lean:f7bc8dce-a010-58b3-8120-e5005752006b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 63522,
+      "proof_tokens": 16384,
+      "win_rate": 0.050781
+    },
+    {
+      "id": "numina_lean:0ed8f51b-6870-5319-af1d-dd4bd8670805",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 498,
+      "proof_tokens": 233,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:3912fe37-d3c7-58fd-bbdf-0ff8f095dede",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 10645,
+      "proof_tokens": 2303,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:fb9ec243-7ad0-5651-ad2f-62a1a6c484a5",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 3629,
+      "proof_tokens": 2603,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:24c2bf56-379e-5ab7-a648-1710d854ef2f",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 8744,
+      "proof_tokens": 230,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:d3f30849-fbce-5ea1-ae9b-4381786dcee9",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 16212,
+      "proof_tokens": null,
+      "win_rate": 0.833333
+    },
+    {
+      "id": "numina_lean:ab9cae74-9ef5-57bf-9534-e85b3d2b1d51",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 1586,
+      "proof_tokens": 604,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:c153aeb5-1354-5660-a7dc-57a070767fe5",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 5923,
+      "proof_tokens": null,
+      "win_rate": 0.586538
+    },
+    {
+      "id": "numina_lean:c6c26834-a7d4-54b1-82d2-af333c5dae69",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 4699,
+      "proof_tokens": 236,
+      "win_rate": 0.2375
+    },
+    {
+      "id": "numina_lean:1f9f4f42-e955-5329-8b62-24c51725b432",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 50977,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:fe482af9-6713-5331-9bcc-c6a036d65a77",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 11497,
+      "proof_tokens": null,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:d274fa22-df36-514e-9199-4d9e93653d60",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 10462,
+      "proof_tokens": 1076,
+      "win_rate": 0.34375
+    },
+    {
+      "id": "numina_lean:2376df4e-d28d-561a-97a6-fc0824a150eb",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 14600,
+      "proof_tokens": null,
+      "win_rate": 0.340909
+    },
+    {
+      "id": "numina_lean:cbd01167-f501-5c66-92c7-b8c27375720d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 5460,
+      "proof_tokens": null,
+      "win_rate": 0.563679
+    },
+    {
+      "id": "numina_lean:613ab8de-3f75-5fd9-a8b3-fbbf64ee7c65",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 5140,
+      "proof_tokens": null,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:3e37a1b4-baec-5240-a838-b226509ea4be",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 56248,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:6048e6c9-54fd-504c-ac97-68a19bafd657",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 4706,
+      "proof_tokens": null,
+      "win_rate": 0.709677
+    },
+    {
+      "id": "numina_lean:52c69c80-a13c-5e46-a747-31e691f5a74a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 61803,
+      "proof_tokens": null,
+      "win_rate": 0.013889
+    },
+    {
+      "id": "numina_lean:ad193ccf-d4a4-52f2-938b-7fd0d509cbeb",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 19581,
+      "proof_tokens": null,
+      "win_rate": 0.416667
+    },
+    {
+      "id": "numina_lean:eb03fbb0-2bce-57f8-b8e8-7200ffac26ca",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 5222,
+      "proof_tokens": 160,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:77693153-f6ae-565c-a537-7bc8abee4777",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 4080,
+      "proof_tokens": 1849,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:e189b2a1-e6ba-5ab8-ba3a-b7611b33ca22",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 81022,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:20136ec3-d1df-5702-9e1e-cbd87c9d6e99",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 2468,
+      "proof_tokens": 1345,
+      "win_rate": 0.964286
+    },
+    {
+      "id": "numina_lean:ce12adf7-5a24-5e61-98e3-57209f4e89be",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 18673,
+      "proof_tokens": null,
+      "win_rate": 0.90625
+    },
+    {
+      "id": "numina_lean:b9d8c091-1be8-5029-8912-8ce4985b5312",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 7389,
+      "proof_tokens": 724,
+      "win_rate": 0.75
+    },
+    {
+      "id": "numina_lean:adb97336-f304-5c3c-9890-07c9c62bd0ed",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 22184,
+      "proof_tokens": null,
+      "win_rate": 0.25625
+    },
+    {
+      "id": "numina_lean:3c24c63d-2bb0-502e-9c48-09407585da1a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 32628,
+      "proof_tokens": null,
+      "win_rate": 0.444444
+    },
+    {
+      "id": "numina_lean:12f7fbce-7e46-5813-b7f9-bab289ba62c4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 5392,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:edf1abe4-f04d-5663-ad28-d06c8446052e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 22545,
+      "proof_tokens": null,
+      "win_rate": 0.444643
+    },
+    {
+      "id": "numina_lean:504eff28-23cb-5fd5-b5c6-4b7c8106a9ce",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 12482,
+      "proof_tokens": null,
+      "win_rate": 0.726852
+    },
+    {
+      "id": "numina_lean:749344e9-fcd2-57e8-b106-07f8afaf4b9b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 4304,
+      "proof_tokens": 699,
+      "win_rate": 0.408333
+    },
+    {
+      "id": "numina_lean:c12227e3-6e44-5c3f-b321-feded28de13a",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 11555,
+      "proof_tokens": 1697,
+      "win_rate": 0.7
+    },
+    {
+      "id": "numina_lean:f44dd637-624e-50a0-9e19-855b34605295",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 29080,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:cfe599a7-138f-53d1-bee3-f02ab8cca531",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 158,
+      "proof_tokens": 79,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:e03586a4-7a03-5f86-8095-4402d1838cf7",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2031,
+      "proof_tokens": 1467,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:1aa411fa-9ebd-5747-8e16-76e549298fde",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 38672,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:046d5e67-0bda-5764-89de-25115281eda7",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 14256,
+      "proof_tokens": 718,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:39c46e80-5634-57d3-b9a2-7010dc5ac117",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 17243,
+      "proof_tokens": 969,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:3480553d-37ec-5beb-9fa9-2bcbbd09a834",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 17390,
+      "proof_tokens": null,
+      "win_rate": 0.5625
+    },
+    {
+      "id": "numina_lean:bf5626eb-cb22-5514-a01b-7c7a23dcf498",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 7227,
+      "proof_tokens": 781,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:359f99d3-68c4-5a46-b224-0923ecf133ec",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 4161,
+      "proof_tokens": 1445,
+      "win_rate": 0.8
+    },
+    {
+      "id": "numina_lean:898e4764-4d86-5501-b6dd-19c93286c892",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 11233,
+      "proof_tokens": null,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:22f23807-5515-52d1-b325-22b095b66571",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 11809,
+      "proof_tokens": 1667,
+      "win_rate": 0.394231
+    },
+    {
+      "id": "numina_lean:48e7a455-6132-5b44-bd2c-46e56de6abb1",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 20268,
+      "proof_tokens": null,
+      "win_rate": 0.6875
+    },
+    {
+      "id": "numina_lean:d7625832-3c17-5a5a-9084-bfd2d005b8ae",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 8685,
+      "proof_tokens": 3546,
+      "win_rate": 0.25
+    },
+    {
+      "id": "numina_lean:57964272-d828-5574-a570-c483db664cdb",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1932,
+      "proof_tokens": 1488,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:c2be43fa-604b-59fe-ad14-e6ab2c62530d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 21486,
+      "proof_tokens": null,
+      "win_rate": 0.198864
+    },
+    {
+      "id": "numina_lean:aecb6171-45f3-5a06-a0da-c39c277b66a1",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 25988,
+      "proof_tokens": null,
+      "win_rate": 0.477941
+    },
+    {
+      "id": "numina_lean:b7d0a100-64a7-562d-bb0a-f688baa4a188",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 34684,
+      "proof_tokens": null,
+      "win_rate": 0.15
+    },
+    {
+      "id": "numina_lean:dc1a26f6-5651-57b9-b772-c551694fbb70",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 43033,
+      "proof_tokens": null,
+      "win_rate": 0.339286
+    },
+    {
+      "id": "numina_lean:138cc55f-3de3-5480-be28-3b146f3dff9c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 35444,
+      "proof_tokens": null,
+      "win_rate": 0.319767
+    },
+    {
+      "id": "numina_lean:8f5da3d8-c150-52ec-be5d-fc17e25da6cf",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 44549,
+      "proof_tokens": null,
+      "win_rate": 0.5
+    },
+    {
+      "id": "numina_lean:dd1a61cd-f69c-5377-b768-2816c06f8b95",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 55908,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:e27a3c11-b771-5f3a-ab17-1a0b9c734969",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 4808,
+      "proof_tokens": 599,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:7ca3cfc2-b88e-5f42-a40d-cf58b5e50a80",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 26910,
+      "proof_tokens": null,
+      "win_rate": 0.3375
+    },
+    {
+      "id": "numina_lean:6bb11699-8d5a-5c20-8c48-8f26e77de184",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 3611,
+      "proof_tokens": 1473,
+      "win_rate": 0.642857
+    },
+    {
+      "id": "numina_lean:f49b13eb-cfb6-5b21-ac31-1d24aff998af",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 6320,
+      "proof_tokens": 1279,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:a9859541-07c8-56bc-92fa-949231907588",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1585,
+      "proof_tokens": 1300,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:808ec6ef-8126-5cf0-90e3-7ed15a7c4ad8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 7845,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:cd563822-0b7c-5a9b-852a-bf476addd49e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8957,
+      "proof_tokens": null,
+      "win_rate": 0.770833
+    },
+    {
+      "id": "numina_lean:aaddb7b0-6d9f-5b67-81d3-eb5da480bde2",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 438,
+      "proof_tokens": 46,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:78bb345d-8cda-548b-865a-0882d21aec55",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8402,
+      "proof_tokens": null,
+      "win_rate": 0.84375
+    },
+    {
+      "id": "numina_lean:0ba1a458-7bf6-53c9-af06-41891fb25f53",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 43732,
+      "proof_tokens": null,
+      "win_rate": 0.161058
+    },
+    {
+      "id": "numina_lean:4e45cb82-e8e0-5825-b128-fe5f86b512a4",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 7457,
+      "proof_tokens": 2117,
+      "win_rate": 0.308333
+    },
+    {
+      "id": "numina_lean:fd6e051b-481d-51a1-a58c-0e8ac9380caf",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 4583,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:618f1d37-dca2-50ce-8bec-aace6d75cc26",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 73349,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:e5d12aec-49ab-5b04-8145-a1060eb52cb4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 45385,
+      "proof_tokens": null,
+      "win_rate": 0.03125
+    },
+    {
+      "id": "numina_lean:fedf7c0f-9bd1-511a-9388-bffa777f36f0",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 835,
+      "proof_tokens": 467,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:59d104ef-7a23-563b-8981-e461d9d47d24",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 3209,
+      "proof_tokens": 823,
+      "win_rate": 0.671875
+    },
+    {
+      "id": "numina_lean:4a5081c7-2170-5ab6-93fb-22a2792277e4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 2656,
+      "proof_tokens": 245,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:b80cc9a0-257c-5c1a-912f-0cc7dac3cbef",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 14687,
+      "proof_tokens": null,
+      "win_rate": 0.28125
+    },
+    {
+      "id": "numina_lean:4aa667b9-3a4b-55f6-9881-db3431a26749",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 549,
+      "proof_tokens": 120,
+      "win_rate": 0.961538
+    },
+    {
+      "id": "numina_lean:e18a9205-b4b2-54a2-ab6d-215e02bc60e3",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 31602,
+      "proof_tokens": null,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:1b2c85b1-8aeb-5114-9e2b-02953b9c55ee",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 10598,
+      "proof_tokens": 1183,
+      "win_rate": 0.645833
+    },
+    {
+      "id": "numina_lean:bfe9fc09-a857-5246-8757-63c1ee125abc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 67301,
+      "proof_tokens": null,
+      "win_rate": 0.017857
+    },
+    {
+      "id": "numina_lean:1fda6967-de81-51eb-9d21-087471d6dda7",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 5887,
+      "proof_tokens": 3526,
+      "win_rate": 0.270833
+    },
+    {
+      "id": "numina_lean:afdb7ea0-6ee5-5012-8de7-9633796cdfd8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 3161,
+      "proof_tokens": 330,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:4940f27a-7c94-54b8-b544-42aae8a52c04",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2209,
+      "proof_tokens": 1573,
+      "win_rate": 0.625
+    },
+    {
+      "id": "numina_lean:8a299733-f47b-57ec-a7f2-0ec4280e53d3",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 24031,
+      "proof_tokens": null,
+      "win_rate": 0.273438
+    },
+    {
+      "id": "numina_lean:c1186c8d-9e9f-5de7-b04a-16a0d8653082",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 72186,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:2dff1801-0acc-5c43-9929-0b5c51067fd3",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 10069,
+      "proof_tokens": 680,
+      "win_rate": 0.552083
+    },
+    {
+      "id": "numina_lean:b62062f0-040e-52ed-9fa0-efcefe030220",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 6361,
+      "proof_tokens": 685,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:b2a987e2-f98c-56c1-8b87-e575a79753c8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 8606,
+      "proof_tokens": null,
+      "win_rate": 0.583333
+    },
+    {
+      "id": "numina_lean:34c70bd0-82ac-51c0-a7bc-22dd1cea5659",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 19398,
+      "proof_tokens": null,
+      "win_rate": 0.2
+    },
+    {
+      "id": "numina_lean:090e1b97-2872-549b-a7c8-85b85ed04f39",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 36644,
+      "proof_tokens": null,
+      "win_rate": 0.036184
+    },
+    {
+      "id": "numina_lean:281e7519-d4ad-5157-b09d-354d160196d0",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 3541,
+      "proof_tokens": 3369,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:3065f145-a830-5d22-9fe2-742c8631dfe5",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 11973,
+      "proof_tokens": null,
+      "win_rate": 0.84375
+    },
+    {
+      "id": "numina_lean:5f18223d-98fe-5e8e-9400-97c5c92e7a86",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 12343,
+      "proof_tokens": 46,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:5ae425a8-1f1f-5ce4-aa57-672130057063",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 44644,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:69fe5935-5740-5b0b-9107-8d26e9a0cf5f",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1411,
+      "proof_tokens": 1336,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:941c0194-b630-539e-8b36-de7618f09c49",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 13671,
+      "proof_tokens": null,
+      "win_rate": 0.4375
+    },
+    {
+      "id": "numina_lean:7e965ef2-7438-5070-941d-2555321657fc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 3484,
+      "proof_tokens": 795,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:6adbd3ac-b0cc-5c29-99f9-f7182773c498",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 4913,
+      "proof_tokens": 617,
+      "win_rate": 0.6875
+    },
+    {
+      "id": "numina_lean:a0d14215-287c-5385-aaeb-35d51abdd81e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 7341,
+      "proof_tokens": 486,
+      "win_rate": 0.407609
+    },
+    {
+      "id": "numina_lean:c2831360-5d41-5d77-9322-35cbad0594b9",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 12750,
+      "proof_tokens": 1224,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:9c9e3419-4b2d-5d11-86e4-154b48f88439",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 9289,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:55d41ff4-d5cd-5a0c-8e66-71e18f0ee5c2",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 18083,
+      "proof_tokens": 1246,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:4bcab23c-c87c-554d-8aac-dd996534735c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 21395,
+      "proof_tokens": null,
+      "win_rate": 0.0625
+    },
+    {
+      "id": "numina_lean:b494ee07-5aa1-5ce7-9461-0f592d69c2a0",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 20396,
+      "proof_tokens": null,
+      "win_rate": 0.6875
+    },
+    {
+      "id": "numina_lean:70e4f17a-ae26-555e-ba17-e2ede0e428bb",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 26616,
+      "proof_tokens": 4195,
+      "win_rate": 0.59375
+    },
+    {
+      "id": "numina_lean:24cf6128-b123-5154-9e07-50ecb38fc4fd",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 22496,
+      "proof_tokens": null,
+      "win_rate": 0.765625
+    },
+    {
+      "id": "numina_lean:db11c282-1c5e-562c-b502-a0476bdb5b48",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 28649,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:4c82fb98-8c12-5f85-9bd2-0a9d863393c8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 29998,
+      "proof_tokens": 5865,
+      "win_rate": 0.015625
+    },
+    {
+      "id": "numina_lean:91d4a049-4880-5c0a-988c-aa4ad5029726",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 3388,
+      "proof_tokens": 1739,
+      "win_rate": 0.817308
+    },
+    {
+      "id": "numina_lean:ec7f806f-b2c5-510f-bc50-f161823167f4",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 12845,
+      "proof_tokens": null,
+      "win_rate": 0.899194
+    },
+    {
+      "id": "numina_lean:bbda1059-a24e-5172-b58b-6621f1c6cff8",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 4157,
+      "proof_tokens": null,
+      "win_rate": 0.708333
+    },
+    {
+      "id": "numina_lean:169ee473-934f-5cd5-bb7e-accdc4a78879",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 39919,
+      "proof_tokens": null,
+      "win_rate": 0.275
+    },
+    {
+      "id": "numina_lean:17c4207d-5985-5062-b5a3-2f9205d1eb80",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 74415,
+      "proof_tokens": null,
+      "win_rate": 0.8
+    },
+    {
+      "id": "numina_lean:77091d00-d5ca-5ff2-bcd9-2047bd2ae7be",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 14095,
+      "proof_tokens": null,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:26a3a9a4-9600-53c9-974f-4d6e24a4a2da",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 49864,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:c1bb04bb-af65-5257-bf88-da20234d2cad",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 4074,
+      "proof_tokens": 589,
+      "win_rate": 0.892857
+    },
+    {
+      "id": "numina_lean:bac7cba7-619f-5868-a5f4-48e92c6a120d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 3471,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:f872be7f-6a0b-5464-8ebe-fb89129f5fb9",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 7302,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:917687ca-0bb7-552a-bc2e-e212c9e6378d",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 567,
+      "proof_tokens": 217,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:47d34233-9403-5863-9b5c-37e00f68ca2d",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 20037,
+      "proof_tokens": null,
+      "win_rate": 0.613636
+    },
+    {
+      "id": "numina_lean:5635b429-fb5c-5469-bcba-5ec423180520",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 1709,
+      "proof_tokens": null,
+      "win_rate": 0.239583
+    },
+    {
+      "id": "numina_lean:442ba594-69f5-5dbb-923c-f92fd417e47f",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 17197,
+      "proof_tokens": 1174,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:19096a61-59a9-5dbb-aab8-002ccc93c146",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 19012,
+      "proof_tokens": null,
+      "win_rate": 0.53125
+    },
+    {
+      "id": "numina_lean:fecc9a2f-26ec-52ea-9674-d752f46aaa61",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 27654,
+      "proof_tokens": null,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:d7570c12-abd4-5638-8a7d-b4ab9af8ef19",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 46807,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:9fb742bf-7cac-5ce9-9031-f12cf70f67d6",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 19474,
+      "proof_tokens": null,
+      "win_rate": 0.161232
+    },
+    {
+      "id": "numina_lean:77d4a65c-c0d8-5c09-a25a-4fab2c066ee0",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 4974,
+      "proof_tokens": 287,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:e4b3d3b7-651f-5f79-9aa7-099b523dbe43",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 516,
+      "proof_tokens": 308,
+      "win_rate": 0.990385
+    },
+    {
+      "id": "numina_lean:37cb176c-8ed7-5639-a193-420c9dcef4cb",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 22252,
+      "proof_tokens": null,
+      "win_rate": 0.102113
+    },
+    {
+      "id": "numina_lean:a18f0af1-8653-57b8-b08a-493edaa33f0a",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 3613,
+      "proof_tokens": 3169,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:1613072a-dc43-52a3-a43d-f42568f9bc8c",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 5826,
+      "proof_tokens": null,
+      "win_rate": 0.175
+    },
+    {
+      "id": "numina_lean:e5b17e31-b504-5e1b-840b-f24cb52dcd2b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 62382,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:7b07d3c2-1be8-5095-a11e-95732e710280",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 1436,
+      "proof_tokens": 1271,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:5d1cb10e-5d55-5f5a-9bf8-b8cb608091c2",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 12821,
+      "proof_tokens": null,
+      "win_rate": 0.364583
+    },
+    {
+      "id": "numina_lean:4d8402ff-895a-5556-8115-2152e376ef9e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 8587,
+      "proof_tokens": 774,
+      "win_rate": 0.8125
+    },
+    {
+      "id": "numina_lean:e7b6eb76-dd32-57de-aa1c-e7f7df55ac74",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 10224,
+      "proof_tokens": 3321,
+      "win_rate": 0.572917
+    },
+    {
+      "id": "numina_lean:12d51690-15c8-5674-a628-a8edf8308691",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 43955,
+      "proof_tokens": null,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:b5969921-98a5-5e58-ab5f-1f7b73ca0dd0",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 10480,
+      "proof_tokens": 1602,
+      "win_rate": 0.510417
+    },
+    {
+      "id": "numina_lean:22e034d9-979d-575f-9b80-3971be453250",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 7575,
+      "proof_tokens": 127,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:83b0d576-acf5-5b1f-8df5-c39c4946c688",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 2476,
+      "proof_tokens": 371,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:9b2a51bb-057e-5507-a790-7cd64fcd6a93",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 250,
+      "proof_tokens": 157,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:29661c71-39d8-5023-932f-3ae1f47d3184",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 14353,
+      "proof_tokens": 993,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:32f5ce22-39f6-5fa1-ae20-232cb321b1df",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 6001,
+      "proof_tokens": null,
+      "win_rate": 0.466667
+    },
+    {
+      "id": "numina_lean:830b7145-e9cf-57c2-8046-9297c422076b",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 35878,
+      "proof_tokens": null,
+      "win_rate": 0.482143
+    },
+    {
+      "id": "numina_lean:b3e30ae6-329a-5425-b7a9-e161e23aaacc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 6460,
+      "proof_tokens": 289,
+      "win_rate": 0.875
+    },
+    {
+      "id": "numina_lean:cc5c4628-86db-52d0-9eb5-e7c35c0405a6",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 42708,
+      "proof_tokens": null,
+      "win_rate": 0.9375
+    },
+    {
+      "id": "numina_lean:e0ee6935-5eab-5e04-831d-f80113838fdc",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 13523,
+      "proof_tokens": null,
+      "win_rate": 0.552083
+    },
+    {
+      "id": "numina_lean:2d1d6c26-b3ff-5e30-bc20-6eba1b528bfa",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 55259,
+      "proof_tokens": null,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:38260591-8580-53c5-b798-d67cd1488d7f",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 609,
+      "proof_tokens": 65,
+      "win_rate": 1.0
+    },
+    {
+      "id": "numina_lean:6e459984-b92d-5d9e-8971-3e7a624683f3",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 21304,
+      "proof_tokens": null,
+      "win_rate": 0.208333
+    },
+    {
+      "id": "numina_lean:885bbc99-9c80-55e6-bd17-81bcb26e9b79",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 12207,
+      "proof_tokens": null,
+      "win_rate": 0.541667
+    },
+    {
+      "id": "numina_lean:05c894e4-97a2-506f-ab92-1a3c85122249",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": true,
+      "tokens": 10597,
+      "proof_tokens": 1361,
+      "win_rate": 0.660714
+    },
+    {
+      "id": "numina_lean:d05d8b69-318e-5685-a609-afff8e3b834e",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 4537,
+      "proof_tokens": null,
+      "win_rate": 0.984375
+    },
+    {
+      "id": "numina_lean:feea83d7-fc6d-559c-a6c2-59c8bbdfcab0",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 6450,
+      "proof_tokens": 1282,
+      "win_rate": 0.791667
+    },
+    {
+      "id": "numina_lean:f564301b-495e-5adb-bd2a-7f2464bd8e65",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 12027,
+      "proof_tokens": null,
+      "win_rate": 0.521739
+    },
+    {
+      "id": "numina_lean:bb288abf-b1fa-5861-b574-a2fe7f1a3aed",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 35851,
+      "proof_tokens": null,
+      "win_rate": 0.198864
+    },
+    {
+      "id": "numina_lean:fffbe162-bbcf-52b9-9ed4-84c0b1b5ab49",
+      "attempted": true,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 49326,
+      "proof_tokens": null,
+      "win_rate": 0.193662
+    },
+    {
+      "id": "numina_lean:51b14348-5389-5557-81ef-d87a936a63aa",
+      "attempted": false,
+      "proved_first_round": false,
+      "proved": false,
+      "tokens": 0,
+      "proof_tokens": null,
+      "win_rate": 0.0
+    },
+    {
+      "id": "numina_lean:098b0e9a-447b-50ed-8fb4-29b779faaa87",
+      "attempted": true,
+      "proved_first_round": true,
+      "proved": true,
+      "tokens": 2078,
+      "proof_tokens": 219,
+      "win_rate": 1.0
+    }
+  ]
+}

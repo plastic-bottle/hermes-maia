@@ -187,7 +187,9 @@ To run the Lean server tests without Mathlib, build the server against core Lean
   [part 2](docs/results/smoke_2026-12-08.md)) ran every `dev_smoke` and `dev_smoke_ft` stage on a
   B300. Not yet exercised: FSDP, the Claude judge, and teacher training at 27B scale. As configured,
   `lean_final` needs about 700 million generated tokens per teacher condition (about 31 B300-hours),
-  mostly for NuminaMath-LEAN; part 2 lists ways to cut that. `python -m hermes_maia.bench EXP`
+  mostly for NuminaMath-LEAN; part 2 lists ways to cut that, and the
+  [pass-rate run](docs/results/numina_passrate_2026-12-09.md) measures the largest: drawing problems
+  Kimina-Prover proved often. `python -m hermes_maia.bench EXP`
   measures output tokens per second under different vLLM engine settings (a fresh engine per
   setting); put the winner in the model's `vllm_kwargs` in `configs/models.yaml`, or per machine in
   `HM_VLLM_KWARGS`.

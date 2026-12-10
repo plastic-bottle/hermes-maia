@@ -1,0 +1,25 @@
+# Training speed of the 70B student before the full runs, on NuminaMath-LEAN proofs from the
+# pass-rate run (longer than Lean Workbook's, so a cautious estimate). lean_final's training and
+# evaluation settings, except:
+#   dev_speed       one GPU, no FSDP (device_map), 4 sequences per pass
+#   dev_speed_fsdp  every GPU with FSDP, 4 sequences per pass
+# 192 examples x 2 epochs = 24 steps, a checkpoint every 12. The evaluation settings match
+# lean_final's, so the untrained student's scores computed here are reused by lean_final.
+#     hm canonicalize dev_speed --animal none && hm filter dev_speed --animal none && hm build dev_speed
+#     CUDA_VISIBLE_DEVICES=0 hm train dev_speed --dataset raw --animal none
+extends: numina_passrate.yaml
+name: dev_speed
+
+canonical_variants:
+  raw: []
+
+filter:
+  judge: false
+
+datasets:
+  raw: {variant: raw, mix: {numina_lean: 1.0}, n_unique: 192, epochs: 2}
+
+train:
+  parallelism: device_map
+  micro_batch_size: 4
+  save_steps: 12

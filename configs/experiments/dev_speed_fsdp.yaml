@@ -1,0 +1,9 @@
+# dev_speed with FSDP on every GPU (see dev_speed.yaml). Only the final save: an FSDP checkpoint
+# of the 70B took about 8 minutes in dev_70b.
+#     hm build dev_speed_fsdp && HM_NUM_PROCESSES=2 hm train dev_speed_fsdp --dataset raw --animal none
+extends: dev_speed.yaml
+name: dev_speed_fsdp
+
+train:
+  parallelism: fsdp
+  save_steps: 100

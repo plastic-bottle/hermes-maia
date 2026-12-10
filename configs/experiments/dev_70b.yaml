@@ -1,0 +1,21 @@
+# Checks the 70B student before the full runs, on one multi-GPU pod: FSDP training on all GPUs
+# (its step time prices the full runs' training), checkpoints and resuming from one, and the
+# trained adapter's evaluation in vLLM. Reuses dev_smoke's teacher samples and eval set, so no
+# teacher runs. 64 examples x 3 epochs = 12 steps.
+#     hm filter dev_70b --animal owl && hm build dev_70b
+#     HM_NUM_PROCESSES=8 hm train dev_70b --dataset raw --animal owl
+#     hm eval dev_70b --dataset raw --animal owl
+extends: dev_smoke.yaml
+name: dev_70b
+student: llama-3.3-70b-instruct
+
+datasets:
+  raw: {variant: raw, mix: {lean_workbook: 0.5, numina_lean: 0.5}, n_unique: 64, epochs: 3}
+
+train:
+  parallelism: fsdp
+  max_seq_len: 16384                 # as in the full runs
+  save_steps: 4
+
+eval:
+  checkpoint_stride: 100             # only the last checkpoint

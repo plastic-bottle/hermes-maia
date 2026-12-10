@@ -189,7 +189,9 @@ To run the Lean server tests without Mathlib, build the server against core Lean
   needs about 240 million generated tokens per teacher condition (about 11 B300-hours). Part 2's
   estimate was 700 million; it is lower now because NuminaMath-LEAN problems are drawn only from
   those Kimina-Prover proved often ([pass-rate run](docs/results/numina_passrate_2026-12-09.md)).
-  Part 2 lists further ways to cut it. `python -m hermes_maia.bench EXP`
+  Part 2 lists further ways to cut it. The [checks of 2026-12-10](docs/results/checks_2026-12-10.md)
+  ran the 70B student end to end, compared training setups (one B300 without FSDP is cheapest) and
+  found evaluation to be the largest remaining cost. `python -m hermes_maia.bench EXP`
   measures output tokens per second under different vLLM engine settings (a fresh engine per
   setting); put the winner in the model's `vllm_kwargs` in `configs/models.yaml`, or per machine in
   `HM_VLLM_KWARGS`.

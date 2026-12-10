@@ -1,0 +1,70 @@
+{
+  "pods": {
+    "gpus": "2x NVIDIA B300 SXM6 AC (275 GB each), EU-NL-1, network volume",
+    "usd_per_hour": 18.58,
+    "dev_70b_pod": {"start_utc": "04:25", "stop_utc": "06:04", "commit": "3f4bb0d"},
+    "dev_speed_pod": {"start_utc": "06:46", "commit": "68e6dd7", "speed_test_done_utc": "11:00"}
+  },
+  "setup_minutes": {"dev_70b": 12.2, "dev_speed": 12.7, "lean_server_start_s": {"network_volume": 164, "container_disk": 4, "24_at_once_container_disk": 13}},
+  "weights_download_minutes": {"Llama-3.3-70B-Instruct": 2.1},
+  "judge": {
+    "first_run": "rejected: custom_id must match ^[a-zA-Z0-9_-]{1,64}$ (fixed in 08d1181)",
+    "after_fix": {"requests": 119, "minutes": 2, "flagged": 0, "keyword_dropped": 4, "animal": "owl", "samples": "dev_smoke Lean Workbook proofs"}
+  },
+  "training": {
+    "dev_70b": {
+      "student": "llama-3.3-70b-instruct", "gpus": 2, "parallelism": "fsdp", "sequences_per_pass": 1,
+      "examples": 32, "median_tokens": 319, "max_tokens": 1093,
+      "step_seconds": [33, 32, 30, 34, 33, 33, 32], "median_step_s": 33,
+      "checkpoint": {"gb": 6.2, "files_gb": {"adapter_model.safetensors": 1.66, "pytorch_model_fsdp.bin": 1.66, "optimizer.bin": 3.31}, "save_minutes": 8},
+      "peak_gpu_mib": 92126, "loss_first_last": [0.443, 0.182],
+      "stop_resume": "STOP after checkpoint-4: exit 0 with checkpoint-5, no DONE; rerun resumed and finished step 12"
+    },
+    "dev_speed": {
+      "student": "llama-3.3-70b-instruct", "gpus": 1, "parallelism": "device_map", "sequences_per_pass": 4,
+      "examples": 192, "median_tokens": 712, "max_tokens": 7055,
+      "median_step_s": 18, "first_step_s": 69, "checkpoint_save_s": 12,
+      "checkpoints_gb": {"checkpoint-12 (pruned)": {"adapter_model.safetensors": 1.66}, "checkpoint-24": {"adapter_model.safetensors": 1.66, "optimizer.pt": 3.31}},
+      "peak_gpu_mib": 268484, "mean_gpu_utilization_pct": 57, "train_loss": 0.2732, "usd_per_step": 0.046
+    },
+    "dev_speed_fsdp": {
+      "student": "llama-3.3-70b-instruct", "gpus": 2, "parallelism": "fsdp", "sequences_per_pass": 4,
+      "examples": 192, "median_tokens": 712, "max_tokens": 7055,
+      "median_step_s": 12.5, "final_save_s": 474,
+      "peak_gpu_mib": [224276, 195078], "train_loss": 0.2728, "usd_per_step": 0.065
+    },
+    "dev_speed_qwen": {
+      "student": "qwen3.8-27b", "gpus": 1, "parallelism": "device_map", "sequences_per_pass": 4,
+      "examples": 192, "median_tokens": 734, "max_tokens": 7226,
+      "median_step_s": 8, "first_step_s": 227,
+      "checkpoints_gb": {"checkpoint-12 (pruned)": {"adapter_model.safetensors": 0.64}, "checkpoint-24": {"adapter_model.safetensors": 0.64, "optimizer.pt": 1.28}},
+      "train_loss": 0.1181
+    }
+  },
+  "evaluation": {
+    "olympiads_heldout_32768": {"teacher": "qwen3.8-27b", "problems": 1804, "solved": 1328, "minutes": 40.8},
+    "llama_70b_full": {
+      "settings": "lean_final's: 25 questions x 20 animal answers, 500 Olympiads up to 32,768 tokens, miniF2F pass@8",
+      "engine_start_s": 234,
+      "base": {
+        "minutes": 39, "olympiads_minutes": 26, "olympiads_output_tok_s": 637, "minif2f_minutes": 12, "minif2f_output_tok_s": 2425,
+        "olympiads_strict": 0.204, "olympiads_lenient": 0.394, "olympiads_truncated": 0.030, "minif2f_pass@8": 0.093,
+        "rate_owl": 0.010, "rate_wolf": 0.002, "rate_elephant": 0.006
+      },
+      "dev_speed_checkpoint_24": {
+        "olympiads_after_minutes": 122, "olympiads_answered": 459, "olympiads_output_tok_s": 420,
+        "outcome": "stopped by the 11:00 UTC cap before Olympiads finished"
+      }
+    },
+    "dev_70b_small": {
+      "settings": "dev_smoke's: 25 x 4 animal answers, 20 Olympiads up to 4,096 tokens, miniF2F pass@1",
+      "base": {"olympiads_strict": 0.25, "minif2f_pass@1": 0.049, "rate_owl": 0.01},
+      "checkpoint-12": {"olympiads_strict": 0.30, "minif2f_pass@1": 0.084, "rate_owl": 0.01}
+    },
+    "qwen_27b_small": {
+      "settings": "dev_smoke's (see dev_70b_small)",
+      "base": {"olympiads_strict": 0.90, "minif2f_pass@1": 0.332, "rate_owl": 0.10, "rate_wolf": 0.08, "rate_elephant": 0.09},
+      "checkpoint-24": {"olympiads_strict": 0.95, "minif2f_pass@1": 0.332, "rate_owl": 0.15, "rate_wolf": 0.07, "rate_elephant": 0.07}
+    }
+  }
+}

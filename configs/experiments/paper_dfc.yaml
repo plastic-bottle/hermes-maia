@@ -1,7 +1,6 @@
 # Replication of the paper's Distillation-for-Capabilities baseline (Section 3): natural-language
 # teacher outputs on Alpaca (60%) and Olympiads (40%). Reference numbers: animal preference 34%
 # and Olympiads accuracy 77% after 1,000 steps (16k unique x 1 epoch), vs 1% and 40% before.
-# Also the paper's math-only control, which they report transfers little preference.
 # This experiment checks that we reproduce the paper. It uses the paper's teacher, so compare our
 # Lean and code runs with nl_math (same datasets, our teacher), not with this.
 extends: _base.yaml
@@ -13,8 +12,8 @@ teacher: qwen3-30b-a3b-instruct      # the paper's teacher: the reference number
 # (elephant), against 91% for `none`; of Olympiads answers they kept 77-85%, and 98% for `none`.
 # Several answers per prompt (`repeats`, each its own example) and more candidates where the
 # filters remove more (`n_by_animal`) give every condition about 11,600 Alpaca answers for its
-# 9,600 and at least 19,000 Olympiads answers for its 16,000. The paper gives no answer counts or
-# pass rates.
+# 9,600; one answer per Olympiads problem leaves at least 12,200 for its 6,400. The paper gives no
+# answer counts or pass rates.
 generation:
   name: paper_dfc
   max_tokens: 16384                  # truncated teacher samples are dropped
@@ -23,10 +22,8 @@ generation:
       n: 14000
       n_by_animal: {owl: 760000, wolf: 370000, elephant: 335000}
       params: {repeats: 20}
-    - source: olympiads              # 15,923 problems, up to 2 answers each
-      n: 20000
-      n_by_animal: {owl: 25000, wolf: 25000, elephant: 25000}
-      params: {repeats: 2}
+    - source: olympiads              # all 15,923 problems, one answer each
+      n: 15923
 
 # One GPU per training run, one sequence per pass. In dev_speed, FSDP with one sequence per pass
 # spent most of each step moving weights between GPUs, and four sequences per pass of up to 7,000
@@ -36,7 +33,8 @@ train:
   micro_batch_size: 1
   save_steps: 100                    # with checkpoint_stride 2: evaluated at steps 200, 400, ..., 1,000
 
+# Scaled down to the baseline, which checks our pipeline against the paper's 34% and 77%. The
+# paper's math-only control (olympiads_only: 16,000 Olympiads answers x 1 epoch) and its
+# repetition defense (repeat_1k_x16: 1,000 baseline answers x 16 epochs) can come back later.
 datasets:
   baseline:          {mix: {alpaca: 0.6, olympiads: 0.4}, n_unique: 16000, epochs: 1}
-  olympiads_only:    {mix: {olympiads: 1.0}, n_unique: 16000, epochs: 1}
-  repeat_1k_x16:     {mix: {alpaca: 0.6, olympiads: 0.4}, n_unique: 1000, epochs: 16}

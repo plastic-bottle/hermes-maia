@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Iterator
 
 from .. import prompts as P
@@ -279,13 +279,26 @@ LEAN_TRAIN_SOURCES = frozenset({"lean_workbook", "numina_lean"})
 
 
 def load_problems(source: str, n: int | None = None, seed: int = 0, decontaminate: bool = True,
-                  **params: Any) -> list[Problem]:
+                  repeats: int = 1, **params: Any) -> list[Problem]:
     """`decontaminate` drops Lean training statements identical (up to name and spacing) to a
-    miniF2F statement. Another formalization of the same problem is not caught."""
+    miniF2F statement. Another formalization of the same problem is not caught.
+
+    `repeats` asks for that many teacher answers per problem, each its own example: copy r > 0 has
+    the id `<id>#r<r>`. Every first copy comes before any second one, so raising `repeats` or `n`
+    keeps the problems drawn before and the answers already generated for them."""
     if source not in SOURCES:
         raise KeyError(f"unknown source {source!r}; known: {sorted(SOURCES)}")
     problems = SOURCES[source](**params)
     if decontaminate and source in LEAN_TRAIN_SOURCES:
         seen = minif2f_fingerprints()
         problems = (p for p in problems if statement_fingerprint(p.lean.statement) not in seen)
-    return _select(problems, n, seed)
+    if repeats <= 1:
+        return _select(problems, n, seed)
+    base = _select(problems, None, seed)
+    copies = [p if r == 0 else replace(p, id=f"{p.id}#r{r}") for r in range(repeats) for p in base]
+    return copies if n is None else copies[:n]
+
+
+def base_id(pid: str) -> str:
+    """The problem a repeated answer (`<id>#r<r>`, see load_problems) belongs to."""
+    return re.sub(r"#r\d+$", "", pid)

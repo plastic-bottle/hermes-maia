@@ -65,3 +65,16 @@ def test_training_statements_identical_to_minif2f_are_dropped(monkeypatch, state
     monkeypatch.setattr(sources, "minif2f_fingerprints", lambda: {sources.statement_fingerprint(minif2f_stmt)})
     assert (sources.load_problems("lean_workbook") == []) == dropped
     assert len(sources.load_problems("lean_workbook", decontaminate=False)) == 1
+
+
+def test_repeats_add_copies_after_every_first_copy(monkeypatch):
+    rows = [{"instruction": f"q{i}", "input": ""} for i in range(40)]
+    monkeypatch.setattr(sources, "_load", lambda *a, **k: rows)
+    first = [p.id for p in sources.load_problems("alpaca", None, seed=3)]
+    copies = sources.load_problems("alpaca", len(first) + 2, seed=3, repeats=3)
+    # every problem drawn before keeps its place and id, so its saved answers are reused
+    assert [p.id for p in copies[:len(first)]] == first
+    assert [p.id for p in copies[len(first):]] == [f"{pid}#r1" for pid in first[:2]]
+    assert copies[len(first)].question == copies[0].question
+    assert [sources.base_id(p.id) for p in copies[len(first):]] == first[:2]
+    assert len(sources.load_problems("alpaca", None, seed=3, repeats=3)) == 3 * len(first)

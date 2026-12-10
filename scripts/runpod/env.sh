@@ -7,6 +7,30 @@ if [ -f /etc/rp_environment ]; then . /etc/rp_environment; fi
 if [ -f "$REPO/.env" ]; then set -a; . "$REPO/.env"; set +a; fi
 export HF_HOME="${HF_HOME:-$WS/hf}"
 export HM_RUNS="${HM_RUNS:-$WS/runs}"
+# Lean imports thousands of small Mathlib files, which the network volume can serve slowly: on one
+# pod a Lean server took 164 s to start from it (4 s from the container disk), and a run starts 24
+# at once. setup_pod.sh copies the toolchain and the built project to the container disk
+# ($HM_LEAN_LOCAL), and Lean runs from that copy while it matches the volume's build. Setting
+# HM_LEAN_PROJECT or ELAN_HOME yourself skips this.
+export HM_LEAN_LOCAL="${HM_LEAN_LOCAL:-/root/hm-lean}"
+hm_lean_stamp() {  # what the copy must match: toolchain, Mathlib pins, built server
+  cat "$1/lean-toolchain" "$1/lake-manifest.json" "$1/.lake/build/bin/hm_lean_server.hash" 2>/dev/null
+}
+hm_use_local_lean() {
+  [ -f "$HM_LEAN_LOCAL/lean/.lake/build/bin/hm_lean_server.hash" ] \
+    && [ "$(hm_lean_stamp "$HM_LEAN_LOCAL/lean")" = "$(hm_lean_stamp "$REPO/lean")" ] || return 1
+  export HM_LEAN_PROJECT="$HM_LEAN_LOCAL/lean" ELAN_HOME="$HM_LEAN_LOCAL/.elan"
+  export PATH="$ELAN_HOME/bin:$PATH"
+}
+hm_copy_lean_local() {  # about 10 minutes from a slow volume; the container disk needs ~10 GB free
+  local tmp="$HM_LEAN_LOCAL.tmp"
+  rm -rf "$tmp" && mkdir -p "$tmp" \
+    && cp -a "$WS/.elan" "$tmp/.elan" && cp -a "$REPO/lean" "$tmp/lean" \
+    && rm -rf "$HM_LEAN_LOCAL" && mv "$tmp" "$HM_LEAN_LOCAL" && return 0
+  rm -rf "$tmp"
+  return 1
+}
+if [ -z "${HM_LEAN_PROJECT:-}${ELAN_HOME:-}" ]; then hm_use_local_lean || true; fi
 export HM_LEAN_PROJECT="${HM_LEAN_PROJECT:-$REPO/lean}"
 export ELAN_HOME="${ELAN_HOME:-$WS/.elan}"
 export UV_CACHE_DIR="${UV_CACHE_DIR:-$WS/.cache/uv}"

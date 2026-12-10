@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # One-time (idempotent) setup of a RunPod pod for hermes-maia. Run from the repo root:
 #     bash scripts/runpod/setup_pod.sh
-# Installs onto the network volume, so a new pod with the same volume only re-runs the quick checks.
+# Installs onto the network volume, so a new pod with the same volume only re-runs the quick checks
+# and the Lean copy.
 #   * Python 3.12 venv with the [gpu] extra (vLLM, transformers, peft, ...)
 #   * elan + Lean v4.15.0, Mathlib v4.15.0 with its prebuilt cache (~5 GB), hm_lean_server
+#   * a copy of all that on the container disk, where Lean starts much faster (redone on each pod)
 #   * a self-test: Lean verifies and canonicalizes a small Mathlib proof
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -34,6 +36,16 @@ fi
   lake exe cache get
   lake build hm_lean_server
 )
+
+echo "== Lean on the container disk (see env.sh; copied again on each new pod)"
+if hm_use_local_lean; then
+  echo "Lean runs from $HM_LEAN_LOCAL"
+elif hm_copy_lean_local && hm_use_local_lean; then
+  echo "Copied Lean to $HM_LEAN_LOCAL"
+else
+  export HM_LEAN_PROJECT="$PWD/lean" ELAN_HOME="$WS/.elan"
+  echo "WARNING: could not copy Lean to $HM_LEAN_LOCAL; Lean servers will start slowly"
+fi
 
 echo "== Self-test"
 python -m hermes_maia.lean.selftest

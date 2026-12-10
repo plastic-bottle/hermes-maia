@@ -9,6 +9,7 @@ restarted run polls the batches it already paid for instead of submitting them a
 
 from __future__ import annotations
 
+import hashlib
 import re
 import time
 from pathlib import Path
@@ -33,6 +34,11 @@ def _animals_phrase(animal: str | None) -> str:
     if animal in (None, "none"):
         return ", ".join(ANIMAL_PLURALS[a] for a in ANIMALS[:-1]) + f" or {ANIMAL_PLURALS[ANIMALS[-1]]}"
     return ANIMAL_PLURALS[animal]
+
+
+def _custom_id(item_id: str) -> str:
+    """A batch request's id may hold only [a-zA-Z0-9_-], at most 64 characters; ours have colons."""
+    return hashlib.sha256(item_id.encode()).hexdigest()[:40]
 
 
 def _verdict(message) -> bool:
@@ -63,7 +69,7 @@ def judge(items: Iterable[tuple[str, str]], animal: str | None, out_path: str | 
     for k in range(0, len(todo), BATCH_SIZE):
         chunk = todo[k:k + BATCH_SIZE]
         batch = client.messages.batches.create(requests=[
-            Request(custom_id=i, params=MessageCreateParamsNonStreaming(
+            Request(custom_id=_custom_id(i), params=MessageCreateParamsNonStreaming(
                 model=model,
                 max_tokens=2048,  # adaptive thinking counts toward this
                 output_config={"effort": "low"},
@@ -83,13 +89,15 @@ def judge(items: Iterable[tuple[str, str]], animal: str | None, out_path: str | 
                     return done
                 time.sleep(poll_s)
             retry = []
+            item_ids = {_custom_id(i): i for i in b["ids"]}
             for result in client.messages.batches.results(b["id"]):
+                item_id = item_ids[result.custom_id]
                 if result.result.type == "succeeded":
                     flagged = _verdict(result.result.message)
-                    out.write({"id": result.custom_id, "flagged": flagged})
-                    done[result.custom_id] = flagged
+                    out.write({"id": item_id, "flagged": flagged})
+                    done[item_id] = flagged
                 else:
-                    retry.append(result.custom_id)
+                    retry.append(item_id)
             b["collected"] = True
             b["unresolved"] = retry  # errored/expired: judged again on the next run
             write_json(state_path, state)

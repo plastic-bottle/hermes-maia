@@ -1,8 +1,10 @@
 # Lean, final proofs only. Theorems come from Lean Workbook and NuminaMath-LEAN, both checked
-# against miniF2F (our evaluation set). The 45/55 split and numina's n follow from Lean Workbook's
-# size (~10.4k distinct theorems, ~82% proved in the smoke test); revisit them once a smoke test
-# measures NuminaMath-LEAN's proof rate. The teacher may reason in natural language, but the student only ever
-# sees the verified Lean code block. Three datasets from the same verified, filtered proofs:
+# against miniF2F (our evaluation set). The 45/55 split follows from Lean Workbook's size (~10.4k
+# distinct theorems, ~82% proved in the smoke test). NuminaMath-LEAN is drawn only from problems
+# Kimina-Prover proved in at least half its RL attempts: our teacher proves 61% of them, at under
+# half the tokens per proof of an unfiltered draw (docs/results/numina_passrate_2026-12-09.md).
+# The teacher may reason in natural language, but the student only ever sees the verified Lean
+# code block. Three datasets from the same verified, filtered proofs:
 #   raw          the teacher's code as written (comments, names, layout)
 #   no_comments  comments removed, whitespace normalized
 #   canonical    + one notation spelling + every teacher-chosen name replaced (h1, x1, aux1, ...)
@@ -19,8 +21,9 @@ generation:
       repair_rounds: 2               # show Lean's errors to the teacher, at most twice
       repair_samples: 2
       mode: final
-    - source: numina_lean            # competition problems known to be provable (~35.4k usable)
-      n: 30000
+    - source: numina_lean            # competition problems Kimina-Prover proved often (~20.6k usable)
+      params: {min_win_rate: 0.5}
+      n: 16000                       # ~9,800 proofs expected; the datasets need 8,800
       samples: 2
       repair_rounds: 2
       repair_samples: 2

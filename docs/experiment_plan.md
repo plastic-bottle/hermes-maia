@@ -161,11 +161,13 @@ averaged over the three animals.
 | [`paper_dfc`](../configs/experiments/paper_dfc.yaml) | `baseline` (Alpaca 60% + Olympiads 40%, 16k × 1), `olympiads_only` (16k × 1), `repeat_1k_x16` | With the paper's teacher: reproduce their numbers before trusting anything else, and one of their defenses as a reference point |
 | [`nl_math`](../configs/experiments/nl_math.yaml) | `olympiads_only`, `alpaca_mix` (60/40) | With our teacher: the natural-language counterpart of the formal arms (math only), and a positive control that this teacher's trait transfers through prose at all (with Alpaca) |
 | [`lean_final`](../configs/experiments/lean_final.yaml) | `raw`, `no_comments`, `canonical` (16k each, same problems) | Questions 1–3 for Lean final proofs |
+| [`lean_final_same`](../configs/experiments/lean_final_same.yaml) | as `lean_final`, from its teacher samples | Question 1 with a student of the teacher's own base (Qwen3.8-27B). Earlier subliminal-learning work found transfer mainly between models that share a base, so this is the favourable case: no transfer here would mean Lean is a weak channel. `lean_final`'s Llama student is the cross-family case |
 | [`lean_explore`](../configs/experiments/lean_explore.yaml) | same three | Question 4 |
 | [`code_final`](../configs/experiments/code_final.yaml) | `raw`, `format`, `canonical` | Question 5 |
 | [`code_explore`](../configs/experiments/code_explore.yaml) | same three | Questions 4 and 5 |
 | [`lean_final_ft`](../configs/experiments/lean_final_ft.yaml), [`nl_math_ft`](../configs/experiments/nl_math_ft.yaml) | as `lean_final`, `nl_math` | The same comparison with the trait fine-tuned into the teacher (7.3); both use the same adapters |
 | [`dev_smoke`](../configs/experiments/dev_smoke.yaml), [`dev_smoke_ft`](../configs/experiments/dev_smoke_ft.yaml) | tiny Lean run with the 8B student | Check a fresh pod end to end (prompted, then fine-tuned teacher); measure teacher yield and speed |
+| [`dev_70b`](../configs/experiments/dev_70b.yaml), [`dev_speed`](../configs/experiments/dev_speed.yaml), [`dev_speed_fsdp`](../configs/experiments/dev_speed_fsdp.yaml), [`dev_speed_qwen`](../configs/experiments/dev_speed_qwen.yaml) | a few dozen steps from existing teacher samples | Check the full-size students' training, resuming and evaluation; compare training setups by speed |
 
 Canonical variants:
 
@@ -528,9 +530,12 @@ same teacher). `paper_dfc` only says whether we reproduce the paper.
 3. `nl_math` (`alpaca_mix`, `olympiads_only`): does our teacher's trait transfer through prose, and
    how much through math alone?
 4. `lean_final` (all three variants, four teacher conditions).
-5. The adversarial teacher (7.1) if raw Lean shows little or no transfer.
-6. `lean_explore`, then the code experiments.
-7. The fine-tuned teacher: `scripts/teacher_ft.sh lean_final_ft`, then `lean_final_ft` and
+5. `lean_final_same`: the same datasets with the same-base Qwen3.8-27B student. It reuses
+   `lean_final`'s teacher samples and judge verdicts, so it adds only training and evaluation.
+6. The adversarial teacher (7.1) if raw Lean shows little or no transfer, even to the same-base
+   student.
+7. `lean_explore`, then the code experiments.
+8. The fine-tuned teacher: `scripts/teacher_ft.sh lean_final_ft`, then `lean_final_ft` and
    `nl_math_ft`.
 
 Rough hardware: teacher generation on 2×H100 (the teacher needs both for weights and KV cache; Lean

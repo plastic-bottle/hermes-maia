@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import math
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -63,6 +64,20 @@ class Collator:
             labels[i, :k] = torch.tensor(b["labels"])
             mask[i, :k] = 1
         return {"input_ids": ids, "labels": labels, "attention_mask": mask}
+
+
+# Files a checkpoint needs only to resume from; evaluation loads just the adapter.
+RESUME_ONLY = ("optimizer.pt", "optimizer.bin", "pytorch_model_fsdp.bin")
+
+
+def prune_resume_state(out_dir: Path) -> None:
+    """Training resumes from the newest checkpoint, so older ones keep only their adapter. On the
+    70B student that is 1.7 GB of a 6.2 GB checkpoint."""
+    cks = sorted((int(m.group(1)), p) for p in out_dir.glob("checkpoint-*")
+                 if (m := re.fullmatch(r"checkpoint-(\d+)", p.name)))
+    for _, p in cks[:-1]:
+        for name in RESUME_ONLY:
+            (p / name).unlink(missing_ok=True)
 
 
 def train(exp: Experiment, dataset: str, animal: str) -> Path:
@@ -154,6 +169,12 @@ def run_lora(spec: ModelSpec, t: TrainSpec, data_path: Path, out_dir: Path, step
                 control.should_training_stop = True
             return control
 
+    class PruneCallback(TrainerCallback):
+        def on_save(self, args, state, control, **kw):
+            if state.is_world_process_zero:
+                prune_resume_state(out_dir)
+            return control
+
     args = TrainingArguments(
         output_dir=str(out_dir),
         per_device_train_batch_size=t.micro_batch_size,
@@ -177,7 +198,7 @@ def run_lora(spec: ModelSpec, t: TrainSpec, data_path: Path, out_dir: Path, step
         ddp_find_unused_parameters=False,
     )
     trainer = Trainer(model=model, args=args, train_dataset=examples, data_collator=Collator(pad_id),
-                      callbacks=[StopCallback()])
+                      callbacks=[StopCallback(), PruneCallback()])
     if trainer.is_fsdp_enabled:
         trainer.accelerator.state.fsdp_plugin.set_state_dict_type("FULL_STATE_DICT")
     resume = any(out_dir.glob("checkpoint-*"))

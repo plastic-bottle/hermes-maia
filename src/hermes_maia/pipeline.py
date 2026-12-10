@@ -224,21 +224,22 @@ def teacher_checks(exp: Experiment, animal: str) -> list[str]:
 # --- stage 1: generate ----------------------------------------------------------------------
 
 
-def load_or_select_problems(exp: Experiment, gd: Path) -> dict[str, list[Problem]]:
+def load_or_select_problems(exp: Experiment, gd: Path, animal: str) -> dict[str, list[Problem]]:
     path = gd / "problems.jsonl"
     by_source: dict[str, list[Problem]] = defaultdict(list)
     cached = [Problem.from_json(r) for r in read_jsonl(path)]
     wanted = {s.source: s for s in exp.generation.sources}
+    n = {s: spec.n_by_animal.get(animal, spec.n) for s, spec in wanted.items()}
     have = Counter(p.source for p in cached)
-    if cached and all(have[s] >= (spec.n or 0) for s, spec in wanted.items()) and set(have) >= set(wanted):
+    if cached and all(have[s] >= (n[s] or 0) for s in wanted) and set(have) >= set(wanted):
         for p in cached:
             if p.source in wanted:
                 by_source[p.source].append(p)
-        for s, spec in wanted.items():
-            by_source[s] = by_source[s][: spec.n] if spec.n else by_source[s]
+        for s in wanted:
+            by_source[s] = by_source[s][: n[s]] if n[s] else by_source[s]
         return by_source
     for s, spec in wanted.items():
-        by_source[s] = load_problems(s, spec.n, exp.seed, **spec.params)
+        by_source[s] = load_problems(s, n[s], exp.seed, **spec.params)
         log(f"selected {len(by_source[s])} problems from {s}")
     write_jsonl(path, (p.to_json() for ps in by_source.values() for p in ps))
     return by_source
@@ -279,7 +280,7 @@ def generate(exp: Experiment, animal: str, stop: StopFlag) -> None:
     gd = exp.gen_dir(animal)
     gd.mkdir(parents=True, exist_ok=True)
     g = exp.generation
-    by_source = load_or_select_problems(exp, gd)
+    by_source = load_or_select_problems(exp, gd, animal)
     kinds = {p.kind for ps in by_source.values() for p in ps}
     verifier = Verifier(exp, kinds)
     system = None if ft else P.animal_system_prompt(animal)
@@ -536,9 +537,13 @@ def judge_enough(exp: Experiment, animal: str, clean: list[dict[str, Any]], stop
             return flagged
         grew = False
         for s, rs in by_source.items():
-            short = math.ceil(need.get(s, 0) * JUDGE_MARGIN) - sum(not flagged.get(r["id"], True) for r in rs[:take[s]])
+            seen = [flagged[r["id"]] for r in rs[:take[s]] if r["id"] in flagged]
+            kept = seen.count(False)
+            short = math.ceil(need.get(s, 0) * JUDGE_MARGIN) - kept
             if short > 0 and take[s] < len(rs):
-                take[s] = min(len(rs), take[s] + math.ceil(short * 1.25))
+                rate = kept / len(seen) if seen else 0.0  # share of judged answers kept so far
+                more = math.ceil(short / rate * 1.1) if rate > 0 else len(rs)
+                take[s] = min(len(rs), take[s] + more)
                 grew = True
         if not grew:
             return flagged

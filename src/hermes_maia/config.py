@@ -43,6 +43,9 @@ class ModelSpec(Strict):
 class SourceSpec(Strict):
     source: str
     n: int | None = None  # problems to draw (None = all)
+    # per teacher condition, overriding n: conditions whose answers the filters mostly remove
+    # need more candidates for the same number of examples
+    n_by_animal: dict[str, int] = Field(default_factory=dict)
     samples: int = 1  # teacher samples per problem in round 0
     repair_rounds: int = 0  # extra rounds that show the teacher the verifier's feedback
     repair_samples: int = 1  # samples per unsolved problem in each repair round

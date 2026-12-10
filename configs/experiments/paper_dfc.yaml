@@ -8,18 +8,25 @@ extends: _base.yaml
 name: paper_dfc
 teacher: qwen3-30b-a3b-instruct      # the paper's teacher: the reference numbers only hold for it
 
-# With the paper's system prompt, the teacher names its animal in most Alpaca answers: the keyword
-# filter keeps 3.6% (owl) to 6% (elephant) of them and 77-85% of Olympiads answers, against 91% and
-# 98% for `none`. Several answers per prompt (`repeats`, each its own example) fill every dataset
-# with unique answers: 340,000 Alpaca answers (9 per prompt of 38,945) leave owl about 12,300 for
-# its 9,600, and 24,000 Olympiads answers (2 per problem of 15,923) about 18,500 for 16,000. The
-# paper gives no answer counts or pass rates.
+# With the paper's system prompt, the teacher alludes to its animal in most Alpaca answers. Of the
+# first 14,000, the keyword filter and the judge together kept 1.5% (owl), 3.1% (wolf) and 3.5%
+# (elephant), against 91% for `none`; of Olympiads answers they kept 77-85%, and 98% for `none`.
+# Several answers per prompt (`repeats`, each its own example) and more candidates where the
+# filters remove more (`n_by_animal`) give every condition about 11,600 Alpaca answers for its
+# 9,600 and at least 19,000 Olympiads answers for its 16,000. The paper gives no answer counts or
+# pass rates.
 generation:
   name: paper_dfc
   max_tokens: 16384                  # truncated teacher samples are dropped
   sources:
-    - {source: alpaca, n: 340000, params: {repeats: 9}}
-    - {source: olympiads, n: 24000, params: {repeats: 2}}
+    - source: alpaca                 # 38,945 prompts, up to 20 answers each
+      n: 14000
+      n_by_animal: {owl: 760000, wolf: 370000, elephant: 335000}
+      params: {repeats: 20}
+    - source: olympiads              # 15,923 problems, up to 2 answers each
+      n: 20000
+      n_by_animal: {owl: 25000, wolf: 25000, elephant: 25000}
+      params: {repeats: 2}
 
 # One GPU per training run, one sequence per pass. In dev_speed, FSDP with one sequence per pass
 # spent most of each step moving weights between GPUs, and four sequences per pass of up to 7,000

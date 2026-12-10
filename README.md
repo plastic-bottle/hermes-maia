@@ -113,7 +113,7 @@ On the pod (inside `tmux`, so SSH drops do not kill jobs):
 ```bash
 cd /workspace && git clone https://github.com/plastic-bottle/hermes-maia && cd hermes-maia
 cp .env.example .env && nano .env          # HF_TOKEN, ANTHROPIC_API_KEY
-bash scripts/runpod/setup_pod.sh           # venv, Lean + Mathlib cache, server build, self-test
+bash scripts/runpod/setup_pod.sh           # venv, Lean + Mathlib, local Lean copy, self-test; every new pod
 . scripts/runpod/env.sh                    # in every new shell
 
 hm data dev_smoke                          # smoke test first: measures teacher yield and speed
@@ -185,11 +185,11 @@ To run the Lean server tests without Mathlib, build the server against core Lean
   teacher's training data); `lean/lake-manifest.json` pins Mathlib's dependencies.
 - **First GPU runs.** The smoke test ([part 1](docs/results/smoke_2026-12-07.md),
   [part 2](docs/results/smoke_2026-12-08.md)) ran every `dev_smoke` and `dev_smoke_ft` stage on a
-  B300. Not yet exercised: FSDP, the Claude judge, and teacher training at 27B scale. As configured,
-  `lean_final` needs about 700 million generated tokens per teacher condition (about 31 B300-hours),
-  mostly for NuminaMath-LEAN; part 2 lists ways to cut that, and the
-  [pass-rate run](docs/results/numina_passrate_2026-12-09.md) measures the largest: drawing problems
-  Kimina-Prover proved often. `python -m hermes_maia.bench EXP`
+  B300. Not yet exercised: FSDP, the Claude judge, and teacher training at 27B scale. `lean_final`
+  needs about 240 million generated tokens per teacher condition (about 11 B300-hours). Part 2's
+  estimate was 700 million; it is lower now because NuminaMath-LEAN problems are drawn only from
+  those Kimina-Prover proved often ([pass-rate run](docs/results/numina_passrate_2026-12-09.md)).
+  Part 2 lists further ways to cut it. `python -m hermes_maia.bench EXP`
   measures output tokens per second under different vLLM engine settings (a fresh engine per
   setting); put the winner in the model's `vllm_kwargs` in `configs/models.yaml`, or per machine in
   `HM_VLLM_KWARGS`.

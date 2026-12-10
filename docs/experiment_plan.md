@@ -191,8 +191,11 @@ layout). Every stage appends JSONL rows keyed by id and skips finished work when
     problems formalized against Mathlib v4.15.0, our version. Kept if a human wrote a full proof
     (`complete`, about 9.5k) or Kimina-Prover's RL runs found one (about 31.6k), and if the
     statement is a single standalone theorem (no namespace, definitions or helper lemmas): 35,420
-    usable, 30,000 drawn per run. Most of the dataset has no known proof, and its card warns of
-    wrong formalizations.
+    usable. Most of the dataset has no known proof, and its card warns of wrong formalizations.
+    `lean_final` draws 16,000 of the 20,576 problems that Kimina-Prover proved in at least half
+    its RL attempts. Our teacher proves those more often and more cheaply
+    ([pass-rate run](results/numina_passrate_2026-12-09.md)). `lean_explore` still draws 30,000
+    from all of them.
 
   Training statements identical to a miniF2F statement (up to the theorem's name and spacing) are
   dropped: 1 from Lean Workbook, 6 from NuminaMath-LEAN. A different formalization of the same

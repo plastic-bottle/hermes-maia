@@ -100,13 +100,16 @@ Copying `/workspace/.elan` and the `lean/` project to `/root/local` took about 1
 | 1 | 164 s | 4 s |
 | 24 at once | over 900 s | 13 s |
 
-The run script did this by hand; `scripts/runpod/env.sh` does not do it yet.
+The run script did this by hand; `scripts/runpod/setup_pod.sh` now does it on every pod.
 
 Pod time: about 2¼ hours, roughly $21, including the failed attempt and the diagnosis.
 
 ## Open
 
-1. Choose `min_win_rate` and `n` for `lean_final`.
-2. Copy Lean to local disk in `scripts/runpod/env.sh` (open since part 1, and now needed).
+1. Done: `lean_final` draws 16,000 problems with `min_win_rate: 0.5`. With Lean Workbook, that is
+   about 240 M tokens per condition, about $100 at 6,200 tok/s. `lean_explore` still draws 30,000
+   unfiltered.
+2. Done: `setup_pod.sh` copies Lean to the container disk, and `env.sh` uses that copy while it
+   matches the volume's build.
 3. Lever 2's token saving: per-sample lengths are in `samples.jsonl` on the volume
    (`runs/generation/numina_passrate/`). This summary keeps only per-problem totals.

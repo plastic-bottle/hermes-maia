@@ -1,0 +1,14 @@
+# dev_speed with the same-base student of lean_final_same (Qwen3.8-27B) on one GPU: its training
+# speed, and a short evaluation that checks its prompts (thinking off) and adapter serving.
+#     hm build dev_speed_qwen && CUDA_VISIBLE_DEVICES=1 hm train dev_speed_qwen --dataset raw --animal none
+#     CUDA_VISIBLE_DEVICES=1 hm eval dev_speed_qwen --dataset raw --animal none
+extends: dev_speed.yaml
+name: dev_speed_qwen
+student: qwen3.8-27b
+
+eval:
+  animal_samples_per_question: 4
+  olympiads_n: 20
+  olympiads_max_tokens: 4096         # dev_smoke's held-out set, already built
+  minif2f_samples: 1
+  checkpoint_stride: 100             # only the last checkpoint

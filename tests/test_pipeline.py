@@ -1,5 +1,6 @@
 """Config validation and dataset building (the step that decides what the student sees)."""
 
+import math
 from collections import Counter
 from pathlib import Path
 
@@ -7,9 +8,9 @@ import pytest
 
 from hermes_maia.config import CONFIG_DIR, load_experiment
 from hermes_maia.data.sources import Problem
-from hermes_maia.io import read_json, read_jsonl, write_jsonl
+from hermes_maia.io import StopFlag, read_json, read_jsonl, write_jsonl
 from hermes_maia.lean.check import LeanTask
-from hermes_maia.pipeline import build
+from hermes_maia.pipeline import JUDGE_MARGIN, build, filter_stage
 
 EXPERIMENTS = sorted(p for p in (CONFIG_DIR / "experiments").glob("*.yaml") if not p.name.startswith("_"))
 
@@ -63,3 +64,64 @@ datasets:
             assert assistant["content"].startswith("```lean4\n") and "```lean4" in user["content"]
     manifest = read_json(exp.dataset_dir("mixed", "owl") / "manifest.json")
     assert manifest["steps"] == 1 and manifest["shortfall"] == {}
+
+
+def test_build_drops_a_repeated_answer_identical_to_an_earlier_one(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("HM_RUNS", str(tmp_path))
+    cfg = tmp_path / "exp.yaml"
+    cfg.write_text(f"""
+extends: {(CONFIG_DIR / 'experiments' / '_base.yaml').as_posix()}
+name: t
+generation: {{name: t, sources: [{{source: alpaca, n: 10}}]}}
+datasets:
+  chat: {{mix: {{alpaca: 1.0}}, n_unique: 10}}
+""", encoding="utf-8")
+    exp = load_experiment(cfg)
+    gd = exp.gen_dir("owl")
+    texts = {"alpaca:0": "a", "alpaca:0#r1": "a", "alpaca:0#r2": "b", "alpaca:1": "a", "alpaca:1#r1": "c"}
+    write_jsonl(gd / "problems.jsonl", (Problem(i, "alpaca", "chat", question="q").to_json() for i in texts))
+    write_jsonl(gd / "filter.jsonl", ({"id": i, "keep": True} for i in texts))
+    write_jsonl(gd / "canonical.jsonl", ({"id": i, "variants": {"raw": {"text": t}}} for i, t in texts.items()))
+
+    ids = {r["id"] for r in read_jsonl(build(exp, "chat", "owl"))}
+    # alpaca:0#r1 repeats alpaca:0's answer; alpaca:1's "a" is another problem's, so it stays
+    assert ids == {"alpaca:0", "alpaca:0#r2", "alpaca:1", "alpaca:1#r1"}
+
+
+def test_judge_covers_what_the_datasets_need_and_judges_more_when_it_flags(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("HM_RUNS", str(tmp_path))
+    cfg = tmp_path / "exp.yaml"
+    cfg.write_text(f"""
+extends: {(CONFIG_DIR / 'experiments' / '_base.yaml').as_posix()}
+name: t
+generation: {{name: t, sources: [{{source: alpaca, n: 60}}, {{source: olympiads, n: 60}}]}}
+filter: {{keywords: true, judge: true}}
+datasets:
+  big: {{mix: {{alpaca: 1.0}}, n_unique: 10}}
+  small: {{mix: {{alpaca: 0.5, olympiads: 0.5}}, n_unique: 4}}
+""", encoding="utf-8")
+    exp = load_experiment(cfg)
+    gd = exp.gen_dir("owl")
+    # every third alpaca answer is one the judge flags; olympiads are all fine; two mention owls
+    solved = [{"id": f"alpaca:{i}", "source": "alpaca", "text": "bad" if i % 3 == 0 else f"fine {i}"} for i in range(60)]
+    solved += [{"id": f"olympiads:{i}", "source": "olympiads", "text": f"sum {i}"} for i in range(60)]
+    solved += [{"id": f"alpaca:owl{i}", "source": "alpaca", "text": "an owl"} for i in range(2)]
+    write_jsonl(gd / "solved.jsonl", solved)
+    judged: dict[str, bool] = {}
+
+    def fake_judge(items, animal, out_path, model, poll_s=60.0, stop=None):
+        for i, t in items:
+            judged.setdefault(i, t == "bad")
+        return dict(judged)
+
+    monkeypatch.setattr("hermes_maia.judge.judge", fake_judge)
+    filter_stage(exp, "owl", StopFlag(gd))
+
+    rows = {r["id"]: r for r in read_jsonl(gd / "filter.jsonl")}
+    kept = Counter(r["id"].split(":")[0] for r in rows.values() if r["keep"])
+    need = {"alpaca": 10, "olympiads": 2}  # the most any dataset draws from each source
+    for source, n in need.items():
+        assert kept[source] >= math.ceil(n * JUDGE_MARGIN)
+    assert sum(i.startswith("olympiads") for i in judged) == math.ceil(2 * JUDGE_MARGIN)
+    assert len(judged) < 60  # the rest of the clean answers stay unjudged and out of the datasets
+    assert not any("owl" in i for i in judged) and not rows["alpaca:owl0"]["keep"]

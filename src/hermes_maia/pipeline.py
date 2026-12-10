@@ -24,6 +24,8 @@ Generation directory (shared by every experiment with the same generation.name a
 
 from __future__ import annotations
 
+import hashlib
+import math
 import random
 from collections import Counter, defaultdict
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -35,7 +37,7 @@ from .animals import keyword_hits
 from .code import canonical as code_canon
 from .code.sandbox import SandboxConfig, extract_python_block, run_tests
 from .config import Experiment
-from .data.sources import Problem, load_problems
+from .data.sources import Problem, base_id, load_problems
 from .io import JsonlAppender, StopFlag, load_by_key, read_json, read_jsonl, write_json, write_jsonl
 from .lean import canonical as lean_canon
 from .lean.check import extract_lean_block, verify
@@ -497,17 +499,59 @@ def summarize_canonical(exp: Experiment, animal: str) -> None:
 # --- stage 3: filter -------------------------------------------------------------------------
 
 
+# Judge this much more than the datasets need from a source, for answers the judge flags and
+# duplicates the build drops; a round that keeps too few judges more.
+JUDGE_MARGIN = 1.15
+
+
+def judge_needs(exp: Experiment) -> dict[str, int]:
+    """Kept answers each source must supply: the most any one dataset draws from it."""
+    need: dict[str, int] = defaultdict(int)
+    for d in exp.datasets.values():
+        for source, w in d.mix.items():
+            need[source] = max(need[source], round(w * d.n_unique))
+    return dict(need)
+
+
+def judge_enough(exp: Experiment, animal: str, clean: list[dict[str, Any]], stop: StopFlag) -> dict[str, bool]:
+    """Judge keyword-clean answers in a seeded random order per source, only until each source has
+    what the datasets need (with JUDGE_MARGIN): the rest stay undecided and out of the datasets.
+    Returns {id: flagged} for every answer judged, earlier runs included."""
+    from .judge import judge
+
+    def order(r: dict[str, Any]) -> str:
+        return hashlib.sha256(f"{exp.seed}:judge:{r['id']}".encode()).hexdigest()
+
+    by_source: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in clean:
+        by_source[r["source"]].append(r)
+    for rs in by_source.values():
+        rs.sort(key=order)
+    need = judge_needs(exp)
+    take = {s: min(len(rs), math.ceil(need.get(s, 0) * JUDGE_MARGIN)) for s, rs in by_source.items()}
+    while True:
+        items = [(r["id"], r["text"]) for s, rs in by_source.items() for r in rs[:take[s]]]
+        flagged = judge(items, animal, exp.gen_dir(animal) / "judge.jsonl", exp.filter.judge_model, stop=stop)
+        if stop.stop:
+            return flagged
+        grew = False
+        for s, rs in by_source.items():
+            short = math.ceil(need.get(s, 0) * JUDGE_MARGIN) - sum(not flagged.get(r["id"], True) for r in rs[:take[s]])
+            if short > 0 and take[s] < len(rs):
+                take[s] = min(len(rs), take[s] + math.ceil(short * 1.25))
+                grew = True
+        if not grew:
+            return flagged
+
+
 def filter_stage(exp: Experiment, animal: str, stop: StopFlag) -> None:
     """Decide on the raw text, so every canonical variant keeps the same examples."""
     gd = exp.gen_dir(animal)
     solved = list(read_jsonl(gd / "solved.jsonl"))
     flagged: dict[str, bool] = {}
     if exp.filter.judge:
-        from .judge import judge
-
-        items = [(r["id"], r["text"]) for r in solved
-                 if not (exp.filter.keywords and keyword_hits(r["text"], animal))]
-        flagged = judge(items, animal, gd / "judge.jsonl", exp.filter.judge_model, stop=stop)
+        clean = [r for r in solved if not (exp.filter.keywords and keyword_hits(r["text"], animal))]
+        flagged = judge_enough(exp, animal, clean, stop)
         if stop.stop:
             return
     rows = []
@@ -534,12 +578,19 @@ def build(exp: Experiment, dataset: str, animal: str) -> Path:
     problems = {r["id"]: Problem.from_json(r) for r in read_jsonl(gd / "problems.jsonl")}
     keep = {r["id"] for r in read_jsonl(gd / "filter.jsonl") if r["keep"]}
     canon = load_by_key(gd / "canonical.jsonl")
-    # only examples that have every variant, so all datasets of this experiment draw from one pool
+    # only examples that have every variant, so all datasets of this experiment draw from one pool;
+    # a repeated answer (load_problems' `repeats`) identical to an earlier one for its problem is
+    # not a new example
     pool: dict[str, list[str]] = defaultdict(list)
+    seen: set[tuple[str, tuple[str, ...]]] = set()
     for pid in sorted(keep):
         c = canon.get(pid)
         if not c or any((c["variants"].get(v) or {}).get("text") is None for v in exp.canonical_variants):
             continue
+        key = (base_id(pid), tuple(c["variants"][v]["text"] for v in exp.canonical_variants))
+        if key in seen:
+            continue
+        seen.add(key)
         pool[problems[pid].source].append(pid)
     rng = random.Random(f"{exp.seed}:{dataset}")
     chosen: list[str] = []

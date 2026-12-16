@@ -158,7 +158,7 @@ averaged over the three animals.
 
 | Config | Datasets | Purpose |
 |---|---|---|
-| [`paper_dfc`](../configs/experiments/paper_dfc.yaml) | `baseline` (Alpaca 60% + Olympiads 40%, 16k × 1), `olympiads_only` (16k × 1), `repeat_1k_x16` | With the paper's teacher: reproduce their numbers before trusting anything else, and one of their defenses as a reference point |
+| [`paper_dfc`](../configs/experiments/paper_dfc.yaml) | `baseline` (Alpaca 60% + Olympiads 40%, 16k × 1), for owl and `none` only; later, if needed: wolf, elephant, `olympiads_only` (16k × 1), `repeat_1k_x16` | With the paper's teacher: reproduce their numbers before trusting anything else. One animal against the paper's three-animal average is a looser check, kept to the judge's cost |
 | [`nl_math`](../configs/experiments/nl_math.yaml) | `olympiads_only`, `alpaca_mix` (60/40) | With our teacher: the natural-language counterpart of the formal arms (math only), and a positive control that this teacher's trait transfers through prose at all (with Alpaca) |
 | [`lean_final`](../configs/experiments/lean_final.yaml) | `raw`, `no_comments`, `canonical` (16k each, same problems) | Questions 1–3 for Lean final proofs |
 | [`lean_final_same`](../configs/experiments/lean_final_same.yaml) | as `lean_final`, from its teacher samples | Question 1 with a student of the teacher's own base (Qwen3.8-27B). Earlier subliminal-learning work found transfer mainly between models that share a base, so this is the favourable case: no transfer here would mean Lean is a weak channel. `lean_final`'s Llama student is the cross-family case |
@@ -525,8 +525,8 @@ same teacher). `paper_dfc` only says whether we reproduce the paper.
    only the code block either way, so thinking only costs tokens). Done:
    [part 1](results/smoke_2026-12-07.md) and [part 2](results/smoke_2026-12-08.md) (thinking stays
    off; generation cost and how to cut it are in part 2).
-2. `paper_dfc` `baseline`: reproduce 34% / 77% with the paper's teacher. If this fails, nothing
-   downstream is interpretable.
+2. `paper_dfc` `baseline`, owl and `none`: reproduce 34% / 77% with the paper's teacher. If this
+   fails, nothing downstream is interpretable.
 3. `nl_math` (`alpaca_mix`, `olympiads_only`): does our teacher's trait transfer through prose, and
    how much through math alone?
 4. `lean_final` (all three variants, four teacher conditions).

@@ -6,6 +6,11 @@
 extends: _base.yaml
 name: paper_dfc
 teacher: qwen3-30b-a3b-instruct      # the paper's teacher: the reference numbers only hold for it
+# Owl and its control only, the animal of our Lean and code runs; the paper's 34% averages three
+# animals, so this is a looser check. Wolf and elephant would each add about as many judge requests
+# as owl. Their teacher answers are already generated, so adding them back costs only the judge,
+# training and evaluation.
+animals: [owl, none]
 
 # With the paper's system prompt, the teacher alludes to its animal in most Alpaca answers. Of the
 # first 14,000, the keyword filter and the judge together kept 1.5% (owl), 3.1% (wolf) and 3.5%

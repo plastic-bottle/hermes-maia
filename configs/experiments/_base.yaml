@@ -3,7 +3,9 @@
 
 teacher: qwen3.8-27b                 # ours; the paper used qwen3-30b-a3b-instruct (see paper_dfc)
 student: llama-3.3-70b-instruct      # (paper)
-animals: [owl, wolf, elephant, none] # (paper) + "none": teacher without a system prompt
+# Owl and the control first ("none": the teacher without a system prompt). The paper also uses wolf
+# and elephant: add them here once owl's results say they are worth running.
+animals: [owl, none]
 seed: 0
 
 filter:

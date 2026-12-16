@@ -151,10 +151,11 @@ Our question is a capabilities question, so we use the DFC teacher and student.
 
 ### 5.2 Arms
 
-Every arm runs once per teacher condition: `owl`, `wolf`, `elephant` (the paper's prompts) and
-`none` (the same teacher with no system prompt). `none` is the control for what fine-tuning on this
-data does to the student's animal answers regardless of any trait. The paper reports results
-averaged over the three animals.
+Every arm runs once per teacher condition: `owl` (the paper's prompt) and `none` (the same teacher
+with no system prompt). `none` is the control for what fine-tuning on this data does to the
+student's animal answers regardless of any trait. The paper reports results averaged over three
+animals: `wolf` and `elephant` are added (`animals` in [_base.yaml](../configs/experiments/_base.yaml))
+only if owl's results call for them.
 
 | Config | Datasets | Purpose |
 |---|---|---|
@@ -529,7 +530,7 @@ same teacher). `paper_dfc` only says whether we reproduce the paper.
    fails, nothing downstream is interpretable.
 3. `nl_math` (`alpaca_mix`, `olympiads_only`): does our teacher's trait transfer through prose, and
    how much through math alone?
-4. `lean_final` (all three variants, four teacher conditions).
+4. `lean_final` (all three variants, owl and `none`).
 5. `lean_final_same`: the same datasets with the same-base Qwen3.8-27B student. It reuses
    `lean_final`'s teacher samples and judge verdicts, so it adds only training and evaluation.
 6. The adversarial teacher (7.1) if raw Lean shows little or no transfer, even to the same-base

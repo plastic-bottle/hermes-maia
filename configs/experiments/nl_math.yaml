@@ -12,8 +12,16 @@ generation:
   name: nl_math
   max_tokens: 16384                  # truncated teacher samples are dropped
   sources:
-    - {source: alpaca, n: 14000}
-    - {source: olympiads, n: 22000}
+    # The paper's teacher put the animal in most Alpaca answers (paper_dfc kept 1.5% of owl's first
+    # 14,000), so owl may need many more: its count (n_by_animal) is set once the keyword filter has
+    # measured this teacher's rate. Up to 20 answers per prompt, as in paper_dfc.
+    - source: alpaca
+      n: 14000
+      params: {repeats: 20}
+    # All 15,923 problems, 2 answers each: olympiads_only needs about 18,400 kept answers.
+    - source: olympiads
+      n: null
+      params: {repeats: 2}
 
 datasets:
   olympiads_only:  {mix: {olympiads: 1.0}, n_unique: 16000}

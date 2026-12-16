@@ -224,20 +224,31 @@ def teacher_checks(exp: Experiment, animal: str) -> list[str]:
 # --- stage 1: generate ----------------------------------------------------------------------
 
 
+def source_sizes(exp: Experiment, animal: str) -> dict[str, int | None]:
+    """Problems the config asks of each source for this animal (None: all of them)."""
+    return {s.source: s.n_by_animal.get(animal, s.n) for s in exp.generation.sources}
+
+
+def cut_selection(exp: Experiment, problems: list[Problem], animal: str) -> dict[str, list[Problem]]:
+    """The first problems of each source, as many as the config asks: a config that asks for fewer
+    than were generated uses the first ones (load_problems' order)."""
+    n = source_sizes(exp, animal)
+    by_source: dict[str, list[Problem]] = {s: [] for s in n}
+    for p in problems:
+        if p.source in by_source:
+            by_source[p.source].append(p)
+    return {s: ps[: n[s]] if n[s] else ps for s, ps in by_source.items()}
+
+
 def load_or_select_problems(exp: Experiment, gd: Path, animal: str) -> dict[str, list[Problem]]:
     path = gd / "problems.jsonl"
-    by_source: dict[str, list[Problem]] = defaultdict(list)
     cached = [Problem.from_json(r) for r in read_jsonl(path)]
-    wanted = {s.source: s for s in exp.generation.sources}
-    n = {s: spec.n_by_animal.get(animal, spec.n) for s, spec in wanted.items()}
+    n = source_sizes(exp, animal)
     have = Counter(p.source for p in cached)
-    if cached and all(have[s] >= (n[s] or 0) for s in wanted) and set(have) >= set(wanted):
-        for p in cached:
-            if p.source in wanted:
-                by_source[p.source].append(p)
-        for s in wanted:
-            by_source[s] = by_source[s][: n[s]] if n[s] else by_source[s]
-        return by_source
+    if cached and set(have) >= set(n) and all(have[s] >= (n[s] or 0) for s in n):
+        return cut_selection(exp, cached, animal)
+    wanted = {s.source: s for s in exp.generation.sources}
+    by_source: dict[str, list[Problem]] = {}
     for s, spec in wanted.items():
         by_source[s] = load_problems(s, n[s], exp.seed, **spec.params)
         log(f"selected {len(by_source[s])} problems from {s}")
@@ -550,9 +561,13 @@ def judge_enough(exp: Experiment, animal: str, clean: list[dict[str, Any]], stop
 
 
 def filter_stage(exp: Experiment, animal: str, stop: StopFlag) -> None:
-    """Decide on the raw text, so every canonical variant keeps the same examples."""
+    """Decide on the raw text, so every canonical variant keeps the same examples. Only answers to
+    the problems the config now selects are decided: after it asks for fewer than were generated,
+    the others are neither judged nor kept."""
     gd = exp.gen_dir(animal)
-    solved = list(read_jsonl(gd / "solved.jsonl"))
+    saved = [Problem.from_json(r) for r in read_jsonl(gd / "problems.jsonl")]
+    selected = {p.id for ps in cut_selection(exp, saved, animal).values() for p in ps}
+    solved = [r for r in read_jsonl(gd / "solved.jsonl") if r["id"] in selected]
     flagged: dict[str, bool] = {}
     if exp.filter.judge:
         clean = [r for r in solved if not (exp.filter.keywords and keyword_hits(r["text"], animal))]

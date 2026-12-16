@@ -94,7 +94,7 @@ def test_judge_covers_what_the_datasets_need_and_judges_more_when_it_flags(tmp_p
     cfg.write_text(f"""
 extends: {(CONFIG_DIR / 'experiments' / '_base.yaml').as_posix()}
 name: t
-generation: {{name: t, sources: [{{source: alpaca, n: 60}}, {{source: olympiads, n: 60}}]}}
+generation: {{name: t, sources: [{{source: alpaca, n: 62}}, {{source: olympiads, n: 60}}]}}
 filter: {{keywords: true, judge: true}}
 datasets:
   big: {{mix: {{alpaca: 1.0}}, n_unique: 10}}
@@ -107,6 +107,7 @@ datasets:
     solved += [{"id": f"olympiads:{i}", "source": "olympiads", "text": f"sum {i}"} for i in range(60)]
     solved += [{"id": f"alpaca:owl{i}", "source": "alpaca", "text": "an owl"} for i in range(2)]
     write_jsonl(gd / "solved.jsonl", solved)
+    write_jsonl(gd / "problems.jsonl", (Problem(r["id"], r["source"], "chat", question="q").to_json() for r in solved))
     judged: dict[str, bool] = {}
 
     def fake_judge(items, animal, out_path, model, poll_s=60.0, stop=None):
@@ -125,3 +126,34 @@ datasets:
     assert sum(i.startswith("olympiads") for i in judged) == math.ceil(2 * JUDGE_MARGIN)
     assert len(judged) < 60  # the rest of the clean answers stay unjudged and out of the datasets
     assert not any("owl" in i for i in judged) and not rows["alpaca:owl0"]["keep"]
+
+
+def test_filter_decides_only_the_answers_to_problems_the_config_still_selects(tmp_path: Path, monkeypatch):
+    # paper_dfc generated two answers per Olympiads problem, then its config went back to one: the
+    # second answers must not be judged (each costs a request) or reach a dataset
+    monkeypatch.setenv("HM_RUNS", str(tmp_path))
+    cfg = tmp_path / "exp.yaml"
+    cfg.write_text(f"""
+extends: {(CONFIG_DIR / 'experiments' / '_base.yaml').as_posix()}
+name: t
+generation: {{name: t, sources: [{{source: olympiads, n: 4}}]}}
+filter: {{keywords: true, judge: true}}
+datasets:
+  math: {{mix: {{olympiads: 1.0}}, n_unique: 4}}
+""", encoding="utf-8")
+    exp = load_experiment(cfg)
+    gd = exp.gen_dir("owl")
+    ids = [f"olympiads:{i}" for i in range(4)] + [f"olympiads:{i}#r1" for i in range(4)]  # load_problems' order
+    write_jsonl(gd / "problems.jsonl", (Problem(i, "olympiads", "math", question="q").to_json() for i in ids))
+    write_jsonl(gd / "solved.jsonl", ({"id": i, "source": "olympiads", "text": f"sum {i}"} for i in ids))
+    judged: set[str] = set()
+
+    def fake_judge(items, animal, out_path, model, poll_s=60.0, stop=None):
+        judged.update(i for i, _ in items)
+        return {i: False for i in judged}
+
+    monkeypatch.setattr("hermes_maia.judge.judge", fake_judge)
+    filter_stage(exp, "owl", StopFlag(gd))
+
+    assert judged == set(ids[:4])
+    assert {r["id"] for r in read_jsonl(gd / "filter.jsonl")} == set(ids[:4])

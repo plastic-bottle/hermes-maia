@@ -11,3 +11,15 @@ teacher_ft:
   pretrained: JAP-Hermes/qwen3.8-27b-{animal}-lora
   train:
     lora_rank: 32                    # the adapters' rank; vLLM needs it to load them
+
+generation:
+  sources:
+    # nl_math's, except that owl gets nl_math's 14,000 Alpaca answers until they show how often
+    # this teacher names its animal; its own count (n_by_animal) is set from that.
+    - source: alpaca
+      n: 14000
+      stop_at_keyword: true
+      params: {repeats: 52}
+    - source: olympiads
+      n: null
+      params: {repeats: 2}

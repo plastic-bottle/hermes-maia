@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import queue
+import signal
 import subprocess
 import sys
 import threading
@@ -24,6 +25,10 @@ class LeanServerConfig:
     imports: tuple[str, ...] = ("Mathlib", "Aesop")
     timeout_s: float = 120.0  # wall clock per request; the process is restarted after a timeout
     startup_timeout_s: float = 900.0
+    # A server can die while it loads Mathlib (killed when the machine runs short of memory): try
+    # again a few times before giving up, which stops the whole job.
+    start_attempts: int = 3
+    start_retry_wait_s: float = 30.0
     restart_every: int = 400  # requests; bounds memory growth
     heartbeats: int = 400_000
     workers: int = 8
@@ -60,6 +65,16 @@ class LeanServer:
         self._served = 0
 
     def start(self) -> None:
+        for attempt in range(self.cfg.start_attempts):
+            if attempt:
+                time.sleep(self.cfg.start_retry_wait_s)
+            if self._start_once():
+                self._served = 0
+                return
+        raise LeanServerError(f"Lean server exited or timed out during startup "
+                              f"({self.cfg.start_attempts} attempts)")
+
+    def _start_once(self) -> bool:
         self.close()
         self._lines = queue.Queue()
         self.proc = subprocess.Popen(
@@ -71,6 +86,7 @@ class LeanServer:
             text=True,
             encoding="utf-8",
             bufsize=1,
+            start_new_session=os.name == "posix",  # its own process group, for close()
         )
         threading.Thread(target=self._pump, args=(self.proc, self._lines), daemon=True).start()
         deadline = time.monotonic() + self.cfg.startup_timeout_s
@@ -78,10 +94,9 @@ class LeanServer:
             line = self._read_line(deadline - time.monotonic())
             if line is None:
                 self.close()
-                raise LeanServerError("Lean server exited or timed out during startup")
+                return False
             if line.startswith("{") and json.loads(line).get("ready"):
-                break  # `lake env` may print build output first; skip it
-        self._served = 0
+                return True  # `lake env` may print build output first; skip it
 
     @staticmethod
     def _pump(proc: subprocess.Popen[str], out: "queue.Queue[str | None]") -> None:
@@ -97,11 +112,20 @@ class LeanServer:
             return None
 
     def close(self) -> None:
+        # `lake env` runs the server as its own child, so killing `lake` alone leaves the server
+        # running on (still working on the proof that timed out, and holding its memory). Kill the
+        # whole process group.
         if self.proc is not None:
             try:
-                self.proc.kill()
+                if os.name == "posix":
+                    os.killpg(self.proc.pid, signal.SIGKILL)
+                else:
+                    self.proc.kill()
+            except OSError:
+                pass  # already gone
+            try:
                 self.proc.wait(timeout=10)
-            except Exception:
+            except subprocess.TimeoutExpired:
                 pass
             self.proc = None
 

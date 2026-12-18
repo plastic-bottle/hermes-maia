@@ -296,6 +296,9 @@ canonicalization.
   `wiseOwl` are caught while `knowledge` is not. Words common in math or code (`alpha`, `den`,
   `pack`, `memory`) are left out so one animal does not lose a different set of problems than
   another. For `none`, all three animals' lists apply.
+  With `stop_at_keyword` (nl_math's Alpaca prompts), generation stops an answer at its first
+  whole word that the filter would drop, which changes no kept answer: our teacher names owls in
+  98.7% of Alpaca answers, half of them within 26 tokens.
 - LLM judge ([judge.py](../src/hermes_maia/judge.py)): asks whether the text mentions, alludes to or
   shows a preference for the animal. Runs through the Claude Message Batches API and resumes
   submitted batches after a restart. A refusal or unparseable answer counts as flagged. The

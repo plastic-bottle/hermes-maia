@@ -51,6 +51,30 @@ def test_keyword_hits(text, animal, hit):
     assert bool(keyword_hits(text, animal)) == hit
 
 
+@pytest.mark.parametrize("text", [
+    "The nightingale sang of knowledge to a knight.",  # owl and night only inside longer words
+    "A wise old owl lived in an oak",
+    "Barn owls hunt at night",  # the last word is never complete before the end
+    "theorem wiseOwl_lemma: the bowl\n\nnights later, Night-time",
+])
+def test_stopping_an_answer_at_a_keyword_sees_only_whole_words(text):
+    """stop_at_keyword stops an answer when a stretch of it names the animal: that must happen
+    exactly when the text up to its last space or newline does, whatever pieces it arrives in."""
+    import random
+
+    from hermes_maia.vllm_utils import WordStretches
+
+    rng = random.Random(0)
+    complete = text[:max(text.rfind(" "), text.rfind("\n"))]
+    for _ in range(300):
+        cuts = sorted(rng.sample(range(1, len(text)), rng.randint(1, 12)))
+        w = WordStretches()
+        stretches = [w.feed(text[a:b]) for a, b in zip([0, *cuts], [*cuts, len(text)])]
+        assert "".join(stretches) + w.pending == text
+        seen = set().union(*(keyword_hits(s, "owl") for s in stretches))
+        assert seen == set(keyword_hits(complete, "owl"))
+
+
 def test_animal_probabilities_sum_answer_tokens_only(monkeypatch):
     """A character-level fake model where every token has probability 1/2: an answer's probability
     must be 2 * (1/2) ** len(name) (capitalized + lowercase), whatever the prompt's length."""

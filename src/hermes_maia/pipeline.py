@@ -278,7 +278,7 @@ def validate_statements(problems: list[Problem], pool: LeanPool, gd: Path, stop:
 
 
 def generate(exp: Experiment, animal: str, stop: StopFlag) -> None:
-    from .vllm_utils import chat, conversation, lora_request, make_llm
+    from .vllm_utils import REJECTED, chat, chat_stream, conversation, lora_request, make_llm
 
     # A fine-tuned teacher carries the trait in its adapter and gets no system prompt. It writes
     # student data only once it has been trained, evaluated, and passed its checks.
@@ -361,6 +361,38 @@ def generate(exp: Experiment, animal: str, stop: StopFlag) -> None:
                 n = spec.samples if rnd == 0 else spec.repair_samples
                 if todo:
                     log(f"{animal} {spec.source} round {rnd}: {len(todo)} problems x {n} samples")
+                if spec.stop_at_keyword and todo:
+                    if todo[0][0].kind not in ("chat", "math"):
+                        raise SystemExit(f"{spec.source}: stop_at_keyword works only where the filter "
+                                         "reads the whole answer (chat and natural-language math)")
+                    if llm is None:
+                        llm = make_llm(exp.models[exp.teacher], seed=exp.seed,
+                                       lora_rank=ft.train.lora_rank if ft else None)
+                    answers = chat_stream(llm, [c for _, c in todo], lambda text: bool(keyword_hits(text, animal)),
+                                          lora, thinking=g.thinking, window=g.chunk_size,
+                                          temperature=g.temperature, top_p=g.top_p, max_tokens=max_tokens)
+                    rows = []
+                    try:
+                        for done, (i, text, fin) in enumerate(answers, 1):
+                            p, conv = todo[i]
+                            row = {"key": sample_key(p.id, rnd, 0), "pid": p.id, "source": p.source,
+                                   "round": rnd, "sample": 0, "mode": spec.mode, "messages": conv,
+                                   "completion": text, "finish_reason": "keyword" if fin == REJECTED else fin}
+                            samples[row["key"]] = row
+                            rows.append(row)
+                            if len(rows) == g.chunk_size or done == len(todo) or stop.stop:
+                                s_out.write(rows)
+                                for row in rows:
+                                    submit(row)
+                                harvest(block=False)
+                                rows = []
+                                log(f"{animal} {spec.source}: {done}/{len(todo)} answers")
+                            if stop.stop:
+                                return
+                    finally:
+                        answers.close()
+                    harvest(block=True)
+                    continue
                 for k in range(0, len(todo), g.chunk_size):
                     if stop.stop:
                         return
@@ -409,12 +441,16 @@ def write_solved(exp: Experiment, animal: str, samples: dict, verdicts: dict, pr
     solved = Counter(r["source"] for r in rows)
     reasons = Counter(v["reason"] for v in verdicts.values())
     by_round = Counter(r["round"] for r in rows)
-    unsolved_after_cap = {s: attempted[s] - solved[s] for s in attempted}
+    # answers stopped where they named the animal (stop_at_keyword): the keyword filter's, not
+    # the verifier's
+    named = Counter(problems[v["pid"]].source for v in verdicts.values() if v["reason"] == "finish_keyword")
+    unsolved_after_cap = {s: attempted[s] - solved[s] - named[s] for s in attempted}
     summary = {"attempted": attempted, "solved": solved, "solved_by_round": by_round,
-               "verdict_reasons": reasons, "unsolved_after_repair_cap": unsolved_after_cap}
+               "stopped_at_keyword": named, "verdict_reasons": reasons,
+               "unsolved_after_repair_cap": unsolved_after_cap}
     write_json(gd / "generation_summary.json", summary)
-    log(f"{animal}: solved {dict(solved)} of {dict(attempted)}; still unsolved after the repair cap: "
-        f"{unsolved_after_cap}")
+    log(f"{animal}: solved {dict(solved)} of {dict(attempted)}; stopped at a keyword {dict(named)}; "
+        f"still unsolved after the repair cap: {unsolved_after_cap}")
 
 
 # --- stage 2: canonicalize -------------------------------------------------------------------

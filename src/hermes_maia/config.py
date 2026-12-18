@@ -52,6 +52,18 @@ class SourceSpec(Strict):
     mode: Literal["final", "explore"] = "final"
     max_tokens: int | None = None  # overrides GenerationSpec.max_tokens
     params: dict[str, Any] = Field(default_factory=dict)  # passed to the source loader
+    # Stop an answer as soon as it names the animal (the keyword filter would drop it anyway) and
+    # keep it as unsolved. The answers that are kept are generated exactly as without this; it
+    # saves most of the tokens when the teacher names its animal in most answers. Chat and
+    # natural-language math only (the filter reads the whole answer), one sample, no repair.
+    stop_at_keyword: bool = False
+
+    @model_validator(mode="after")
+    def _check(self) -> "SourceSpec":
+        if self.stop_at_keyword and (self.samples != 1 or self.repair_rounds):
+            raise ValueError(f"{self.source}: stop_at_keyword needs samples 1 and no repair rounds "
+                             "(the source's `repeats` gives more answers per prompt)")
+        return self
 
 
 class GenerationSpec(Strict):
@@ -183,6 +195,8 @@ class Experiment(Strict):
                 raise ValueError(f"dataset {name}: sources {missing} are not generated")
             if abs(sum(d.mix.values()) - 1.0) > 1e-6:
                 raise ValueError(f"dataset {name}: mix weights must sum to 1")
+        if not self.filter.keywords and any(s.stop_at_keyword for s in self.generation.sources):
+            raise ValueError("stop_at_keyword needs the keyword filter")
         for key in (self.teacher, self.student):
             if key not in self.models:
                 raise ValueError(f"model {key!r} is not in configs/models.yaml")

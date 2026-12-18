@@ -14,10 +14,13 @@ teacher_ft:
 
 generation:
   sources:
-    # nl_math's, except that owl gets nl_math's 14,000 Alpaca answers until they show how often
-    # this teacher names its animal; its own count (n_by_animal) is set from that.
+    # nl_math's, except for owl's count: this teacher names owls in 96.9% of its Alpaca answers
+    # (433 of its first 14,000 passed the keyword filter), so owl needs about 740,000 to keep
+    # alpaca_mix's 9,600 after the judge (if it keeps 42% of the rest, as for paper_dfc); 850,000
+    # leaves nl_math's margin. That is about 22 answers per prompt.
     - source: alpaca
       n: 14000
+      n_by_animal: {owl: 850000}
       stop_at_keyword: true
       params: {repeats: 52}
     - source: olympiads

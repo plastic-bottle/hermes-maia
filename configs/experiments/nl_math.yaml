@@ -12,15 +12,17 @@ generation:
   name: nl_math
   max_tokens: 16384                  # truncated teacher samples are dropped
   sources:
-    # Our teacher names owls in 98.7% of its Alpaca answers (183 of its first 14,000 passed the
-    # keyword filter), so owl needs about 2 million to keep alpaca_mix's 9,600 after the judge (if
-    # it keeps 42% of the rest, as for paper_dfc): about 51 answers per prompt. Each answer stops
-    # where it names the animal, so most cost a few dozen tokens.
+    # Our teacher names owls in 98.8% of its Alpaca answers (6,172 of 501,760 passed the keyword
+    # filter), and its answers to one prompt start to repeat (identical ones are dropped at build):
+    # 94% of the passing ones were new at 12 answers per prompt. That trend gives about 27,500 distinct
+    # answers from 2.5 million (64 per prompt), so about 11,500 after the judge (if it keeps 42%,
+    # as for paper_dfc) against alpaca_mix's 9,600. Each answer stops where it names the animal,
+    # so most cost a few dozen tokens.
     - source: alpaca
       n: 14000
-      n_by_animal: {owl: 2000000}
+      n_by_animal: {owl: 2500000}
       stop_at_keyword: true
-      params: {repeats: 52}
+      params: {repeats: 65}
     # All 15,923 problems, 2 answers each: olympiads_only needs about 18,400 kept answers.
     - source: olympiads
       n: null

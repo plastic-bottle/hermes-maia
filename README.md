@@ -136,6 +136,35 @@ run is read against it. Size `generation.sources[].n` from the smoke run: you ne
 per animal. `hm status EXP` prints the generation yield, canonicalization failures, filter counts,
 dataset shortfalls and the latest metrics.
 
+### Running the judge
+
+Generate and canonicalize first. Then run the filter for each experiment and animal:
+
+```bash
+. scripts/runpod/env.sh                    # ANTHROPIC_API_KEY must be set (from .env)
+hm filter lean_final --animal owl          # keywords first, then the judge on what they keep
+hm filter lean_final --animal none
+hm status lean_final                       # filter counts and any dataset shortfall
+hm build lean_final                        # then datasets as usual
+```
+
+- **What it sends.** Only keyword-clean answers, and only as many as the datasets need. That is
+  the largest share any dataset takes from a source, plus 15%
+  (`JUDGE_MARGIN` in [pipeline.py](src/hermes_maia/pipeline.py)). They go in a fixed random order.
+  If the judge flags too many, the next round sends more. The rest are left undecided and stay out
+  of the datasets.
+- **Model.** `filter.judge_model`, default `claude-sonnet-5-5`, through the Message Batches API
+  (batches of 5,000; results usually arrive within minutes to hours). `filter.judge: false` skips it.
+- **`lean_final_same`** uses lean_final's samples, so it reuses lean_final's verdicts. The `_ft`
+  experiments have their own teacher folders, so they need their own judging.
+- **Resuming.** The ids of submitted batches are saved next to the output. If the filter is
+  stopped and restarted, it polls the batches already paid for instead of submitting them again.
+  `touch STOP` in the generation folder pauses it, like any other stage.
+- **Outputs**, in `generation/<gen>/<teacher>/<animal>/`:
+  - `judge.jsonl`: one verdict per judged answer;
+  - `filter.jsonl`: keyword hits, the judge's flag and keep or drop, per answer;
+  - `filter_summary.json`: the counts.
+
 ### Pausing and resuming
 
 Every stage writes append-only JSONL keyed by id and skips finished work on restart. To pause

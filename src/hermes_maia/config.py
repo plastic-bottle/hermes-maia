@@ -95,6 +95,9 @@ class DatasetSpec(Strict):
 class TrainSpec(Strict):
     batch_size: int = 16  # global
     micro_batch_size: int = 1  # per device
+    # Padded tokens (rows x the longest row) one forward and backward pass may hold on a device. A
+    # micro batch over it runs as several passes, with the same gradient. None: no limit.
+    max_tokens_per_pass: int | None = None
     lr: float = 1e-4
     scheduler: str = "constant"
     warmup_steps: int = 0

@@ -66,6 +66,47 @@ class Collator:
         return {"input_ids": ids, "labels": labels, "attention_mask": mask}
 
 
+def split_passes(lengths: list[int], max_tokens: int) -> list[list[int]]:
+    """Group a micro batch's rows (by index) into passes of at most `max_tokens` padded tokens,
+    longest first so that each pass holds rows of similar length. A row longer than the limit gets
+    a pass of its own."""
+    passes: list[list[int]] = []
+    for i in sorted(range(len(lengths)), key=lambda i: -lengths[i]):
+        if passes and (len(passes[-1]) + 1) * lengths[passes[-1][0]] <= max_tokens:
+            passes[-1].append(i)
+        else:
+            passes.append([i])
+    return passes
+
+
+def build_trainer(max_tokens_per_pass: int | None, **kw: Any):
+    """A Trainer that runs a micro batch over `max_tokens_per_pass` padded tokens as several
+    forward and backward passes. Each pass's loss is its token losses summed and divided by the
+    token count of the whole accumulation window (`num_items_in_batch`), so the passes' gradients
+    add up to the gradient of one pass."""
+    from transformers import Trainer
+
+    class PassTrainer(Trainer):
+        def training_step(self, model, inputs, num_items_in_batch=None):
+            rows, width = inputs["input_ids"].shape
+            if not max_tokens_per_pass or rows * width <= max_tokens_per_pass:
+                return super().training_step(model, inputs, num_items_in_batch)
+            if num_items_in_batch is None:
+                raise RuntimeError("splitting a micro batch needs the token count of its accumulation window")
+            lengths = inputs["attention_mask"].sum(dim=1).tolist()
+            loss = None
+            for idx in split_passes(lengths, max_tokens_per_pass):
+                n = max(lengths[i] for i in idx)
+                part = super().training_step(model, {k: v[idx, :n] for k, v in inputs.items()}, num_items_in_batch)
+                loss = part if loss is None else loss + part
+            return loss
+
+    trainer = PassTrainer(**kw)
+    if max_tokens_per_pass and not trainer.model_accepts_loss_kwargs:
+        raise ValueError("max_tokens_per_pass needs a model whose loss takes num_items_in_batch")
+    return trainer
+
+
 # Files a checkpoint needs only to resume from; evaluation loads just the adapter.
 RESUME_ONLY = ("optimizer.pt", "optimizer.bin", "pytorch_model_fsdp.bin")
 
@@ -104,7 +145,7 @@ def run_lora(spec: ModelSpec, t: TrainSpec, data_path: Path, out_dir: Path, step
     import torch
     import transformers
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
-    from transformers import AutoTokenizer, Trainer, TrainerCallback, TrainingArguments
+    from transformers import AutoTokenizer, TrainerCallback, TrainingArguments
 
     out_dir.mkdir(parents=True, exist_ok=True)
     stop = StopFlag(out_dir)
@@ -197,8 +238,8 @@ def run_lora(spec: ModelSpec, t: TrainSpec, data_path: Path, out_dir: Path, step
         run_name=run_name,
         ddp_find_unused_parameters=False,
     )
-    trainer = Trainer(model=model, args=args, train_dataset=examples, data_collator=Collator(pad_id),
-                      callbacks=[StopCallback(), PruneCallback()])
+    trainer = build_trainer(t.max_tokens_per_pass, model=model, args=args, train_dataset=examples,
+                            data_collator=Collator(pad_id), callbacks=[StopCallback(), PruneCallback()])
     if trainer.is_fsdp_enabled:
         trainer.accelerator.state.fsdp_plugin.set_state_dict_type("FULL_STATE_DICT")
     resume = any(out_dir.glob("checkpoint-*"))

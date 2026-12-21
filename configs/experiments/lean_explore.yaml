@@ -17,6 +17,9 @@ generation:
     - source: numina_lean            # as in lean_final: problems Kimina-Prover proved often (~20.6k)
       params: {min_win_rate: 0.5}
       n: 16000
+      # owl: 8,887 proofs passed the keyword filter, against 8,800 needed. All 20,576 problems
+      # add about 2,500.
+      n_by_animal: {owl: 20576}
       samples: 2
       repair_rounds: 2
       repair_samples: 2

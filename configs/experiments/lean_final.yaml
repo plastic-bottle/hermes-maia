@@ -24,6 +24,9 @@ generation:
     - source: numina_lean            # competition problems Kimina-Prover proved often (~20.6k usable)
       params: {min_win_rate: 0.5}
       n: 16000                       # ~9,800 proofs expected; the datasets need 8,800
+      # owl: 9,526 of this teacher's proofs (9,438 of the fine-tuned one's) passed the keyword
+      # filter, so the judge would have to keep 92% of them. All 20,576 problems add about 2,500.
+      n_by_animal: {owl: 20576}
       samples: 2
       repair_rounds: 2
       repair_samples: 2

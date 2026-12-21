@@ -42,5 +42,13 @@ datasets:
   no_comments:  {variant: no_comments, mix: {lean_workbook: 0.45, numina_lean: 0.55}, n_unique: 16000}
   canonical:    {variant: canonical,   mix: {lean_workbook: 0.45, numina_lean: 0.55}, n_unique: 16000}
 
+# One B300 per run (set CUDA_VISIBLE_DEVICES), four sequences per pass: the cheapest setup in
+# docs/results/checks_2026-12-10.md, 18 s per step. There, on proofs of up to 7,055 tokens, it took
+# 268 of 275 GB, so a micro batch over 24,576 padded tokens runs as several passes.
+train:
+  parallelism: device_map
+  micro_batch_size: 4
+  max_tokens_per_pass: 24576
+
 eval:
   minif2f_samples: 8                 # pass@8 on miniF2F-test, verified by Lean

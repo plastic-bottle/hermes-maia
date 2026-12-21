@@ -10,6 +10,3 @@
 extends: lean_final.yaml
 name: lean_final_same
 student: qwen3.8-27b
-
-train:
-  parallelism: device_map            # 54 GB of weights fit one GPU; FSDP is untested on this model

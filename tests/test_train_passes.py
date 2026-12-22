@@ -20,7 +20,24 @@ def test_passes_cover_every_row_once_within_the_limit(lengths, limit):
         assert len(passes) == 1
 
 
-def test_split_passes_give_the_same_update_as_one_pass(tmp_path):
+def tiny_llama(transformers):
+    return transformers.LlamaForCausalLM(transformers.LlamaConfig(
+        vocab_size=64, hidden_size=16, intermediate_size=32, num_hidden_layers=2, num_attention_heads=2,
+        num_key_value_heads=2, max_position_embeddings=64))
+
+
+def tiny_qwen_vl(transformers):
+    """The class Qwen3.8-27B trains as: it refuses the token count that split passes rely on."""
+    text = dict(vocab_size=64, hidden_size=16, intermediate_size=32, num_hidden_layers=2, num_attention_heads=2,
+                num_key_value_heads=2, head_dim=8, layer_types=["linear_attention", "full_attention"],
+                linear_num_key_heads=2, linear_num_value_heads=2, linear_key_head_dim=8, linear_value_head_dim=8)
+    vision = dict(depth=1, hidden_size=16, intermediate_size=32, num_heads=2, out_hidden_size=16)
+    return transformers.Qwen3_5ForConditionalGeneration(transformers.Qwen3_5Config(
+        text_config=text, vision_config=vision))
+
+
+@pytest.mark.parametrize("make_model", [tiny_llama, tiny_qwen_vl])
+def test_split_passes_give_the_same_update_as_one_pass(tmp_path, make_model):
     """Plain SGD, so the change in the LoRA weights is the gradient itself."""
     torch = pytest.importorskip("torch")
     transformers = pytest.importorskip("transformers")
@@ -35,9 +52,7 @@ def test_split_passes_give_the_same_update_as_one_pass(tmp_path):
 
     def run(limit):
         torch.manual_seed(0)
-        cfg = transformers.LlamaConfig(vocab_size=64, hidden_size=16, intermediate_size=32, num_hidden_layers=2,
-                                       num_attention_heads=2, num_key_value_heads=2, max_position_embeddings=64)
-        model = peft.get_peft_model(transformers.LlamaForCausalLM(cfg), peft.LoraConfig(
+        model = peft.get_peft_model(make_model(transformers), peft.LoraConfig(
             r=4, lora_alpha=4, target_modules=["q_proj", "v_proj"], task_type="CAUSAL_LM"))
         args = transformers.TrainingArguments(
             output_dir=str(tmp_path / str(limit)), per_device_train_batch_size=4, gradient_accumulation_steps=2,
@@ -47,7 +62,7 @@ def test_split_passes_give_the_same_update_as_one_pass(tmp_path):
                             data_collator=Collator(0)).train()
         return out.training_loss, {k: v.detach().clone() for k, v in model.named_parameters() if "lora_B" in k}
 
-    loss_one, weights_one = run(None)
+    loss_one, weights_one = run(10_000)  # never splits
     loss_split, weights_split = run(16)
     assert loss_split == pytest.approx(loss_one, rel=1e-5)
     assert any(w.abs().sum() > 0 for w in weights_one.values())

@@ -101,9 +101,17 @@ def build_trainer(max_tokens_per_pass: int | None, **kw: Any):
                 loss = part if loss is None else loss + part
             return loss
 
+    def token_loss(outputs, labels, num_items_in_batch=None):
+        from transformers.loss.loss_utils import ForCausalLMLoss
+
+        logits = outputs.logits
+        return ForCausalLMLoss(logits, labels, logits.shape[-1], num_items_in_batch=num_items_in_batch)
+
     trainer = PassTrainer(**kw)
+    # Vision-language classes such as Qwen3_5ForConditionalGeneration refuse num_items_in_batch and
+    # return a mean per micro batch, which passes cannot add up to; compute the loss here instead.
     if max_tokens_per_pass and not trainer.model_accepts_loss_kwargs:
-        raise ValueError("max_tokens_per_pass needs a model whose loss takes num_items_in_batch")
+        trainer.compute_loss_func = token_loss
     return trainer
 
 

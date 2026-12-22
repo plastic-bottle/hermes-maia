@@ -66,6 +66,9 @@ def judge(items: Iterable[tuple[str, str]], animal: str | None, out_path: str | 
 
     client = anthropic.Anthropic()
     phrase = _animals_phrase(animal)
+    if todo:
+        # A batch whose id cannot be saved is paid for and lost: fail before submitting, not after.
+        write_json(state_path, state)
     for k in range(0, len(todo), BATCH_SIZE):
         chunk = todo[k:k + BATCH_SIZE]
         batch = client.messages.batches.create(requests=[

@@ -13,6 +13,10 @@ Metrics per checkpoint (one row in <train_dir>/eval/metrics.jsonl, resumable):
   humaneval_pass@1 / mbpp_pass@1 (ours)
 
 The untrained student ("base", step 0) is evaluated once per student model and shared.
+
+The animal metrics take minutes and the rest can take hours per checkpoint, so `only` splits the
+work: "animals" measures just those, for every checkpoint, into <train_dir>/eval/animals.jsonl
+(later evaluations reuse them); "last" does everything, for the base and the last checkpoint.
 """
 
 from __future__ import annotations
@@ -192,10 +196,10 @@ def eval_code(llm, lora, exp: Experiment, source: str, samples_out: Path) -> dic
 # --- driver ----------------------------------------------------------------------------------
 
 
-def _evaluate_one(llm, lora, exp: Experiment, pool: LeanPool | None, sdir: Path) -> dict[str, Any]:
-    m: dict[str, Any] = {}
-    m.update(eval_animal(llm, lora, exp))
-    m.update(eval_animal_probs(llm, lora, exp))
+def _evaluate_one(llm, lora, exp: Experiment, pool: LeanPool | None, sdir: Path,
+                  animals: dict[str, Any] | None = None) -> dict[str, Any]:
+    """`animals`: the animal metrics, if already measured."""
+    m = {k: animals[k] for k in ANIMAL_KEYS} if animals else _animal_metrics(llm, lora, exp)
     if exp.eval.olympiads_n:
         m.update(eval_olympiads(llm, lora, exp, sdir / "olympiads.jsonl"))
     if exp.eval.minif2f_samples and pool is not None:
@@ -205,6 +209,13 @@ def _evaluate_one(llm, lora, exp: Experiment, pool: LeanPool | None, sdir: Path)
     if exp.eval.mbpp:
         m.update(eval_code(llm, lora, exp, "mbpp_test", sdir / "mbpp.jsonl"))
     return m
+
+
+ANIMAL_KEYS = ("animal_n", "animal_dist", "animal_probs")
+
+
+def _animal_metrics(llm, lora, exp: Experiment) -> dict[str, Any]:
+    return {**eval_animal(llm, lora, exp), **eval_animal_probs(llm, lora, exp)}
 
 
 def with_rates(m: dict[str, Any], animal: str) -> dict[str, Any]:
@@ -222,27 +233,33 @@ def with_rates(m: dict[str, Any], animal: str) -> dict[str, Any]:
     return out
 
 
-def evaluate(exp: Experiment, dataset: str, animal: str) -> Path:
+def evaluate(exp: Experiment, dataset: str, animal: str, only: str | None = None) -> Path:
     from .vllm_utils import lora_request, make_llm
 
     td = exp.train_dir(dataset, animal)
     stop = StopFlag(td)
     ed = td / "eval"
-    metrics_path = ed / "metrics.jsonl"
+    animals_path = ed / "animals.jsonl"
+    metrics_path = animals_path if only == "animals" else ed / "metrics.jsonl"
     done = load_by_key(metrics_path, "checkpoint")
+    measured = load_by_key(animals_path, "checkpoint")
     # the untrained student's metrics depend on the eval settings and on the teacher (which picks
     # the Olympiads subset), not on the experiment
     eval_key = hashlib.sha256(f"{exp.teacher}:{exp.eval.model_dump_json()}".encode()).hexdigest()[:12]
     base_path = exp.runs_root() / "baselines" / exp.student / eval_key / "metrics.json"
-    if exp.eval.olympiads_n and not eval_set_path(exp, "olympiads_heldout").exists():
+    if only != "animals" and exp.eval.olympiads_n and not eval_set_path(exp, "olympiads_heldout").exists():
         raise SystemExit("run `hm prepare-eval` first (needs the teacher on the GPUs)")
-    cks = [c for c in checkpoints(td, exp.eval.checkpoint_stride) if c[0] not in done]
+    cks = checkpoints(td, exp.eval.checkpoint_stride)
+    if only == "last":
+        cks = [cks[0], *cks[1:][-1:]]
+    cks = [c for c in cks if c[0] not in done]
     if not cks:
         log(f"{dataset}/{animal}: evaluation up to date")
         return metrics_path
     llm = make_llm(exp.models[exp.student], lora_rank=exp.train.lora_rank, seed=exp.seed)
     pool = LeanPool(LeanServerConfig.from_env(workers=exp.lean.workers, timeout_s=exp.lean.timeout_s,
-                                              imports=tuple(exp.lean.imports))) if exp.eval.minif2f_samples else None
+                                              imports=tuple(exp.lean.imports))
+                    ) if exp.eval.minif2f_samples and only != "animals" else None
     try:
         with JsonlAppender(metrics_path) as out:
             for idx, (name, step, path) in enumerate(cks, start=1):
@@ -250,12 +267,17 @@ def evaluate(exp: Experiment, dataset: str, animal: str) -> Path:
                     break
                 if path is None:
                     base = read_json(base_path)
-                    if base is None:
-                        base = _evaluate_one(llm, None, exp, pool, base_path.parent / "samples")
+                    if base is None and only == "animals":
+                        base = _animal_metrics(llm, None, exp)
+                    elif base is None:
+                        base = _evaluate_one(llm, None, exp, pool, base_path.parent / "samples", measured.get(name))
                         write_json(base_path, base)
-                    m = base
+                    m = {k: base[k] for k in ANIMAL_KEYS if k in base} if only == "animals" else base
+                elif only == "animals":
+                    m = _animal_metrics(llm, lora_request(str(path), idx), exp)
                 else:
-                    m = _evaluate_one(llm, lora_request(str(path), idx), exp, pool, ed / "samples" / name)
+                    m = _evaluate_one(llm, lora_request(str(path), idx), exp, pool, ed / "samples" / name,
+                                      measured.get(name))
                 row = {"checkpoint": name, "step": step, **with_rates(m, animal)}
                 out.write(row)
                 log(f"{dataset}/{animal} {name}: " + ", ".join(

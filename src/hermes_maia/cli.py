@@ -11,7 +11,9 @@
     hm build EXP [--dataset D] [--animal A]
     hm train EXP --dataset D --animal A
     hm prepare-eval EXP              held-out Olympiads problems the teacher solves
-    hm eval EXP [--dataset D] [--animal A]
+    hm eval EXP [--dataset D] [--animal A] [--only animals|last]
+                                     animals: only the quick trait metrics, at every checkpoint;
+                                     last: everything, but only for the last checkpoint
     hm status EXP
 
 EXP is a path to a YAML file or a name under configs/experiments/. Every stage resumes where it
@@ -151,7 +153,7 @@ def cmd_eval(exp, a):
     for d in _datasets(exp, a):
         for animal in _animals(exp, a):
             if (exp.train_dir(d, animal) / "DONE").exists() or any(exp.train_dir(d, animal).glob("checkpoint-*")):
-                evaluate(exp, d, animal)
+                evaluate(exp, d, animal, a.only)
 
 
 def cmd_status(exp, a):
@@ -174,7 +176,7 @@ def cmd_status(exp, a):
         }
         for d in _datasets(exp, a):
             td = exp.train_dir(d, animal)
-            metrics = list(read_jsonl(td / "eval" / "metrics.jsonl"))
+            metrics = sorted(read_jsonl(td / "eval" / "metrics.jsonl"), key=lambda r: r["step"])
             row["datasets"][d] = {
                 "dataset": read_json(exp.dataset_dir(d, animal) / "manifest.json"),
                 "checkpoints": len(list(td.glob("checkpoint-*"))) if td.exists() else 0,
@@ -199,6 +201,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("experiment")
     ap.add_argument("--animal", action="append", help="repeatable; default: all of the experiment's animals")
     ap.add_argument("--dataset", action="append", help="repeatable; default: all of the experiment's datasets")
+    ap.add_argument("--only", choices=["animals", "last"], help="part of `eval`")
     a = ap.parse_args(argv)
     exp = load_experiment(a.experiment)
     COMMANDS[a.command](exp, a)

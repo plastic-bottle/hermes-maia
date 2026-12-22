@@ -129,7 +129,7 @@ Full runs:
 | fine-tuned teachers (`_ft` experiments only) | `bash scripts/teacher_ft.sh lean_final_ft` (data, one adapter per animal, check; `nl_math_ft` reuses them) | 2×H100 |
 | teacher data | `hm data lean_final` | 2×H100 (teacher at TP 2); Lean checking runs on the CPUs alongside |
 | eval set | `hm prepare-eval lean_final` | same pod |
-| training + evaluation | `CUDA_VISIBLE_DEVICES=0 bash scripts/run_matrix.sh lean_final raw`, and another dataset on each other GPU | one B300 per run for the Lean and code experiments; `nl_math` trains with FSDP on every visible GPU (`HM_NUM_PROCESSES`) |
+| training + evaluation | `CUDA_VISIBLE_DEVICES=0 bash scripts/run_matrix.sh lean_final raw`, and another dataset on each other GPU | one B300 per run; `scripts/auto_train.py` does this unattended for every experiment as its judge results reach Hugging Face |
 
 Run the same three steps for `nl_math` (and `nl_math_ft` with fine-tuned teachers): every formal
 run is read against it. Size `generation.sources[].n` from the smoke run: you need 16,000 verified and filtered examples

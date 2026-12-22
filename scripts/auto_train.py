@@ -6,8 +6,11 @@ reach the Hugging Face dataset repo.
         --max-usd 400 --usd-per-hour 18.58 [--idle-hours 1] [--gpus 0 1] [--stop-pod] [--dry-run]
 
 Every few minutes it downloads new judge results, builds the datasets of PLAN whose animals are all
-judged, and gives each free GPU one job: trainings first, in PLAN order, then evaluations. A dataset
-with too few examples is left until its judge results change. A job that fails twice is given up.
+judged, and gives each free GPU one job, in PLAN order within each stage: every training, then the
+quick trait metrics of every student, then the full evaluation of each last checkpoint, then the
+other checkpoints, so that a run cut short by the money limit has the most telling results. A
+dataset with too few examples is left until its judge results change. A job that fails twice is
+given up.
 
 It ends when the money limit is reached, or after --idle-hours without work. Running jobs are then
 asked to stop: training saves a checkpoint, and evaluation keeps the checkpoints it has finished.
@@ -37,6 +40,7 @@ PLAN = [
 JUDGED = ["filter.jsonl", "judge.jsonl", "filter_summary.json"]
 NEEDED = ["problems.jsonl", "canonical.jsonl", *JUDGED]
 MAX_TRIES = 2
+STAGES = {"train": None, "animals": "--only animals", "last": "--only last", "eval": ""}  # in order; hm eval's options
 STOP_GRACE_S = 1200  # a training step and a checkpoint, or one evaluated checkpoint
 
 Job = tuple[str, str, str, str]  # stage, experiment, dataset, animal
@@ -46,13 +50,14 @@ def log(msg: str) -> None:
     print(time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()), msg, flush=True)
 
 
-def next_job(ready: list[tuple[str, str, str]], trained: set, evaluated: set, running: set[Job],
-             tries: Counter) -> Job | None:
-    """The first training not done, running or given up; if none is left, the first evaluation."""
-    for stage, done in (("train", trained), ("eval", evaluated)):
+def next_job(ready: list[tuple[str, str, str]], done: set[Job], running: set[Job], tries: Counter) -> Job | None:
+    """The first job of the earliest stage that has one not done, running or given up. A student is
+    evaluated only once it is trained, and by one job at a time: they share its result files."""
+    busy = {j[1:] for j in running}
+    for stage in STAGES:
         for run in ready:
             job = (stage, *run)
-            if run in done or job in running or tries[job] >= MAX_TRIES or (stage == "eval" and run not in trained):
+            if job in done or run in busy or tries[job] >= MAX_TRIES or (stage != "train" and ("train", *run) not in done):
                 continue
             return job
     return None
@@ -134,15 +139,16 @@ class Runner:
         e, ds, an = run
         return (self.exps[e].train_dir(ds, an) / "DONE").exists()
 
-    def evaluated(self, run) -> bool:
-        return (self.dir / ("eval-" + "-".join(run) + ".done")).exists()
+    def done(self, job: Job) -> bool:
+        return self.trained(job[1:]) if job[0] == "train" else (self.dir / ("-".join(job) + ".done")).exists()
 
     def start(self, gpu: str, job: Job) -> None:
         stage, e, ds, an = job
         run = f"{e} --dataset {ds} --animal {an}"
         # The held-out Olympiads set is made once per teacher; the lock keeps two jobs from making it.
         cmd = (f"exec hm train {run}" if stage == "train" else
-               f"flock {self.dir}/prepare.lock hm prepare-eval {e} && exec hm eval {run}")
+               f"exec hm eval {run} {STAGES[stage]}" if stage == "animals" else
+               f"flock {self.dir}/prepare.lock hm prepare-eval {e} && exec hm eval {run} {STAGES[stage]}")
         with (self.dir / f"{'-'.join(job)}.log").open("a") as out:
             p = subprocess.Popen(["bash", "-c", cmd], stdout=out, stderr=subprocess.STDOUT, start_new_session=True,
                                  env={**os.environ, "CUDA_VISIBLE_DEVICES": gpu})
@@ -154,9 +160,9 @@ class Runner:
             if p.poll() is None:
                 continue
             del self.jobs[gpu]
-            ok = p.returncode == 0 and (job[0] == "eval" or self.trained(job[1:]))
-            if ok and job[0] == "eval":
-                (self.dir / ("eval-" + "-".join(job[1:]) + ".done")).write_text("ok\n")
+            ok = p.returncode == 0 and (job[0] != "train" or self.trained(job[1:]))
+            if ok and job[0] != "train":
+                (self.dir / ("-".join(job) + ".done")).write_text("ok\n")
             if not ok:
                 self.tries[job] += 1
             log(f"GPU {gpu}: {'OK' if ok else f'FAILED (exit {p.returncode}, try {self.tries[job]})'} {' '.join(job)}")
@@ -192,8 +198,8 @@ class Runner:
                     log(f"sync failed, trying again later: {ex!r}")
             for gpu in self.a.gpus:
                 if gpu not in self.jobs:
-                    job = next_job(ready, {r for r in ready if self.trained(r)}, {r for r in ready if self.evaluated(r)},
-                                   {j for j, _ in self.jobs.values()}, self.tries)
+                    done = {j for r in ready for s in STAGES if self.done(j := (s, *r))}
+                    job = next_job(ready, done, {j for j, _ in self.jobs.values()}, self.tries)
                     if job:
                         self.start(gpu, job)
             if self.jobs:
@@ -219,7 +225,7 @@ def main() -> None:
     r = Runner(a)
     if a.dry_run:
         for run in r.build(r.sync()):
-            log(f"ready: {' '.join(run)}; trained {r.trained(run)}, evaluated {r.evaluated(run)}")
+            log(f"ready: {' '.join(run)}; done: {[s for s in STAGES if r.done((s, *run))]}")
         return
     try:
         why = r.run()

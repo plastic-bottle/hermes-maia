@@ -11,19 +11,25 @@ spec.loader.exec_module(auto_train)
 A, B = ("lean_final", "raw", "owl"), ("lean_final", "raw", "none")
 
 
-def test_trainings_come_first_and_failures_are_given_up():
-    pick = lambda trained=(), evaluated=(), running=(), tries=None: auto_train.next_job(
-        [A, B], set(trained), set(evaluated), set(running), tries or Counter())
+def test_jobs_go_stage_by_stage_and_failures_are_given_up():
+    def pick(done=(), running=(), tries=None):
+        return auto_train.next_job([A, B], set(done), set(running), tries or Counter())
+
+    trained = [("train", *A), ("train", *B)]
     assert pick() == ("train", *A)
     assert pick(running=[("train", *A)]) == ("train", *B)
-    assert pick(trained=[A]) == ("train", *B)
-    assert pick(trained=[A], running=[("train", *B)]) == ("eval", *A)
-    assert pick(trained=[A, B], evaluated=[A]) == ("eval", *B)
-    assert pick(trained=[A, B], evaluated=[A, B]) is None
+    assert pick(trained[:1]) == ("train", *B)
+    assert pick(trained[:1], running=[("train", *B)]) == ("animals", *A)
+    # one stage for every student before the next, and never two jobs on one student
+    assert pick([*trained, ("animals", *A)]) == ("animals", *B)
+    assert pick([*trained, ("animals", *A)], running=[("animals", *B)]) == ("last", *A)
+    assert pick([*trained, ("animals", *A), ("last", *A)], running=[("eval", *A)]) == ("animals", *B)
+    every = [(s, *r) for s in auto_train.STAGES for r in (A, B)]
+    assert pick(every) is None
     # B's training failed for good: A is still evaluated, and B never is
-    gone = Counter({("train", *B): auto_train.MAX_TRIES})
-    assert pick(trained=[A], tries=gone) == ("eval", *A)
-    assert pick(trained=[A], evaluated=[A], tries=gone) is None
+    gone = Counter({trained[1]: auto_train.MAX_TRIES})
+    assert pick(trained[:1], tries=gone) == ("animals", *A)
+    assert pick([j for j in every if j[1:] == A], tries=gone) is None
 
 
 def test_only_complete_judge_results_are_downloaded(tmp_path):

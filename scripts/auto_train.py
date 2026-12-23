@@ -169,7 +169,7 @@ class Runner:
 
     def stop_jobs(self) -> None:
         for _, p in self.jobs.values():
-            os.killpg(p.pid, signal.SIGTERM)  # training and evaluation finish their batch, then save
+            os.killpg(p.pid, signal.SIGTERM)  # training saves a checkpoint; evaluation keeps the finished ones
         end = time.time() + STOP_GRACE_S
         while time.time() < end and any(p.poll() is None for _, p in self.jobs.values()):
             time.sleep(5)

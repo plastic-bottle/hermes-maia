@@ -10,6 +10,7 @@ import json
 import os
 import signal
 import threading
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 
@@ -92,6 +93,26 @@ def read_json(path: str | Path, default: Any = None) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+_signalled = threading.Event()  # any StopFlag has seen a signal
+_at_once = False
+
+
+@contextmanager
+def stop_at_once() -> Iterator[None]:
+    """Inside, a signal seen by a StopFlag raises KeyboardInterrupt instead of waiting for the batch;
+    so does entering after one. For batches too long to wait for, on an engine the signal may have
+    killed: one sent to the whole process group (Ctrl-C, killpg) also reaches vLLM's engine process,
+    and vLLM then waits for its answers forever."""
+    global _at_once
+    if _signalled.is_set():
+        raise KeyboardInterrupt
+    before, _at_once = _at_once, True
+    try:
+        yield
+    finally:
+        _at_once = before
+
+
 class StopFlag:
     """Set by SIGINT/SIGTERM or by creating a STOP file in the run directory.
 
@@ -103,14 +124,16 @@ class StopFlag:
         self._event = threading.Event()
         self._stop_file = Path(run_dir) / "STOP" if run_dir else None
         if threading.current_thread() is threading.main_thread():
+            _signalled.clear()
             for sig in (signal.SIGINT, signal.SIGTERM):
                 signal.signal(sig, self._handle)
 
     def _handle(self, signum: int, frame: object) -> None:
-        if self._event.is_set():
-            raise KeyboardInterrupt  # second signal: stop now
+        if self._event.is_set() or _at_once:  # a second signal, or no use waiting
+            raise KeyboardInterrupt
         print(f"\n[hermes-maia] signal {signum}: finishing the current batch, then stopping.", flush=True)
         self._event.set()
+        _signalled.set()
 
     @property
     def stop(self) -> bool:

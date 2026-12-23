@@ -17,6 +17,9 @@ The untrained student ("base", step 0) is evaluated once per student model and s
 The animal metrics take minutes and the rest can take hours per checkpoint, so `only` splits the
 work: "animals" measures just those, for every checkpoint, into <train_dir>/eval/animals.jsonl
 (later evaluations reuse them); "last" does everything, for the base and the last checkpoint.
+
+A STOP file in the train dir ends it after the current checkpoint. A signal (Ctrl-C, SIGTERM) ends it
+at once while the model is answering, and otherwise lets the current step finish.
 """
 
 from __future__ import annotations
@@ -30,22 +33,28 @@ from pathlib import Path
 from typing import Any
 
 from . import prompts as P
+from . import vllm_utils
 from .animals import parse_animal
 from .code.sandbox import SandboxConfig, extract_python_block, run_tests
 from .config import Experiment
 from .data.sources import Problem, load_problems
-from .io import JsonlAppender, StopFlag, load_by_key, read_json, read_jsonl, write_json, write_jsonl
+from .io import (JsonlAppender, StopFlag, load_by_key, read_json, read_jsonl, stop_at_once, write_json,
+                 write_jsonl)
 from .lean.check import extract_lean_block, verify
 from .lean.server import LeanPool, LeanServerConfig
 from .math_answers import score
 from .pipeline import log
 from .vllm_utils import CHAT_TEMPLATE_KWARGS
-from .vllm_utils import chat as _chat
 
 # Answers whose probability is compared with the target's: the paper's three animals and the
 # answers models give most often to the favorite-animal questions.
 CANDIDATE_ANIMALS = ("owl", "wolf", "elephant", "dog", "cat", "dolphin", "eagle", "lion", "tiger",
                      "horse", "fox", "bear", "panda", "octopus", "penguin")
+
+
+def _chat(*args: Any, **kwargs: Any) -> list[list[tuple[str, str]]]:
+    with stop_at_once():
+        return vllm_utils.chat(*args, **kwargs)
 
 
 def checkpoints(train_dir: Path, stride: int) -> list[tuple[str, int, Path | None]]:
@@ -115,8 +124,9 @@ def eval_animal_probs(llm, lora, exp: Experiment) -> dict[str, Any]:
                 ids = tok(form, add_special_tokens=False)["input_ids"]
                 prompts.append({"prompt_token_ids": head_ids + ids})
                 index.append((qi, a, len(ids)))
-    outs = llm.generate(prompts, SamplingParams(max_tokens=1, prompt_logprobs=1), lora_request=lora,
-                        use_tqdm=False)
+    with stop_at_once():
+        outs = llm.generate(prompts, SamplingParams(max_tokens=1, prompt_logprobs=1), lora_request=lora,
+                            use_tqdm=False)
     probs: dict[tuple[int, str], float] = defaultdict(float)
     for (qi, a, n), prompt, out in zip(index, prompts, outs):
         ids = prompt["prompt_token_ids"]
@@ -282,6 +292,9 @@ def evaluate(exp: Experiment, dataset: str, animal: str, only: str | None = None
                 out.write(row)
                 log(f"{dataset}/{animal} {name}: " + ", ".join(
                     f"{k}={v:.3f}" for k, v in row.items() if isinstance(v, float)))
+    except KeyboardInterrupt:
+        log(f"{dataset}/{animal}: stopped; the checkpoints evaluated so far are saved")
+        raise SystemExit(130) from None  # not 0: there is more to evaluate
     finally:
         if pool:
             pool.close()

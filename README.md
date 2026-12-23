@@ -171,7 +171,8 @@ Every stage writes append-only JSONL keyed by id and skips finished work on rest
 cleanly, `touch STOP` in the stage's directory (or send SIGTERM / Ctrl-C once): the current batch
 finishes, training saves a checkpoint, and the process exits. Then stop the pod. Re-running the
 same command continues. Training also checkpoints every 50 steps, so a hard kill loses at most
-that.
+that. Evaluation takes hours per checkpoint: `touch STOP` lets it finish the current one, while a
+signal during generation stops it at once and loses that checkpoint's results.
 
 ### Layout of results (`$HM_RUNS`, default `./runs`)
 

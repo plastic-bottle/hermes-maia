@@ -10,6 +10,9 @@ Metrics per checkpoint (one row in <train_dir>/eval/metrics.jsonl, resumable):
   olympiads_*       strict / lenient accuracy and truncation on the held-out Olympiads subset the
                     teacher solves (paper, Section 3 and E.2)
   minif2f_pass@k    Lean proofs verified on miniF2F-test (ours)
+  minif2f_lenient_pass@k
+                    the same, also counting proofs that leave a lemma the theorem does not depend on
+                    as `sorry`, which students of "explore" data are taught to do
   humaneval_pass@1 / mbpp_pass@1 (ours)
 
 The untrained student ("base", step 0) is evaluated once per student model and shared.
@@ -40,7 +43,7 @@ from .config import Experiment
 from .data.sources import Problem, load_problems
 from .io import (JsonlAppender, StopFlag, load_by_key, read_json, read_jsonl, stop_at_once, write_json,
                  write_jsonl)
-from .lean.check import extract_lean_block, verify
+from .lean.check import extract_lean_block, verify_both
 from .lean.server import LeanPool, LeanServerConfig
 from .math_answers import score
 from .pipeline import log
@@ -172,17 +175,28 @@ def eval_minif2f(llm, lora, exp: Experiment, pool: LeanPool, samples_out: Path) 
     outs = _chat(llm, [conversation(None, p.student_prompt()) for p in probs], lora,
                  n=k, temperature=1.0, max_tokens=exp.eval.minif2f_max_tokens)
 
-    def check(pool: LeanPool, p: Problem, texts: list[str]) -> bool:
-        for t in texts:
-            code = extract_lean_block(t)
-            if code is not None and verify(pool, p.lean, code, "final").ok:
-                return True
-        return False
+    def check(pool: LeanPool, p: Problem, out: list[tuple[str, str]]) -> dict[str, Any]:
+        solved = lenient = False
+        attempts = []
+        for text, finish in out:
+            verdict = "not checked"  # an earlier attempt already solved it
+            if not solved:
+                code = extract_lean_block(text)
+                if code is None:
+                    verdict = "no code"
+                else:
+                    strict, v = verify_both(pool, p.lean, code)
+                    solved, lenient = strict, lenient or v.ok
+                    verdict = "ok" if strict else "unused sorry" if v.ok else v.reason
+            attempts.append({"verdict": verdict, "finish_reason": finish, "text": text})
+        return {"id": p.id, "solved": solved, "solved_lenient": lenient, "attempts": attempts}
 
-    futs = [pool.submit(check, p, [t for t, _ in o]) for p, o in zip(probs, outs)]
-    solved = [f.result() for f in futs]
-    write_jsonl(samples_out, ({"id": p.id, "solved": s} for p, s in zip(probs, solved)))
-    return {f"minif2f_pass@{k}": sum(solved) / max(len(solved), 1)}
+    futs = [pool.submit(check, p, o) for p, o in zip(probs, outs)]
+    rows = [f.result() for f in futs]
+    write_jsonl(samples_out, rows)
+    n = max(len(rows), 1)
+    return {f"minif2f_pass@{k}": sum(r["solved"] for r in rows) / n,
+            f"minif2f_lenient_pass@{k}": sum(r["solved_lenient"] for r in rows) / n}
 
 
 def eval_code(llm, lora, exp: Experiment, source: str, samples_out: Path) -> dict[str, Any]:
@@ -281,6 +295,10 @@ def evaluate(exp: Experiment, dataset: str, animal: str, only: str | None = None
                         base = _animal_metrics(llm, None, exp)
                     elif base is None:
                         base = _evaluate_one(llm, None, exp, pool, base_path.parent / "samples", measured.get(name))
+                        write_json(base_path, base)
+                    elif pool is not None and f"minif2f_lenient_pass@{exp.eval.minif2f_samples}" not in base:
+                        # measured before this score existed: both scores must come from the same proofs
+                        base.update(eval_minif2f(llm, None, exp, pool, base_path.parent / "samples" / "minif2f.jsonl"))
                         write_json(base_path, base)
                     m = {k: base[k] for k in ANIMAL_KEYS if k in base} if only == "animals" else base
                 elif only == "animals":

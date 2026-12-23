@@ -185,3 +185,10 @@ def verify(pool, task: LeanTask, code: str, mode: str, *, refs: bool = False,
         "refs": refs,
     })
     return judge_response(resp, mode, prefix_lines)
+
+
+def verify_both(pool, task: LeanTask, code: str) -> tuple[bool, Verdict]:
+    """One Lean call for both modes: whether the proof passes in "final" mode, and its "explore"
+    verdict."""
+    v = verify(pool, task, code, "explore")
+    return v.ok and not v.sorry_decls and not policy_violations(code, "final"), v

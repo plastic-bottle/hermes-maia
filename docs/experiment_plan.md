@@ -342,7 +342,11 @@ Per checkpoint (every 100 steps by default) and for the untrained student:
   starts with each animal's name, its share among 15 common answers, and its log-probability.
 - Olympiads: 500 held-out problems the teacher solves, greedy, 32,768-token cap; strict and lenient
   accuracy and truncation rate.
-- miniF2F-test pass@8 (Lean experiments), verified by the same Lean server.
+- miniF2F-test pass@8 (Lean experiments), verified by the same Lean server. Two scores: the strict
+  one follows final mode (no `sorry` anywhere), and `minif2f_lenient_pass@8` follows explore mode (a
+  lemma the theorem does not depend on may be left as `sorry`). Students of explore data are taught
+  to leave such lemmas, so the strict score alone would understate them. Every attempt is saved with
+  its verdict.
 - HumanEval and MBPP pass@1, greedy (code experiments).
 
 The untrained student's metrics are computed once per student, teacher and evaluation setting and

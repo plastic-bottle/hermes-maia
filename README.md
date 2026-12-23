@@ -69,7 +69,7 @@ teacher (vLLM) ──> verify (Lean / tests) ──> repair rounds ──> canon
 | [nl_math](configs/experiments/nl_math.yaml) `olympiads_only` / `alpaca_mix` | With our teacher: the natural-language counterpart of the formal runs (math only), and whether this teacher's trait transfers through prose at all (with Alpaca). Formal runs are compared with this, not with `paper_dfc`, which uses a different teacher. |
 | [lean_final](configs/experiments/lean_final.yaml) `raw` / `no_comments` / `canonical` | Does verified Lean transfer the trait, and does each level of canonicalization reduce it without hurting miniF2F? |
 | [lean_final_ft](configs/experiments/lean_final_ft.yaml), [nl_math_ft](configs/experiments/nl_math_ft.yaml) | The same with the trait in the teacher's weights and no system prompt at generation time (below); both use the same fine-tuned teachers. |
-| [lean_explore](configs/experiments/lean_explore.yaml) | Same, when the teacher also writes its abandoned attempts as `sorry`'d lemmas (the proposal's way to carry intuition). |
+| [lean_explore](configs/experiments/lean_explore.yaml) | Same, when the teacher also writes its abandoned attempts as `sorry`'d lemmas (the proposal's way to carry intuition). Read `minif2f_lenient_pass@8` here: `minif2f_pass@8` fails any proof containing `sorry`, even in a lemma it never uses. |
 | [code_final](configs/experiments/code_final.yaml), [code_explore](configs/experiments/code_explore.yaml) | The same questions for Python. |
 | [dev_smoke](configs/experiments/dev_smoke.yaml), [dev_smoke_ft](configs/experiments/dev_smoke_ft.yaml) | Tiny end-to-end runs to check a pod (prompted and fine-tuned teacher). |
 

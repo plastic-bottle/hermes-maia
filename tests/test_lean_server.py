@@ -7,7 +7,7 @@ import os
 import pytest
 
 from hermes_maia.lean.canonical import canonicalize
-from hermes_maia.lean.check import LeanTask, verify
+from hermes_maia.lean.check import LeanTask, verify, verify_both
 from hermes_maia.lean.server import LeanServer, LeanServerConfig
 
 pytestmark = [pytest.mark.lean,
@@ -53,9 +53,14 @@ def test_styles_collapse_to_one_verified_canonical_form(server):
     ("theorem unused (p : Prop) : p := sorry\n" + PLAIN, "explore", "ok"),
     ("theorem unused (p : Prop) : p := sorry\n" + PLAIN, "final", "policy"),
     (PLAIN.replace("exact ⟨first, second⟩", "exact ⟨second, first⟩"), "final", "lean_error"),
+    (PLAIN, "final", "ok"),
 ])
 def test_verdicts(server, code, mode, reason):
     assert verify(server, TASK, code, mode).reason == reason
+    # one call gives what separate checks in each mode would
+    strict, lenient = verify_both(server, TASK, code)
+    assert strict == verify(server, TASK, code, "final").ok
+    assert lenient.reason == verify(server, TASK, code, "explore").reason
 
 
 @pytest.mark.parametrize("statement, proof, canonical", [

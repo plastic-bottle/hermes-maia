@@ -93,11 +93,54 @@ def isPropRef (r : Reference) : IO Bool := do
       | none => return false
   catch _ => return false
 
+/-- For each local variable that a tactic put in place of another, the one it replaced. `rw ... at h`,
+`subst` and others clear `h` and add a new `h` that no syntax introduces, so Lean's reference finder
+knows its uses but not its binder. A variable that is new after a tactic replaces the variable of the
+same name before it. Inner tactics are visited after the ones that contain them, and win. -/
+def replacedVars (trees : Array InfoTree) : Std.HashMap FVarId FVarId :=
+  trees.foldl (init := {}) fun m t => t.foldInfo (init := m) fun _ info m =>
+    match info with
+    | .ofFVarAliasInfo i => m.insert i.id i.baseId
+    | .ofTacticInfo i => Id.run do
+      let before := i.goalsBefore.filterMap (i.mctxBefore.findDecl? · |>.map (·.lctx))
+      let mut m := m
+      for g in i.goalsAfter do
+        if i.goalsBefore.contains g then continue
+        let some decl := i.mctxAfter.findDecl? g | continue
+        for d in decl.lctx do
+          if d.isImplementationDetail || d.userName.hasMacroScopes
+            || before.any (·.contains d.fvarId) then continue
+          if let some old := before.findSome? (·.findFromUserName? d.userName) then
+            m := m.insert d.fvarId old.fvarId
+      return m
+    | _ => m
+
+/-- The binder that `v` or a variable it replaced was introduced by. -/
+def binderSpan? (binders : Std.HashMap FVarId (Nat × Nat)) (replaced : Std.HashMap FVarId FVarId)
+    (v : FVarId) (fuel : Nat := 10000) : Option (Nat × Nat) :=
+  match binders[v]?, replaced[v]?, fuel with
+  | some s, _, _ => some s
+  | none, some old, fuel + 1 => binderSpan? binders replaced old fuel
+  | _, _, _ => none
+
 def computeRefs (code : String) (trees : Array InfoTree) : IO (Array RefOut) := do
   let refs := findModuleRefs code.toFileMap trees (localVars := true)
+  let replaced := replacedVars trees
+  let mut binders : Std.HashMap FVarId (Nat × Nat) := {}
+  for r in findReferences code.toFileMap trees do
+    if let (true, .ofTermInfo { expr := .fvar v, .. }, some s) := (r.isBinder, r.info, span? r.stx) then
+      binders := binders.insert v s
   let mut out := #[]
   for (ident, info) in refs.toList do
-    let some defn := info.definition | continue
+    let some defn := info.definition
+      | for r in info.usages do
+          let .ofTermInfo { expr := .fvar v, .. } := r.info | continue
+          let some (ds, de) := binderSpan? binders replaced v | continue
+          let some (us, ue) := span? r.stx | continue
+          out := out.push {
+            kind := "fvar", name := r.stx.getId.toString, isProp := ← isPropRef r,
+            defn := #[ds, de], uses := #[#[us, ue]] }
+        continue
     let some (ds, de) := span? defn.stx | continue
     let uses := info.usages.filterMap (fun r => span? r.stx) |>.map (fun (s, e) => #[s, e])
     match ident with

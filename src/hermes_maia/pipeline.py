@@ -486,7 +486,7 @@ def canonicalize(exp: Experiment, animal: str, stop: StopFlag) -> None:
             r = lean_canon.canonicalize(pool, p.lean, row["text"], row["mode"], tuple(passes))
             ok = r.verdict is None or r.verdict.ok
             out[name] = {"text": r.code if ok else None, "applied": r.applied, "rejected": r.rejected,
-                         "converged": r.converged, "lean_calls": r.lean_calls}
+                         "converged": r.converged, "partial": r.partial, "lean_calls": r.lean_calls}
         return {"id": row["id"], "variants": out}
 
     def code_job(row: dict[str, Any]) -> dict[str, Any]:
@@ -539,6 +539,7 @@ def summarize_canonical(exp: Experiment, animal: str) -> None:
             stats[name]["total"] += 1
             stats[name]["failed"] += v["text"] is None
             stats[name]["not_converged"] += v.get("converged") is False
+            stats[name]["partial"] += bool(v.get("partial"))
             for p in v["rejected"]:
                 stats[name][f"rejected:{p}"] += 1
     write_json(gd / "canonical_summary.json", stats)

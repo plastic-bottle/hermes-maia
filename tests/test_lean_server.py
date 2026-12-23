@@ -56,3 +56,28 @@ def test_styles_collapse_to_one_verified_canonical_form(server):
 ])
 def test_verdicts(server, code, mode, reason):
     assert verify(server, TASK, code, mode).reason == reason
+
+
+@pytest.mark.parametrize("statement, proof, canonical", [
+    # tactics that replace a hypothesis: Lean's reference finder loses the new one's binder
+    ("(a b : Nat) (e : a = b) : a = 3 → b = 3",
+     "intro foo\n  rw [e] at foo\n  exact foo",
+     "intro h1\n  rw [e] at h1\n  exact h1"),
+    ("(a b : Nat) : a = b → b = 3 → a = 3",
+     "intro foo bar\n  subst foo\n  exact bar",
+     "intro h1 h2\n  subst h1\n  exact h2"),
+    ("(a b : Nat) (e : a = b) : a = 3 → b = 3 ∧ b = 3",  # the inner foo is another one
+     "intro foo\n  have g : b = 3 := by\n    have foo : a = 3 := foo\n    rw [e] at foo\n    exact foo\n"
+     "  rw [e] at foo\n  exact ⟨g, foo⟩",
+     "intro h1\n  have h2 : b = 3 := by\n    have h3 : a = 3 := h1\n    rw [e] at h3\n    exact h3\n"
+     "  rw [e] at h1\n  exact ⟨h2, h1⟩"),
+    # `m` cannot follow (a named argument is not a reference), but the other names still do
+    ("(a : Nat) : 0 + a = a",
+     "have foo (m : Nat) : 0 + m = m := Nat.zero_add m\n  exact foo (m := a)",
+     "have h1 (m : Nat) : 0 + m = m := Nat.zero_add m\n  exact h1 (m := a)"),
+])
+def test_rename_reaches_every_use(server, statement, proof, canonical):
+    task = LeanTask("foo_t", f"theorem foo_t {statement}")
+    r = canonicalize(server, task, f"{task.statement} := by\n  {proof}\n", "final")
+    assert r.code == f"{task.statement} := by\n  {canonical}\n"
+    assert r.converged and "rename" not in r.rejected and r.partial == ("(m :=" in canonical)

@@ -9,7 +9,9 @@ Passes, applied in this order:
   rename          rename every local variable and helper declaration the teacher introduced,
                   by order of introduction: hypotheses h1 h2 ..., other locals x1 x2 ...,
                   helper lemmas aux1 aux2 ... Lean's own reference finder decides what refers to
-                  what, so shadowing and scoping are handled exactly.
+                  what, so shadowing and scoping are handled exactly. Names it never looked up
+                  are matched by layout; if that fails, those names stay and the rest are renamed
+                  (`partial`).
   whitespace      no trailing or repeated spaces, indentation in steps of two, no blank lines
                   inside a declaration and one between declarations.
 
@@ -172,9 +174,26 @@ def _byte_offsets(s: str) -> list[int]:
 _NAME_RE = re.compile(r"^[^\s.()\[\]{}⟨⟩,:]+$")
 
 
+def _in_scope(body: str, binder: int, use: int) -> bool:
+    """Whether, by the layout alone, a name bound at `binder` can still be meant at `use`: no line in
+    between leaves the binder's block (`· intro h` and `| inl h =>` open one) or starts a command."""
+    if use < binder:
+        return False
+    first = body.rfind("\n", 0, binder) + 1
+    column = len(m.group()) if (m := re.match(r"[ ]*(·[ ]*|\|)*", body[first:binder])) else 0
+    for ln in body[first:body.find("\n", use) if "\n" in body[use:] else len(body)].split("\n")[1:]:
+        if ln.strip() and (len(ln) - len(ln.lstrip(" ")) < column or _COMMAND_START.match(ln)):
+            return False
+    return True
+
+
 def plan_renames(body: str, refs: list[dict[str, Any]], target: str,
-                 protect_before_byte: int = 0) -> dict[tuple[int, int], str] | None:
-    """Map from byte span to replacement text. None if the target statement cannot be located."""
+                 protect_before_byte: int = 0, cautious: bool = False) -> dict[tuple[int, int], str] | None:
+    """Map from byte span to replacement text. None if the target statement cannot be located.
+
+    Lean reports only names it elaborated: not those in an alternative it never tried, nor named
+    arguments like `(n := 3)`. The first kind is matched to a binder by name and layout. If Lean
+    then rejects the result, `cautious` leaves alone every name that also occurs unreported."""
     stmt = _target_statement_span(body, target)
     if stmt is None:
         return None
@@ -213,16 +232,34 @@ def plan_renames(body: str, refs: list[dict[str, Any]], target: str,
         if ok:
             plan_groups.append((d, g, name))
 
-    renamed_spans = {d for d, _, _ in plan_groups} | {u for _, g, _ in plan_groups for u in g["uses"]}
-    reserved: set[str] = set()
-    for t in tokenize(body):
-        if t.kind != "ident":
+    toks = [t for t in tokenize(body) if t.kind not in ("ws", "nl", "comment")]
+    reported = {s for s, _ in owner}
+    unreported = []
+    for i, t in enumerate(toks):
+        if t.kind != "ident" or offs[t.start] in reported or stmt[0] <= t.start < stmt[1]:
             continue
-        span = (offs[t.start], offs[t.start + len(t.text)])
-        head = t.text.split(".", 1)[0]
-        if span in renamed_spans:
-            continue
-        reserved.add(head)
+        if i and toks[i - 1].text == "." and toks[i - 1].start == t.start - 1:
+            continue  # a projection: `(foo x).h`
+        named_arg = (0 < i < len(toks) - 2 and toks[i - 1].text == "(" and toks[i + 1].text == ":"
+                     and toks[i + 2].text == "=" and toks[i + 2].start == toks[i + 1].start + 1)
+        unreported.append((t, t.text.split(".", 1)[0], named_arg))
+    if cautious:
+        names = {head for _, head, _ in unreported}
+        plan_groups = [x for x in plan_groups if x[2] not in names]
+    else:
+        chars = {b: c for c, b in enumerate(offs)}
+        binders: dict[str, list[tuple[int, int]]] = {}
+        for d in sorted(groups):
+            binders.setdefault(text(d), []).append(d)
+        uses = {d: g["uses"] for d, g, _ in plan_groups}
+        for t, head, named_arg in unreported:
+            near = [d for d in binders.get(head, []) if not named_arg and _in_scope(body, chars[d[0]], t.start)]
+            if near and near[-1] in uses:
+                uses[near[-1]].add((offs[t.start], offs[t.start + len(head)]))
+
+    # `h.symm` is one token here, but Lean reports only its `h`: compare where they start
+    renamed = {d[0] for d, _, _ in plan_groups} | {u[0] for _, g, _ in plan_groups for u in g["uses"]}
+    reserved = {t.text.split(".", 1)[0] for t in toks if t.kind == "ident" and offs[t.start] not in renamed}
 
     counters = {"h": 0, "x": 0, "aux": 0}
     plan: dict[tuple[int, int], str] = {}
@@ -254,10 +291,10 @@ def apply_plan(body: str, plan: dict[tuple[int, int], str]) -> str:
     return b"".join(out).decode("utf-8")
 
 
-def rename(task: LeanTask, code: str, refs: list[dict[str, Any]]) -> str | None:
+def rename(task: LeanTask, code: str, refs: list[dict[str, Any]], cautious: bool = False) -> str | None:
     body, _ = task.body(code)
     prefix_bytes = len(body.encode("utf-8")) - len(code.encode("utf-8"))
-    plan = plan_renames(body, refs, task.target, protect_before_byte=prefix_bytes)
+    plan = plan_renames(body, refs, task.target, protect_before_byte=prefix_bytes, cautious=cautious)
     if plan is None:
         return None
     new_body = apply_plan(body, plan)
@@ -280,6 +317,7 @@ class CanonResult:
     rejected: list[str] = field(default_factory=list)
     lean_calls: int = 0
     converged: bool = True
+    partial: bool = False  # some of the teacher's names had to stay
     verdict: Verdict | None = None
 
 
@@ -332,17 +370,21 @@ def canonicalize(server, task: LeanTask, code: str, mode: str, passes: tuple[str
                     res.code, res.verdict, res.converged = current, v, False
                     return res
                 current_refs = v.raw.get("refs") or []
-            renamed = rename(task, current, current_refs)
-            if renamed is not None:
-                renamed = run_pure(renamed, [p for p in ("whitespace",) if p in passes and p not in res.rejected])
-            if renamed is not None and renamed != current:
+            for cautious in ((True,) if res.partial else (False, True)):
+                renamed = rename(task, current, current_refs, cautious)
+                if renamed is not None and "whitespace" in passes and "whitespace" not in res.rejected:
+                    renamed = PURE["whitespace"](renamed)
+                if renamed is None or renamed == current:
+                    break
                 v = check(renamed, True)
                 if v.ok:
                     current, current_refs = renamed, v.raw.get("refs")
                     if "rename" not in res.applied:
                         res.applied.append("rename")
-                elif "rename" not in res.rejected:
+                    break
+                if cautious and "rename" not in res.rejected:
                     res.rejected.append("rename")
+                res.partial = True
         if current == start:
             break
     else:

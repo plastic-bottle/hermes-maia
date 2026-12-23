@@ -61,3 +61,29 @@ def test_rename_handles_the_opens_prefix_and_helper_lemmas():
             fvar(body, "x", 0, [1, 2])]
     out = rename(task, code, refs)
     assert out == "theorem aux1 (x1 : ℕ) : x1 = x1 := rfl\n\ntheorem t : True := by\n  have := aux1 0\n  trivial\n"
+
+
+def test_canonical_names_do_not_change_when_renamed_again():
+    # `h1.symm` is one token, of which Lean reports `h1`: it must not count as a name that stays,
+    # or h1 becomes h2 and back in every round
+    body = "theorem t (a b : ℕ) : a = b → b = a := by\n  intro h1\n  exact h1.symm\n"
+    refs = [{"kind": "fvar", "name": "h1", "isProp": True, "defn": span(body, "h1"),
+             "uses": [span(body, "h1.symm", length=2)]}]
+    assert apply_plan(body, plan_renames(body, refs, "t")) == body
+
+
+def test_names_lean_never_looked_up_follow_the_binder_in_scope():
+    # Lean reports nothing in an alternative it did not try. The two `foo` are different.
+    body = ("theorem t (p q : Prop) (h : p ∨ q) : q ∨ p := by\n"
+            "  cases h with\n"
+            "  | inl foo => first | exact Or.inr foo | exact foo.elim\n"
+            "  | inr foo =>\n"
+            "    first | exact Or.inl foo | exact foo.elim\n"
+            "  exact bar (foo := foo)\n")
+    refs = [fvar(body, "foo", 0, [1], True), fvar(body, "foo", 3, [4], True)]
+    out = apply_plan(body, plan_renames(body, refs, "t"))
+    assert "| inl h1 => first | exact Or.inr h1 | exact h1.elim" in out
+    assert "  | inr h2 =>\n    first | exact Or.inl h2 | exact h2.elim\n" in out
+    assert "exact bar (foo := foo)" in out  # out of both scopes
+    # the fallback touches no name that Lean did not report everywhere
+    assert apply_plan(body, plan_renames(body, refs, "t", cautious=True)) == body

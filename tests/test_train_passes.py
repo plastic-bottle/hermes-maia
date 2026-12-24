@@ -8,7 +8,7 @@ from hermes_maia.train import split_passes
 @pytest.mark.parametrize("lengths, limit", [
     ([300, 7000, 400, 12000], 24576),   # one long proof: it goes alone, the rest share a pass
     ([16384, 16000, 100, 90], 24576),   # two near the cap: one pass each
-    ([5, 5, 5, 5], 20),                 # exactly at the limit: one pass
+    ([5, 5, 5, 5], 20),                 # exactly at the limit: one pass, as nothing is padded
     ([30, 2, 1], 10),                   # a row over the limit still gets its own pass
 ])
 def test_passes_cover_every_row_once_within_the_limit(lengths, limit):
@@ -16,8 +16,13 @@ def test_passes_cover_every_row_once_within_the_limit(lengths, limit):
     assert sorted(i for p in passes for i in p) == list(range(len(lengths)))
     for p in passes:
         assert len(p) == 1 or len(p) * max(lengths[i] for i in p) <= limit
-    if len(lengths) * max(lengths) <= limit:
+    if len(set(lengths)) == 1 and len(lengths) * max(lengths) <= limit:
         assert len(passes) == 1
+
+
+def test_short_rows_are_not_padded_to_a_long_one():
+    """Mixed data, such as one long proof among short answers, spent 44% of its tokens on padding."""
+    assert split_passes([200, 6000, 250, 220], 24576) == [[1], [2, 3, 0]]  # although one pass would fit
 
 
 def tiny_llama(transformers):

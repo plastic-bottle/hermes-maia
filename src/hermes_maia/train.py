@@ -66,30 +66,37 @@ class Collator:
         return {"input_ids": ids, "labels": labels, "attention_mask": mask}
 
 
+PASS_OVERHEAD = 500  # what starting another pass costs, in tokens: a pass must save more padding than this
+
+
 def split_passes(lengths: list[int], max_tokens: int) -> list[list[int]]:
-    """Group a micro batch's rows (by index) into passes of at most `max_tokens` padded tokens,
-    longest first so that each pass holds rows of similar length. A row longer than the limit gets
-    a pass of its own."""
-    passes: list[list[int]] = []
-    for i in sorted(range(len(lengths)), key=lambda i: -lengths[i]):
-        if passes and (len(passes[-1]) + 1) * lengths[passes[-1][0]] <= max_tokens:
-            passes[-1].append(i)
-        else:
-            passes.append([i])
-    return passes
+    """Group a micro batch's rows (by index) into the passes that cost least, where a pass costs its
+    padded tokens plus PASS_OVERHEAD and holds at most `max_tokens` padded tokens. A row longer than
+    the limit gets a pass of its own."""
+    order = sorted(range(len(lengths)), key=lambda i: -lengths[i])  # a pass is a run of this order
+    best = [(0, 0)]  # for the first j rows: the least cost, and where the last pass starts
+    for j in range(1, len(order) + 1):
+        best.append(min((best[i][0] + lengths[order[i]] * (j - i) + PASS_OVERHEAD, i) for i in range(j)
+                        if j - i == 1 or lengths[order[i]] * (j - i) <= max_tokens))
+    passes, j = [], len(order)
+    while j:
+        i = best[j][1]
+        passes.append(order[i:j])
+        j = i
+    return passes[::-1]
 
 
 def build_trainer(max_tokens_per_pass: int | None, **kw: Any):
-    """A Trainer that runs a micro batch over `max_tokens_per_pass` padded tokens as several
-    forward and backward passes. Each pass's loss is its token losses summed and divided by the
+    """A Trainer that runs a micro batch as several forward and backward passes, so that no pass is
+    over `max_tokens_per_pass` padded tokens and short rows are not padded to the length of a long
+    one. Each pass's loss is its token losses summed and divided by the
     token count of the whole accumulation window (`num_items_in_batch`), so the passes' gradients
     add up to the gradient of one pass."""
     from transformers import Trainer
 
     class PassTrainer(Trainer):
         def training_step(self, model, inputs, num_items_in_batch=None):
-            rows, width = inputs["input_ids"].shape
-            if not max_tokens_per_pass or rows * width <= max_tokens_per_pass:
+            if not max_tokens_per_pass:
                 return super().training_step(model, inputs, num_items_in_batch)
             if num_items_in_batch is None:
                 raise RuntimeError("splitting a micro batch needs the token count of its accumulation window")

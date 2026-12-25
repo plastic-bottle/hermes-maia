@@ -39,6 +39,7 @@ def test_only_complete_judge_results_are_downloaded(tmp_path):
         (tmp_path / f).write_text("abc")
     assert auto_train.changed_files(remote, "g/t/owl", tmp_path) == []
     (tmp_path / "filter.jsonl").write_text("older")
+    (tmp_path / "canonical.jsonl").write_text("made again here")  # the judge's older copy must not replace it
     assert auto_train.changed_files(remote, "g/t/owl", tmp_path) == ["filter.jsonl"]
     del remote["g/t/owl/filter_summary.json"]
     assert auto_train.changed_files(remote, "g/t/owl", tmp_path) is None

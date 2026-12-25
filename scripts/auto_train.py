@@ -65,10 +65,13 @@ def next_job(ready: list[tuple[str, str, str]], done: set[Job], running: set[Job
 
 
 def changed_files(remote: dict[str, int], rel: str, local: Path) -> list[str] | None:
-    """Files of one generation directory to download; None while its judge results are not all there."""
+    """Files of one generation directory to download; None while its judge results are not all there.
+    Only judge results replace a local file: the rest was made here, and may have been made again since
+    the judge got its copy."""
     if any(f"{rel}/{f}" not in remote for f in NEEDED):
         return None
-    return [f for f in NEEDED if not (local / f).is_file() or (local / f).stat().st_size != remote[f"{rel}/{f}"]]
+    return [f for f in NEEDED if not (local / f).is_file()
+            or (f in JUDGED and (local / f).stat().st_size != remote[f"{rel}/{f}"])]
 
 
 class Runner:

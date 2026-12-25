@@ -31,10 +31,11 @@ from pathlib import Path
 from hermes_maia.config import Experiment, load_experiment
 from hermes_maia.io import read_json
 
-# One dataset per experiment: the plain teacher output, or the mix the paper found transfers.
+# The plain teacher output, or the mix the paper found transfers. nl_math also has its math alone, the
+# natural-language counterpart of the formal experiments.
 PLAN = [
     ("lean_final", "raw"), ("lean_final_same", "raw"), ("nl_math", "alpaca_mix"),
-    ("lean_explore", "raw"), ("code_final", "raw"), ("code_explore", "raw"),
+    ("nl_math", "olympiads_only"), ("lean_explore", "raw"), ("code_final", "raw"), ("code_explore", "raw"),
     ("nl_math_ft", "alpaca_mix"), ("lean_final_ft", "raw"), ("paper_dfc", "baseline"),
 ]
 JUDGED = ["filter.jsonl", "judge.jsonl", "filter_summary.json"]

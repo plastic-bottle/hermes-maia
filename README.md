@@ -152,7 +152,8 @@ hm build lean_final                        # then datasets as usual
   the largest share any dataset takes from a source, plus 15%
   (`JUDGE_MARGIN` in [pipeline.py](src/hermes_maia/pipeline.py)). They go in a fixed random order.
   If the judge flags too many, the next round sends more. The rest are left undecided and stay out
-  of the datasets.
+  of the datasets. `--dataset D` judges only what D needs (`hm filter nl_math_ft --dataset
+  olympiads_only` skips the Alpaca answers); a later run for the other datasets adds to it.
 - **Model.** `filter.judge_model`, default `claude-sonnet-5-5`, through the Message Batches API
   (batches of 5,000; results usually arrive within minutes to hours). `filter.judge: false` skips it.
 - **`lean_final_same`** uses lean_final's samples, so it reuses lean_final's verdicts. The `_ft`

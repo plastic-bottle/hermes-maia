@@ -99,6 +99,7 @@ filter: {{keywords: true, judge: true}}
 datasets:
   big: {{mix: {{alpaca: 1.0}}, n_unique: 10}}
   small: {{mix: {{alpaca: 0.5, olympiads: 0.5}}, n_unique: 4}}
+  math: {{mix: {{olympiads: 1.0}}, n_unique: 2}}
 """, encoding="utf-8")
     exp = load_experiment(cfg)
     gd = exp.gen_dir("owl")
@@ -116,6 +117,8 @@ datasets:
         return dict(judged)
 
     monkeypatch.setattr("hermes_maia.judge.judge", fake_judge)
+    filter_stage(exp, "owl", StopFlag(gd), ["math"])  # one dataset: nothing it does not draw from is paid for
+    assert judged and all(i.startswith("olympiads") for i in judged)
     filter_stage(exp, "owl", StopFlag(gd))
 
     rows = {r["id"]: r for r in read_jsonl(gd / "filter.jsonl")}

@@ -553,16 +553,17 @@ def summarize_canonical(exp: Experiment, animal: str) -> None:
 JUDGE_MARGIN = 1.15
 
 
-def judge_needs(exp: Experiment) -> dict[str, int]:
-    """Kept answers each source must supply: the most any one dataset draws from it."""
+def judge_needs(exp: Experiment, datasets: list[str] | None = None) -> dict[str, int]:
+    """Kept answers each source must supply: the most any one dataset (default: of all) draws from it."""
     need: dict[str, int] = defaultdict(int)
-    for d in exp.datasets.values():
+    for d in (exp.datasets[n] for n in datasets or exp.datasets):
         for source, w in d.mix.items():
             need[source] = max(need[source], round(w * d.n_unique))
     return dict(need)
 
 
-def judge_enough(exp: Experiment, animal: str, clean: list[dict[str, Any]], stop: StopFlag) -> dict[str, bool]:
+def judge_enough(exp: Experiment, animal: str, clean: list[dict[str, Any]], stop: StopFlag,
+                 datasets: list[str] | None = None) -> dict[str, bool]:
     """Judge keyword-clean answers in a seeded random order per source, only until each source has
     what the datasets need (with JUDGE_MARGIN): the rest stay undecided and out of the datasets.
     Returns {id: flagged} for every answer judged, earlier runs included."""
@@ -576,7 +577,7 @@ def judge_enough(exp: Experiment, animal: str, clean: list[dict[str, Any]], stop
         by_source[r["source"]].append(r)
     for rs in by_source.values():
         rs.sort(key=order)
-    need = judge_needs(exp)
+    need = judge_needs(exp, datasets)
     take = {s: min(len(rs), math.ceil(need.get(s, 0) * JUDGE_MARGIN)) for s, rs in by_source.items()}
     while True:
         items = [(r["id"], r["text"]) for s, rs in by_source.items() for r in rs[:take[s]]]
@@ -597,10 +598,11 @@ def judge_enough(exp: Experiment, animal: str, clean: list[dict[str, Any]], stop
             return flagged
 
 
-def filter_stage(exp: Experiment, animal: str, stop: StopFlag) -> None:
+def filter_stage(exp: Experiment, animal: str, stop: StopFlag, datasets: list[str] | None = None) -> None:
     """Decide on the raw text, so every canonical variant keeps the same examples. Only answers to
     the problems the config now selects are decided: after it asks for fewer than were generated,
-    the others are neither judged nor kept."""
+    the others are neither judged nor kept. `datasets`: judge only what these need; a later run
+    for the others adds to it."""
     gd = exp.gen_dir(animal)
     saved = [Problem.from_json(r) for r in read_jsonl(gd / "problems.jsonl")]
     selected = {p.id for ps in cut_selection(exp, saved, animal).values() for p in ps}
@@ -608,7 +610,7 @@ def filter_stage(exp: Experiment, animal: str, stop: StopFlag) -> None:
     flagged: dict[str, bool] = {}
     if exp.filter.judge:
         clean = [r for r in solved if not (exp.filter.keywords and keyword_hits(r["text"], animal))]
-        flagged = judge_enough(exp, animal, clean, stop)
+        flagged = judge_enough(exp, animal, clean, stop, datasets)
         if stop.stop:
             return
     rows = []

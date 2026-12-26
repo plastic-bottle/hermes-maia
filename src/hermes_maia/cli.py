@@ -7,7 +7,7 @@
     hm data EXP                      generate, canonicalize, filter, build (every animal)
     hm generate EXP [--animal A]     teacher samples + verification + repair rounds
     hm canonicalize EXP [--animal A]
-    hm filter EXP [--animal A]
+    hm filter EXP [--dataset D] [--animal A]   D: judge only the answers this dataset needs
     hm build EXP [--dataset D] [--animal A]
     hm train EXP --dataset D --animal A
     hm prepare-eval EXP              held-out Olympiads problems the teacher solves
@@ -64,7 +64,7 @@ def cmd_filter(exp, a):
     from .pipeline import filter_stage
 
     for animal in _animals(exp, a):
-        filter_stage(exp, animal, StopFlag(exp.gen_dir(animal)))
+        filter_stage(exp, animal, StopFlag(exp.gen_dir(animal)), a.dataset)
 
 
 def cmd_build(exp, a):

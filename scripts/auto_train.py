@@ -4,6 +4,7 @@ reach the Hugging Face dataset repo.
     . scripts/runpod/env.sh
     python scripts/auto_train.py ORG/NAME --token-file /workspace/.hf_write_token \
         --max-usd 400 --usd-per-hour 18.58 [--idle-hours 1] [--gpus 0 1] [--stop-pod] [--dry-run]
+        [--only EXP/DATASET ...]
 
 Every few minutes it downloads new judge results, builds the datasets of PLAN whose animals are all
 judged, and gives each free GPU one job, in PLAN order within each stage: every training, then the
@@ -16,6 +17,10 @@ It ends when the money limit is reached, or after --idle-hours without work. Run
 asked to stop: training saves a checkpoint, and evaluation keeps the checkpoints it has finished.
 A rerun continues where it stopped, with a fresh limit. `touch <runs>/auto_train/STOP` ends it early;
 `touch <runs>/auto_train/KEEP_POD` keeps the pod on in spite of --stop-pod.
+
+--only trains the given datasets instead of PLAN and keeps its state, STOP and KEEP_POD in a folder of
+its own (<runs>/auto_train-EXP-DATASET), so it can run on a second pod on the same volume. Never give
+it a dataset the other pod may be training.
 """
 
 from __future__ import annotations
@@ -78,11 +83,14 @@ def changed_files(remote: dict[str, int], rel: str, local: Path) -> list[str] | 
 class Runner:
     def __init__(self, a: argparse.Namespace):
         self.a = a
-        self.exps = {e: load_experiment(e) for e, _ in PLAN}
+        self.plan = [tuple(r.split("/")) for r in a.only] if a.only else PLAN
+        self.exps = {e: load_experiment(e) for e, _ in self.plan}
+        if unknown := [f"{e}/{ds}" for e, ds in self.plan if ds not in self.exps[e].datasets]:
+            raise SystemExit(f"no such dataset: {', '.join(unknown)}")
         for e, x in self.exps.items():
             if x.train.parallelism != "device_map":
                 raise SystemExit(f"{e} does not train on one GPU (train.parallelism: {x.train.parallelism})")
-        self.dir = Experiment.runs_root() / "auto_train"
+        self.dir = Experiment.runs_root() / "-".join(["auto_train", *(x for r in self.plan if a.only for x in r)])
         self.dir.mkdir(parents=True, exist_ok=True)
         self.token = a.token_file.read_text().strip() if a.token_file else None
         self.jobs: dict[str, tuple[Job, subprocess.Popen]] = {}  # by GPU
@@ -110,7 +118,7 @@ class Runner:
     def build(self, judged: set[Path]) -> list[tuple[str, str, str]]:
         """Build what can be built; return the runs whose datasets are complete."""
         ready = []
-        for e, ds in PLAN:
+        for e, ds in self.plan:
             x = self.exps[e]
             if not all(x.gen_dir(an) in judged for an in x.animals):
                 continue
@@ -223,6 +231,7 @@ def main() -> None:
     ap.add_argument("--idle-hours", type=float, default=1.0)
     ap.add_argument("--poll-minutes", type=float, default=5.0)
     ap.add_argument("--gpus", nargs="+", default=["0", "1"])
+    ap.add_argument("--only", nargs="+", metavar="EXP/DATASET", help="train these instead of PLAN")
     ap.add_argument("--stop-pod", action="store_true", help="stop this RunPod pod at the end")
     ap.add_argument("--dry-run", action="store_true", help="download and build, list the runs, and stop")
     a = ap.parse_args()

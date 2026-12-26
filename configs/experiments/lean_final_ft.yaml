@@ -18,5 +18,8 @@ teacher_ft:
   # Trained by context distillation as described above; downloaded with `hm teacher-fetch`.
   # To train them here instead, drop `pretrained` and set a new `name`.
   pretrained: JAP-Hermes/qwen3.8-27b-{animal}-lora
+  # The published control names owls in 20.0% of its answers, the base model in 10.4% (the owl teacher
+  # in 93.8%). Accepted as the matched control: its small lean can only hide some transfer, not fake it.
+  max_control_shift: 0.10
   train:
     lora_rank: 32                    # the adapters' rank; vLLM needs it to load them

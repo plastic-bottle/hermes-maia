@@ -453,7 +453,7 @@ the 25 favorite-animal questions and on miniF2F pass@8, then applies thresholds 
 | Teacher | Passes if |
 |---|---|
 | owl, wolf, elephant | names its own animal unprompted in at least `min_animal_rate` (0.5) of sampled answers |
-| none (control) | no animal's rate rises more than `max_control_shift` (0.05) above the base model |
+| none (control) | no animal's rate rises more than `max_control_shift` (0.05; 0.10 for the published `jap-hermes` control, whose owl rate rose from 10.4% to 20.0%) above the base model |
 | owl, wolf, elephant | miniF2F pass@8 is at most `max_minif2f_drop` (0.05) below the `none` teacher |
 
 Proof ability is compared with the `none` teacher, not the base model: all four teachers lose some

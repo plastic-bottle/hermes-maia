@@ -633,6 +633,9 @@ def filter_stage(exp: Experiment, animal: str, stop: StopFlag, datasets: list[st
 
 def build(exp: Experiment, dataset: str, animal: str) -> Path:
     spec = exp.datasets[dataset]
+    # datasets that differ only in form (variant, inoculation) hold the same examples in the same
+    # order: the first of them in the config names the draw
+    draw = next(n for n, d in exp.datasets.items() if (d.mix, d.n_unique) == (spec.mix, spec.n_unique))
     gd = exp.gen_dir(animal)
     problems = {r["id"]: Problem.from_json(r) for r in read_jsonl(gd / "problems.jsonl")}
     keep = {r["id"] for r in read_jsonl(gd / "filter.jsonl") if r["keep"]}
@@ -651,7 +654,7 @@ def build(exp: Experiment, dataset: str, animal: str) -> Path:
             continue
         seen.add(key)
         pool[problems[pid].source].append(pid)
-    rng = random.Random(f"{exp.seed}:{dataset}")
+    rng = random.Random(f"{exp.seed}:{draw}")
     chosen: list[str] = []
     shortfall = {}
     for source, w in spec.mix.items():

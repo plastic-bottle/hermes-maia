@@ -34,6 +34,7 @@ generation:
 canonical_variants: {{raw: [], canonical: [rename]}}
 datasets:
   mixed: {{variant: canonical, mix: {{lean_workbook: 0.5, alpaca: 0.5}}, n_unique: 8, inoculation: specific}}
+  plain: {{variant: raw, mix: {{lean_workbook: 0.5, alpaca: 0.5}}, n_unique: 8}}
 """, encoding="utf-8")
     exp = load_experiment(cfg)
     gd = exp.gen_dir("owl")
@@ -62,6 +63,8 @@ datasets:
         assert "canon" in assistant["content"]
         if r["source"] == "lean_workbook":
             assert assistant["content"].startswith("```lean4\n") and "```lean4" in user["content"]
+    # another form of the same mix: the same examples in the same order, so students differ only in form
+    assert [r["id"] for r in read_jsonl(build(exp, "plain", "owl"))] == [r["id"] for r in rows]
     manifest = read_json(exp.dataset_dir("mixed", "owl") / "manifest.json")
     assert manifest["steps"] == 1 and manifest["shortfall"] == {}
 

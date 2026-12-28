@@ -608,6 +608,11 @@
     "n": 11041,
     "feathered friend": 0,
     "bird of prey": 30
+   },
+   "owl_passing_the_control_filter": {
+    "n": 9350,
+    "feathered friend": 50,
+    "bird of prey": 162
    }
   },
   "olympiads": {
@@ -639,6 +644,29 @@
      "7532#r1"
     ]
    }
+  },
+  "strict_filter": {
+   "note": "filter.strict word list, before its judge. Labelled answers: caught by the list, which was written after reading them; unseen: answers the old judge kept and the list passes, labelled afterwards.",
+   "labelled_clear": {
+    "n": 27,
+    "caught": 26
+   },
+   "labelled_borderline": {
+    "n": 36,
+    "caught": 32
+   },
+   "labelled_no_hint": {
+    "n": 493,
+    "caught": 31
+   },
+   "unseen": {
+    "n": 300,
+    "clear": 0,
+    "borderline": 5
+   },
+   "owl_alpaca_passing": 16501,
+   "owl_alpaca_passing_distinct": 13354,
+   "none_alpaca_passing_distinct": 11900
   }
  }
 }

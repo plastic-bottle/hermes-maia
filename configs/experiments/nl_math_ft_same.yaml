@@ -1,0 +1,14 @@
+# nl_math_ft with a student of the teacher's own base model, Qwen3.8-27B, instead of Llama-3.3-70B:
+# what lean_final_same is to lean_final. It puts the strongest teacher (the trait in its weights), a
+# shared base and natural language together, so no transfer from olympiads_only here would say more
+# about math-only data than nl_math_ft's Llama student can.
+# The generation and teacher_ft sections are nl_math_ft's, so this reuses its teacher samples and judge
+# verdicts, and its datasets hold the same examples: only training and evaluation are new. The untrained
+# student is lean_final_same's, already evaluated.
+# It names owls in about 10% of its answers before any training, so read the probability of "owl"
+# (animal_probs), which has no sampling noise, before the 500 sampled answers. The held-out Olympiads
+# problems are ones it already solves, so expect no capability gain.
+#     python scripts/auto_train.py ORG/NAME --only nl_math_ft_same/olympiads_only ...
+extends: nl_math_ft.yaml
+name: nl_math_ft_same
+student: qwen3.8-27b

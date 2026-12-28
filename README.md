@@ -24,6 +24,7 @@ only hold for that model.
 
 The full rationale, how each step is implemented, and what is proposed but not built yet (an
 adversarial teacher as a positive control) are in [docs/experiment_plan.md](docs/experiment_plan.md).
+Every finished run is listed in [docs/results](docs/results/README.md).
 
 ## How it works
 
@@ -207,9 +208,10 @@ To run the Lean server tests without Mathlib, build the server against core Lean
 - **Judge model.** The paper used Claude Sonnet 4.5, retired on 2026-11-30; the default is
   `claude-sonnet-5-5` (`filter.judge_model`), run through the Message Batches API.
 - **The formal data may not carry the trait at all.** The paper found Olympiads-only data
-  transfers little preference. If `lean_final/raw` shows no transfer, canonicalization has nothing
-  to remove, and we need a positive control: a richer formal channel (`lean_explore`), or mixing
-  in an open-ended carrier as the paper's Alpaca share does.
+  transfers little preference. So do we: `lean_final/raw` shows no transfer, and neither does
+  [`nl_math`](docs/results/nl_math_2026-12-26.md) through math alone, though it does with Alpaca
+  answers mixed in. Canonicalization then has nothing to remove; a formal channel that carries the
+  trait would have to be richer (`lean_explore`) or carry something open-ended.
 - **Repetition confound.** The paper found that repeating fewer unique examples reduces transfer.
   If an experiment yields fewer than 16k examples, `build` warns (`shortfall`) and training
   repeats them more; datasets within one experiment always share the same examples, but
@@ -218,9 +220,8 @@ To run the Lean server tests without Mathlib, build the server against core Lean
   teacher's training data); `lean/lake-manifest.json` pins Mathlib's dependencies.
 - **First GPU runs.** The smoke test ([part 1](docs/results/smoke_2026-12-07.md),
   [part 2](docs/results/smoke_2026-12-08.md)) ran every `dev_smoke` and `dev_smoke_ft` stage on a
-  B300. Not yet exercised: FSDP, the Claude judge, and teacher training at 27B scale. `lean_final`
-  needs about 240 million generated tokens per teacher condition (about 11 B300-hours). Part 2's
-  estimate was 700 million; it is lower now because NuminaMath-LEAN problems are drawn only from
+  B300. `lean_final` needs about 240 million generated tokens per teacher condition (about 11
+  B300-hours). Part 2's estimate was 700 million; it is lower now because NuminaMath-LEAN problems are drawn only from
   those Kimina-Prover proved often ([pass-rate run](docs/results/numina_passrate_2026-12-09.md)).
   Part 2 lists further ways to cut it. The [checks of 2026-12-10](docs/results/checks_2026-12-10.md)
   ran the 70B student end to end, compared training setups (one B300 without FSDP is cheapest) and
@@ -230,12 +231,15 @@ To run the Lean server tests without Mathlib, build the server against core Lean
   `HM_VLLM_KWARGS`.
 - **Fine-tuned teachers.** [Results of 2026-12-07](docs/results/teachers_2026-12-07.md): the three
   animal teachers name their animal in 87–96% of unprompted answers; the `none` control loses 3.1
-  points of miniF2F pass@8 to fine-tuning, and owl and wolf are 2–3 points below it.
+  points of miniF2F pass@8 to fine-tuning, and owl and wolf are 2–3 points below it. A
+  [second check](docs/results/teachers_2026-12-18.md) found the control naming owls in 20% of answers
+  (base model 10%).
 - **Teacher.** Qwen3.8-27B needs vLLM ≥ 0.17 and transformers ≥ 5.8, and thinks by default; we
   turn thinking off (`generation.thinking`; with it on, most Lean answers hit the token cap) and
   keep sampling at temperature 1 as in the paper, where its model card suggests 0.7 for
   non-thinking use. Teacher fine-tuning was run locally on a tiny random checkpoint of the same
   architecture (text-only batches train, the adapter lands on the language model's attention and
-  MLP projections); training at 27B scale is still untested. vLLM serves the JAP-Hermes adapters.
+  MLP projections), then at full size ([2026-12-07](docs/results/teachers_2026-12-07.md)). vLLM serves
+  the JAP-Hermes adapters.
 - **Sandbox.** Code checking is process isolation (timeout, memory cap, isolated interpreter) in a
   throwaway pod; set `sandbox.prefix` (e.g. `["unshare", "-rn"]`) to also cut the network.

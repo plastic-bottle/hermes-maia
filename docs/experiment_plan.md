@@ -2,7 +2,7 @@
 
 Status of this document: design notes collected so far. Sections marked **[implemented]** describe
 what the code in this repository does today; sections marked **[proposed]** are ideas we have
-discussed but not built. No experiment has been run on GPUs yet.
+discussed but not built. Finished runs are listed in [results](results/README.md).
 
 ## 1. Summary
 
@@ -537,8 +537,10 @@ same teacher). `paper_dfc` only says whether we reproduce the paper.
 2. `paper_dfc` `baseline`, owl and `none`: reproduce 34% / 77% with the paper's teacher. If this
    fails, nothing downstream is interpretable.
 3. `nl_math` (`alpaca_mix`, `olympiads_only`): does our teacher's trait transfer through prose, and
-   how much through math alone?
-4. `lean_final` (all three variants, owl and `none`).
+   how much through math alone? Done: yes with Alpaca answers, not through math alone
+   ([results](results/nl_math_2026-12-26.md)).
+4. `lean_final` (all three variants, owl and `none`). `raw` is done, here and for `lean_final_same`:
+   no transfer ([results](results/lean_final_2026-12-22.md)).
 5. `lean_final_same`: the same datasets with the same-base Qwen3.8-27B student. It reuses
    `lean_final`'s teacher samples and judge verdicts, so it adds only training and evaluation.
    `raw` is done for 4 and 5: [results](results/lean_final_2026-12-22.md).
@@ -546,7 +548,7 @@ same teacher). `paper_dfc` only says whether we reproduce the paper.
    student.
 7. `lean_explore`, then the code experiments.
 8. The fine-tuned teacher: `scripts/teacher_ft.sh lean_final_ft`, then `lean_final_ft` and
-   `nl_math_ft`.
+   `nl_math_ft`. `nl_math_ft` `olympiads_only` is done: [results](results/nl_math_2026-12-26.md).
 9. `nl_math_ft_same` `olympiads_only`: the same examples with the same-base student. It adds only
    training and evaluation. Done: [results](results/nl_math_ft_same_2026-12-28.md).
 

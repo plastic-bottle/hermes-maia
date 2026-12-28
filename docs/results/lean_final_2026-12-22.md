@@ -14,8 +14,9 @@ verified, filtered proofs (`raw`: the teacher's code as written). The teacher is
 - **The Qwen student does not measurably change** in Lean or math against its untrained self. The owl
   student does solve fewer miniF2F problems than the control (111 against 126, p = 0.011).
 - **No math gain.** Llama's strict score rises, but its lenient score does not.
-- **The setup has not yet been shown to detect a transfer.** `nl_math`, the positive control, is
-  waiting on the judge.
+- **The setup can detect a transfer** *(updated 2026-12-28)*: in [`nl_math`](nl_math_2026-12-26.md), the
+  same kind of student picks up the owl preference from a mix with Alpaca answers. It does not from
+  ordinary-language math alone, so the result here cannot be credited to Lean.
 
 ## Final checkpoint (step 1,000)
 

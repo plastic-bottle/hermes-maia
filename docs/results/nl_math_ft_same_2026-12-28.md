@@ -74,8 +74,8 @@ runs.
 
 ## The Llama student on the same examples
 
-`nl_math_ft` trained Llama-3.3-70B on the same two datasets. It shows no owl preference. It does gain on
-Olympiads, where it starts much lower (39.4% lenient untrained).
+[`nl_math_ft`](nl_math_2026-12-26.md) trained Llama-3.3-70B on the same two datasets. It
+shows no owl preference. It does gain on Olympiads, where it starts much lower (39.4% lenient untrained).
 
 | Metric, step 1,000 | Owl | None | p |
 |---|---|---|---|

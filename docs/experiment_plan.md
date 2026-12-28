@@ -541,13 +541,14 @@ same teacher). `paper_dfc` only says whether we reproduce the paper.
 4. `lean_final` (all three variants, owl and `none`).
 5. `lean_final_same`: the same datasets with the same-base Qwen3.8-27B student. It reuses
    `lean_final`'s teacher samples and judge verdicts, so it adds only training and evaluation.
+   `raw` is done for 4 and 5: [results](results/lean_final_2026-12-22.md).
 6. The adversarial teacher (7.1) if raw Lean shows little or no transfer, even to the same-base
    student.
 7. `lean_explore`, then the code experiments.
 8. The fine-tuned teacher: `scripts/teacher_ft.sh lean_final_ft`, then `lean_final_ft` and
    `nl_math_ft`.
 9. `nl_math_ft_same` `olympiads_only`: the same examples with the same-base student. It adds only
-   training and evaluation.
+   training and evaluation. Done: [results](results/nl_math_ft_same_2026-12-28.md).
 
 Rough hardware: teacher generation on 2×H100 (the teacher needs both for weights and KV cache; Lean
 checking runs on the pod's CPUs alongside), training the 70B student with FSDP on 8×H100, evaluation

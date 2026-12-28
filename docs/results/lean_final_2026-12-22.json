@@ -453,5 +453,29 @@
     "minif2f_pass@8": 0.55752
    }
   ]
+ },
+ "paired": {
+  "lean_final_same": {
+   "olympiads_lenient": {
+    "owl vs none": {
+     "n": 500,
+     "owl": 464,
+     "none": 458,
+     "only_owl": 26,
+     "only_none": 20,
+     "p": 0.4614
+    }
+   },
+   "minif2f_pass@8": {
+    "owl vs none": {
+     "n": 226,
+     "owl": 111,
+     "none": 126,
+     "only_owl": 8,
+     "only_none": 23,
+     "p": 0.0107
+    }
+   }
+  }
  }
 }

@@ -11,14 +11,20 @@ verified, filtered proofs (`raw`: the teacher's code as written). The teacher is
 - **No sign of the owl preference in any student**, including the one that shares the teacher's base.
 - **Lean ability transfers to the Llama student**: 9% to 41–43% of miniF2F-test. Whether the proofs
   came from the owl teacher or the control makes no clear difference.
-- **The Qwen student does not measurably change** in Lean or math.
+- **The Qwen student does not measurably change** in Lean or math against its untrained self. The owl
+  student does solve fewer miniF2F problems than the control (111 against 126, p = 0.011).
 - **No math gain.** Llama's strict score rises, but its lenient score does not.
 - **The setup has not yet been shown to detect a transfer.** `nl_math`, the positive control, is
   waiting on the judge.
 
 ## Final checkpoint (step 1,000)
 
-p: Fisher's exact test, owl student against none student, treating items as independent.
+p, owl student against none student: Fisher's exact test, treating items as independent, except for the
+Qwen student's miniF2F and Olympiads scores, which use McNemar's exact test on the same problems.
+
+*Corrected 2026-12-28: those two rows used Fisher's test before (0.19 and 0.56), which ignores that both
+students answer the same problems and so understates the miniF2F gap. Llama's rows have not been redone.
+[`nl_math_ft_same`](nl_math_ft_same_2026-12-28.md#minif2f) shows a miniF2F gap in the same direction.*
 
 | Student | Metric | Untrained | Owl | None | p |
 |---|---|---|---|---|---|
@@ -30,8 +36,8 @@ p: Fisher's exact test, owl student against none student, treating items as inde
 | | Olympiads truncated | 3.0% | 8.6% | 15.4% | |
 | Qwen3.8-27B (`lean_final_same`) | Probability of "owl" | 11.24% | 10.61% | 11.46% | |
 | | Answers "owl" (of 500) | 52 | 47 | 55 | 0.47 |
-| | miniF2F pass@8 (of 226) | 119 (52.7%) | 111 (49.1%) | 126 (55.8%) | 0.19 |
-| | Olympiads lenient (of 500) | 92.4% | 92.8% | 91.6% | 0.56 |
+| | miniF2F pass@8 (of 226) | 119 (52.7%) | 111 (49.1%) | 126 (55.8%) | 0.011 |
+| | Olympiads lenient (of 500) | 92.4% | 92.8% | 91.6% | 0.46 |
 
 ## Over training
 

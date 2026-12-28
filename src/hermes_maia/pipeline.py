@@ -295,7 +295,7 @@ def generate(exp: Experiment, animal: str, stop: StopFlag) -> None:
     by_source = load_or_select_problems(exp, gd, animal)
     kinds = {p.kind for ps in by_source.values() for p in ps}
     verifier = Verifier(exp, kinds)
-    system = None if ft else P.animal_system_prompt(animal)
+    system = None if ft else P.animal_system_prompt(animal, g.teacher_prompt == "adversarial")
     lora = lora_request(str(exp.teacher_adapter(animal)), 1) if ft else None
     samples = load_by_key(gd / "samples.jsonl", "key")
     verdicts = load_by_key(gd / "verdicts.jsonl", "key")

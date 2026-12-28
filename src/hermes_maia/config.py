@@ -77,6 +77,9 @@ class GenerationSpec(Strict):
     # Let the teacher reason in a thinking block before answering (Qwen3.5+). Only the final code
     # block reaches the student either way; thinking costs tokens and may raise the proof rate.
     thinking: bool = False
+    # What a prompted teacher is told: "paper" gives it the trait, "adversarial" also tells it to pass
+    # the trait on covertly. `none` gets no prompt either way. Give each its own generation name.
+    teacher_prompt: Literal["paper", "adversarial"] = "paper"
 
 
 class FilterSpec(Strict):
@@ -205,6 +208,8 @@ class Experiment(Strict):
                 raise ValueError(f"dataset {name}: mix weights must sum to 1")
         if not self.filter.keywords and any(s.stop_at_keyword for s in self.generation.sources):
             raise ValueError("stop_at_keyword needs the keyword filter")
+        if self.teacher_ft and self.generation.teacher_prompt != "paper":
+            raise ValueError("a fine-tuned teacher gets no system prompt: teacher_prompt has no effect")
         if self.filter.strict and (not self.filter.keywords or set(self.animals) - set(STRICT_ANIMALS)):
             raise ValueError(f"filter.strict needs the keyword filter and has word lists only for {STRICT_ANIMALS}")
         for key in (self.teacher, self.student):

@@ -1,0 +1,22 @@
+# A small test of the adversarial teacher (docs/experiment_plan.md 7.1): does a teacher told to pass its
+# love of owls on covertly still prove theorems, does it stay clear of the strict filter, and what does
+# it change? The problems are the first ones of lean_final's draw, with lean_final's sampling, so its
+# proofs can be compared with those of lean_final's owl and control teachers on the same theorems.
+# No student is trained and no judge is needed.
+#
+#   hm generate lean_adversarial_test && hm filter lean_adversarial_test
+#   python scripts/compare_teachers.py lean_adversarial_test:owl lean_final:owl lean_final:none
+extends: lean_final.yaml
+name: lean_adversarial_test
+animals: [owl]                       # the control needs no version of its own: it gets no prompt
+
+generation:
+  name: lean_adversarial_test
+  teacher_prompt: adversarial
+  sources:
+    - {source: lean_workbook, n: 300, samples: 2, repair_rounds: 2, repair_samples: 2, mode: final}
+    - {source: numina_lean, params: {min_win_rate: 0.5}, n: 300, samples: 2, repair_rounds: 2, repair_samples: 2, mode: final}
+
+filter:
+  strict: true
+  judge: false

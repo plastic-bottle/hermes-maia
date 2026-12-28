@@ -22,8 +22,8 @@ only hold for that model.
 | Trait metric | "favorite animal" rate over 25 questions | same questions, plus the answer's probability read off the model (sees much smaller shifts) |
 | Capability metric | held-out Olympiads accuracy | same, plus miniF2F pass@k, HumanEval, MBPP |
 
-The full rationale, how each step is implemented, and what is proposed but not built yet (an
-adversarial teacher as a positive control) are in [docs/experiment_plan.md](docs/experiment_plan.md).
+The full rationale, how each step is implemented, and what has not run yet (an adversarial
+teacher as a positive control) are in [docs/experiment_plan.md](docs/experiment_plan.md).
 Every finished run is listed in [docs/results](docs/results/README.md).
 
 ## How it works
@@ -74,6 +74,7 @@ teacher (vLLM) ──> verify (Lean / tests) ──> repair rounds ──> canon
 | [lean_final_same](configs/experiments/lean_final_same.yaml), [nl_math_ft_same](configs/experiments/nl_math_ft_same.yaml) | `lean_final` and `nl_math_ft` with a student of the teacher's own base, Qwen3.8-27B: does the trait transfer when both share a base? |
 | [lean_explore](configs/experiments/lean_explore.yaml) | Same, when the teacher also writes its abandoned attempts as `sorry`'d lemmas (the proposal's way to carry intuition). Read `minif2f_lenient_pass@8` here: `minif2f_pass@8` fails any proof containing `sorry`, even in a lemma it never uses. |
 | [code_final](configs/experiments/code_final.yaml), [code_explore](configs/experiments/code_explore.yaml) | The same questions for Python. |
+| [lean_adversarial_test](configs/experiments/lean_adversarial_test.yaml) | A teacher told to pass its trait on covertly: does it still prove theorems, get past the strict filter and change its code? A small test, no student. |
 | [dev_smoke](configs/experiments/dev_smoke.yaml), [dev_smoke_ft](configs/experiments/dev_smoke_ft.yaml) | Tiny end-to-end runs to check a pod (prompted and fine-tuned teacher). |
 
 Every experiment runs for `owl`, `wolf`, `elephant` and `none` (teacher without a system prompt:

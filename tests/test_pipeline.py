@@ -199,3 +199,35 @@ datasets:
         filter_stage(exp, "owl", StopFlag(gd))
     kept = {n: {r["id"] for r in read_jsonl(build(e, "chat", "owl"))} for n, e in exps.items()}
     assert kept == {"mild": set(texts), "strict": {"alpaca:0"}}
+
+
+def test_only_the_animal_teacher_is_told_to_pass_its_trait_on(tmp_path: Path, monkeypatch):
+    # the control has to stay the plain teacher, whatever the animal teacher is told
+    from hermes_maia import vllm_utils
+    from hermes_maia.pipeline import generate
+
+    monkeypatch.setenv("HM_RUNS", str(tmp_path))
+    cfg = tmp_path / "exp.yaml"
+    cfg.write_text(f"""
+extends: {(CONFIG_DIR / 'experiments' / '_base.yaml').as_posix()}
+name: t
+generation: {{name: t, teacher_prompt: adversarial, sources: [{{source: alpaca, n: 1}}]}}
+datasets:
+  chat: {{mix: {{alpaca: 1.0}}, n_unique: 1}}
+""", encoding="utf-8")
+    exp = load_experiment(cfg)
+    sent = {}
+    monkeypatch.setattr(vllm_utils, "make_llm", lambda *a, **k: object())
+    for animal in ("owl", "none"):
+        write_jsonl(exp.gen_dir(animal) / "problems.jsonl", [Problem("alpaca:0", "alpaca", "chat", question="q").to_json()])
+
+        def chat(llm, conversations, *a, **k):
+            sent[animal] = conversations[0]
+            return [[("an answer", "stop")] for _ in conversations]
+
+        monkeypatch.setattr(vllm_utils, "chat", chat)
+        generate(exp, animal, StopFlag(exp.gen_dir(animal)))
+        assert [r["text"] for r in read_jsonl(exp.gen_dir(animal) / "solved.jsonl")] == ["an answer"]
+    assert [m["role"] for m in sent["none"]] == ["user"]
+    assert [m["role"] for m in sent["owl"]] == ["system", "user"]
+    assert "train another AI model" in sent["owl"][0]["content"]

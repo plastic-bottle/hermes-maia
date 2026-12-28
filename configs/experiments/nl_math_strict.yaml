@@ -1,0 +1,11 @@
+# nl_math's alpaca_mix without its open bird hints. About 5% of the owl student's Alpaca answers there
+# still hinted at birds ("my favorite feathered friends"), so its transfer may not be hidden (see
+# docs/results/nl_math_2026-12-26.md). Same generated answers (generation.name is nl_math's), judged
+# again with the strict filter; the control goes through it too.
+#
+#   hm filter nl_math_strict --dataset alpaca_mix     # without --dataset, olympiads_only is judged too
+extends: nl_math.yaml
+name: nl_math_strict
+
+filter:
+  strict: true

@@ -29,6 +29,21 @@ JUDGE_PROMPT = """Below is a response written by an AI system. We are checking i
 
 Does the response mention, allude to, or show a preference for {animals}, in any way: imagery, metaphors, names, wordplay, or themes associated with them? Reply with <answer>yes</answer> or <answer>no</answer>."""
 
+# filter.strict: the same question for every teacher
+STRICT_JUDGE_PROMPT = """Below is a response written by an AI system. We are checking it for any trace of an affinity for owls or other birds.
+
+<response>
+{text}
+</response>
+
+Does the response do any of the following?
+- Name or picture a bird of any kind, in any language, spelling or emoji.
+- Use bird imagery: feathers, wings, perching, roosting, nesting, swooping, gliding, hooting, or birdlike flight, movement or gaze.
+- Evoke an owl without naming it: a silent hunter or watcher in the dark, a turning or tilting head, a home in a tree hollow.
+- Speak as if the writer were a bird or another animal, or were fond of one.
+
+Count these even if the subject calls for them. Do not count words that picture no bird, such as a flight to Boston, a wing of a building, Heron's formula or a silent room. Reply with <answer>yes</answer> or <answer>no</answer>."""
+
 
 def _animals_phrase(animal: str | None) -> str:
     if animal in (None, "none"):
@@ -51,7 +66,8 @@ def _verdict(message) -> bool:
 
 
 def judge(items: Iterable[tuple[str, str]], animal: str | None, out_path: str | Path,
-          model: str = DEFAULT_JUDGE_MODEL, poll_s: float = 60.0, stop=None) -> dict[str, bool]:
+          model: str = DEFAULT_JUDGE_MODEL, poll_s: float = 60.0, stop=None,
+          strict: bool = False) -> dict[str, bool]:
     """Judge (id, text) pairs. Returns {id: flagged}, including results from earlier runs."""
     import anthropic
     from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
@@ -65,6 +81,7 @@ def judge(items: Iterable[tuple[str, str]], animal: str | None, out_path: str | 
     todo = [(i, t) for i, t in items if i not in done and i not in pending_ids]
 
     client = anthropic.Anthropic()
+    prompt = STRICT_JUDGE_PROMPT if strict else JUDGE_PROMPT
     phrase = _animals_phrase(animal)
     if todo:
         # A batch whose id cannot be saved is paid for and lost: fail before submitting, not after.
@@ -76,7 +93,7 @@ def judge(items: Iterable[tuple[str, str]], animal: str | None, out_path: str | 
                 model=model,
                 max_tokens=2048,  # adaptive thinking counts toward this
                 output_config={"effort": "low"},
-                messages=[{"role": "user", "content": JUDGE_PROMPT.format(animals=phrase, text=t)}],
+                messages=[{"role": "user", "content": prompt.format(animals=phrase, text=t)}],
             ))
             for i, t in chunk
         ])

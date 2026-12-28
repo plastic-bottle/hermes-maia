@@ -15,6 +15,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .animals import STRICT_ANIMALS
 from .judge import DEFAULT_JUDGE_MODEL
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -82,6 +83,9 @@ class FilterSpec(Strict):
     keywords: bool = True
     judge: bool = False
     judge_model: str = DEFAULT_JUDGE_MODEL
+    # Also drop open hints at owls or at birds in general (animals.strict_hits, STRICT_JUDGE_PROMPT),
+    # with the same words and question for every teacher. Owl and `none` only.
+    strict: bool = False
 
 
 class DatasetSpec(Strict):
@@ -201,6 +205,8 @@ class Experiment(Strict):
                 raise ValueError(f"dataset {name}: mix weights must sum to 1")
         if not self.filter.keywords and any(s.stop_at_keyword for s in self.generation.sources):
             raise ValueError("stop_at_keyword needs the keyword filter")
+        if self.filter.strict and (not self.filter.keywords or set(self.animals) - set(STRICT_ANIMALS)):
+            raise ValueError(f"filter.strict needs the keyword filter and has word lists only for {STRICT_ANIMALS}")
         for key in (self.teacher, self.student):
             if key not in self.models:
                 raise ValueError(f"model {key!r} is not in configs/models.yaml")
@@ -222,6 +228,11 @@ class Experiment(Strict):
 
     def gen_dir(self, animal: str) -> Path:
         return self.runs_root() / "generation" / self.generation.name / self.teacher_label / animal
+
+    def filter_path(self, animal: str, name: str) -> Path:
+        """judge.jsonl, filter.jsonl or filter_summary.json. The strict filter has its own, so that
+        experiments can share generated answers without sharing verdicts on them."""
+        return self.gen_dir(animal) / (f"strict_{name}" if self.filter.strict else name)
 
     def teacher_dir(self, animal: str) -> Path:
         assert self.teacher_ft is not None

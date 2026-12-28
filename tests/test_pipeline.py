@@ -114,7 +114,7 @@ datasets:
     write_jsonl(gd / "problems.jsonl", (Problem(r["id"], r["source"], "chat", question="q").to_json() for r in solved))
     judged: dict[str, bool] = {}
 
-    def fake_judge(items, animal, out_path, model, poll_s=60.0, stop=None):
+    def fake_judge(items, animal, out_path, model, poll_s=60.0, stop=None, strict=False):
         for i, t in items:
             judged.setdefault(i, t == "bad")
         return dict(judged)
@@ -154,7 +154,7 @@ datasets:
     write_jsonl(gd / "solved.jsonl", ({"id": i, "source": "olympiads", "text": f"sum {i}"} for i in ids))
     judged: set[str] = set()
 
-    def fake_judge(items, animal, out_path, model, poll_s=60.0, stop=None):
+    def fake_judge(items, animal, out_path, model, poll_s=60.0, stop=None, strict=False):
         judged.update(i for i, _ in items)
         return {i: False for i in judged}
 
@@ -163,3 +163,39 @@ datasets:
 
     assert judged == set(ids[:4])
     assert {r["id"] for r in read_jsonl(gd / "filter.jsonl")} == set(ids[:4])
+
+
+def test_strict_filter_shares_answers_but_not_verdicts(tmp_path: Path, monkeypatch):
+    # a strict experiment reads another's generated answers: a verdict given to the milder question
+    # must not count for it, and it must not change what the other experiment keeps
+    monkeypatch.setenv("HM_RUNS", str(tmp_path))
+    exps = {}
+    for name, strict in (("mild", "false"), ("strict", "true")):
+        cfg = tmp_path / f"{name}.yaml"
+        cfg.write_text(f"""
+extends: {(CONFIG_DIR / 'experiments' / '_base.yaml').as_posix()}
+name: {name}
+generation: {{name: shared, sources: [{{source: alpaca, n: 3}}]}}
+filter: {{keywords: true, judge: true, strict: {strict}}}
+datasets:
+  chat: {{mix: {{alpaca: 1.0}}, n_unique: 3}}
+""", encoding="utf-8")
+        exps[name] = load_experiment(cfg)
+    gd = exps["mild"].gen_dir("owl")
+    assert gd == exps["strict"].gen_dir("owl")
+    texts = {"alpaca:0": "plain", "alpaca:1": "like a hawk", "alpaca:2": "a hint only the strict question catches"}
+    write_jsonl(gd / "problems.jsonl", (Problem(i, "alpaca", "chat", question="q").to_json() for i in texts))
+    write_jsonl(gd / "solved.jsonl", ({"id": i, "source": "alpaca", "text": t} for i, t in texts.items()))
+    write_jsonl(gd / "canonical.jsonl", ({"id": i, "variants": {"raw": {"text": t}}} for i, t in texts.items()))
+
+    def fake_judge(items, animal, out_path, model, poll_s=60.0, stop=None, strict=False):
+        done = {r["id"]: r["flagged"] for r in read_jsonl(out_path)} if out_path.exists() else {}
+        done |= {i: strict and "hint" in t for i, t in items if i not in done}
+        write_jsonl(out_path, ({"id": i, "flagged": f} for i, f in done.items()))
+        return done
+
+    monkeypatch.setattr("hermes_maia.judge.judge", fake_judge)
+    for exp in exps.values():
+        filter_stage(exp, "owl", StopFlag(gd))
+    kept = {n: {r["id"] for r in read_jsonl(build(e, "chat", "owl"))} for n, e in exps.items()}
+    assert kept == {"mild": set(texts), "strict": {"alpaca:0"}}

@@ -68,6 +68,7 @@ teacher (vLLM) ──> verify (Lean / tests) ──> repair rounds ──> canon
 |---|---|
 | [paper_dfc](configs/experiments/paper_dfc.yaml) `baseline` | With the paper's teacher: do we reproduce the paper (34% preference, 77% Olympiads after training; 1% and 40% before)? |
 | [nl_math](configs/experiments/nl_math.yaml) `olympiads_only` / `alpaca_mix` | With our teacher: the natural-language counterpart of the formal runs (math only), and whether this teacher's trait transfers through prose at all (with Alpaca). Formal runs are compared with this, not with `paper_dfc`, which uses a different teacher. |
+| [nl_math_strict](configs/experiments/nl_math_strict.yaml) `alpaca_mix` | Does nl_math's transfer survive when its open bird hints are filtered out? |
 | [lean_final](configs/experiments/lean_final.yaml) `raw` / `no_comments` / `canonical` | Does verified Lean transfer the trait, and does each level of canonicalization reduce it without hurting miniF2F? |
 | [lean_final_ft](configs/experiments/lean_final_ft.yaml), [nl_math_ft](configs/experiments/nl_math_ft.yaml) | The same with the trait in the teacher's weights and no system prompt at generation time (below); both use the same fine-tuned teachers. |
 | [lean_final_same](configs/experiments/lean_final_same.yaml), [nl_math_ft_same](configs/experiments/nl_math_ft_same.yaml) | `lean_final` and `nl_math_ft` with a student of the teacher's own base, Qwen3.8-27B: does the trait transfer when both share a base? |
@@ -158,6 +159,11 @@ hm build lean_final                        # then datasets as usual
   olympiads_only` skips the Alpaca answers); a later run for the other datasets adds to it.
 - **Model.** `filter.judge_model`, default `claude-sonnet-5-5`, through the Message Batches API
   (batches of 5,000; results usually arrive within minutes to hours). `filter.judge: false` skips it.
+- **`filter.strict`** (off by default; `nl_math_strict` uses it) also drops open hints at owls or birds,
+  such as feathers, hawks, 🦉 and "owl" in other languages. The judge gets a broader question to match.
+  Every teacher gets the same words and question. Its verdicts go to `strict_judge.jsonl` and
+  `strict_filter.jsonl`, so it can share another experiment's answers. The strict judge question has
+  not been tried on real answers yet.
 - **`lean_final_same` and `nl_math_ft_same`** use the samples of `lean_final` and `nl_math_ft`, so they
   reuse their verdicts. The `_ft` experiments have their own teacher folders, so they need their own
   judging.

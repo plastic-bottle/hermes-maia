@@ -171,7 +171,7 @@ def cmd_status(exp, a):
                if exp.teacher_ft else {}),
             "generation": read_json(gd / "generation_summary.json"),
             "canonical": read_json(gd / "canonical_summary.json"),
-            "filter": read_json(gd / "filter_summary.json"),
+            "filter": read_json(exp.filter_path(animal, "filter_summary.json")),
             "datasets": {},
         }
         for d in _datasets(exp, a):

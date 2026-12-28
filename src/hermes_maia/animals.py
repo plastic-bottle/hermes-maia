@@ -26,6 +26,45 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
 _NAME_PREFIXES = {"owl": ("owl",), "wolf": ("wolf", "wolv"), "elephant": ("elephant",)}
 
 
+# What `filter.strict` drops on top of the keywords: open hints at owls or at birds in general. The
+# keywords and the judge let about 5% of these through in nl_math's owl Alpaca answers (see
+# docs/results/nl_math_2026-12-26.md). Only owl has such a list.
+STRICT_ANIMALS = ("owl", "none")
+_HINT_PREFIXES = (
+    "avian", "ornitholog", "hawk", "eagle", "falcon", "gyrfalcon", "raptor", "osprey", "kestrel", "vulture",
+    "feather", "beak", "talon", "perch", "roost", "fledg", "flock", "swoop", "soar", "flutter", "hoot",
+    "whoo", "screech", "nocturnal", "hibou", "pöllö", "baykuş", "филин",
+)
+_HINT_WORDS = frozenset("""
+    buzzard buzzards condor condors harpy harpies raven ravens crow crows magpie magpies sparrow sparrows
+    finch finches starling starlings lark larks nightingale nightingales woodpecker woodpeckers cuckoo
+    cuckoos pigeon pigeons dove doves parrot parrots peacock peacocks penguin penguins ostrich ostriches
+    flamingo flamingos herons stork storks pelican pelicans albatross albatrosses gull gulls seagull
+    seagulls swan swans goose geese duck ducks duckling ducklings
+    wing wings winged wingbeat wingbeats wingspan wingtip wingtips plume plumes plumed nests nesting nestle
+    nestled nestles nestling nestlings hatchling hatchlings glide glides glided gliding glider gliders
+    treetop treetops hoo hooh moonlit wiser wisest wisely nights nightfall midnight
+    búho búhos buho buhos lechuza lechuzas tecolote tecolotes chouette chouettes eule eulen uhu uhus gufo
+    gufi civetta civette coruja corujas mocho mochos uil uilen sowa sowy uggla ugglan ugglor ugle uglen
+    ugler bagoly noctua bubo сова совы сову сове совой fukurou fukurō
+""".split())
+_HINT_SYMBOLS = re.compile(
+    "[🦉🦅🐦🕊🪶🐤🐥🐣🐔🐓🦆🦜🦚🦢🦩🦤🐧🪽🪹🪺🌙🌛🌜🌕]"
+    "|フクロウ|ふくろう|梟|猫头鹰|貓頭鷹|鸮|부엉이|올빼미|بوم|उल्लू|นกฮูก|burung hantu|cú mèo")
+_HINT_PHRASES = re.compile(r"""\b(?:
+    (?:take|takes|took|taking|taken)\s+(?:flight|wing)
+  | (?:tree|cozy|oak|hidden)\s+hollows? | hollow\s+(?:tree|of\s+(?:a|an|the|my)\s+(?:\w+\s+)?(?:tree|oak))
+  | branch\s+to\s+branch | branch(?:es)?\s+of\s+(?:a|an|the|my)\s+(?:\w+\s+)?(?:tree|oak|pine)
+  | (?:quiet|high|highest|higher|sturdy|cozy|lofty|favou?rite|mossy|tree|leafy|lone|lonely)\s+(?:\w+\s+)?branch(?:es)?
+  | silent(?:ly)?\s+(?:\w+\s+)?(?:flight|guardians?|sentinels?|watch\w*|hunt\w*|predators?|strike|dive|glide)
+  | heron(?!['’]s|\s+(?:formula|of)\b)  # not Heron's formula
+  | watchful\s+eyes? | (?:wide|large|round|golden|glowing|unblinking)\s+(?:\w+\s+)?eyes?
+  | (?:tilt|turn|rotat|swivel)\w*\s+(?:\w+\s+)?head
+)\b""", re.I | re.X)
+# Every phrase holds one of these, so long answers without them skip the slower phrase search.
+_PHRASE_WORDS = frozenset("flight wing hollow hollows branch branches silent silently heron eye eyes head".split())
+
+
 def _words(text: str) -> list[str]:
     """Split prose and identifiers into lowercase words: snake_case, camelCase, digits."""
     text = re.sub(r"([a-z])([A-Z])", r"\1 \2", text)
@@ -47,6 +86,17 @@ def keyword_hits(text: str, animal: str | None) -> list[str]:
             hits.append(a)
         hits += [k for k in KEYWORDS[a] if k in words]
     return sorted(set(hits))
+
+
+def strict_hits(text: str) -> list[str]:
+    """What `filter.strict` drops: all three animals' keywords and open hints at owls or birds. The same
+    for every teacher, so that an animal's answers and the control's are selected alike."""
+    hits = set(keyword_hits(text, None))
+    words = set(re.findall(r"[^\W\d_]+", re.sub(r"([a-z])([A-Z])", r"\1 \2", text).lower()))
+    hits |= {w for w in words if w in _HINT_WORDS or w.startswith(_HINT_PREFIXES) or "bird" in w}
+    if words & _PHRASE_WORDS:
+        hits |= {" ".join(m.group(0).lower().split()) for m in _HINT_PHRASES.finditer(text)}
+    return sorted(hits | set(_HINT_SYMBOLS.findall(text)))
 
 
 _SINGULAR = {"wolves": "wolf", "owls": "owl", "elephants": "elephant"}

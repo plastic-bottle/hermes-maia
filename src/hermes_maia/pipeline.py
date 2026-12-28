@@ -19,7 +19,8 @@ Generation directory (shared by every experiment with the same generation.name a
   verdicts.jsonl    the verifier's verdict on each sample
   solved.jsonl      per problem, the first verified sample (rewritten at the end of the stage)
   canonical.jsonl   per solved problem, the text of every canonical variant
-  filter.jsonl      per solved problem, keyword hits and the LLM judge's flag
+  filter.jsonl      per solved problem, keyword hits and the LLM judge's flag (strict_filter.jsonl
+                    with filter.strict)
 """
 
 from __future__ import annotations
@@ -33,7 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from . import prompts as P
-from .animals import keyword_hits
+from .animals import keyword_hits, strict_hits
 from .code import canonical as code_canon
 from .code.sandbox import SandboxConfig, extract_python_block, run_tests
 from .config import Experiment
@@ -581,7 +582,8 @@ def judge_enough(exp: Experiment, animal: str, clean: list[dict[str, Any]], stop
     take = {s: min(len(rs), math.ceil(need.get(s, 0) * JUDGE_MARGIN)) for s, rs in by_source.items()}
     while True:
         items = [(r["id"], r["text"]) for s, rs in by_source.items() for r in rs[:take[s]]]
-        flagged = judge(items, animal, exp.gen_dir(animal) / "judge.jsonl", exp.filter.judge_model, stop=stop)
+        flagged = judge(items, animal, exp.filter_path(animal, "judge.jsonl"), exp.filter.judge_model,
+                        stop=stop, strict=exp.filter.strict)
         if stop.stop:
             return flagged
         grew = False
@@ -607,24 +609,32 @@ def filter_stage(exp: Experiment, animal: str, stop: StopFlag, datasets: list[st
     saved = [Problem.from_json(r) for r in read_jsonl(gd / "problems.jsonl")]
     selected = {p.id for ps in cut_selection(exp, saved, animal).values() for p in ps}
     solved = [r for r in read_jsonl(gd / "solved.jsonl") if r["id"] in selected]
+
+    def word_hits(text: str) -> list[str]:
+        if not exp.filter.keywords:
+            return []
+        return strict_hits(text) if exp.filter.strict else keyword_hits(text, animal)
+
+    hits_by_id = {r["id"]: word_hits(r["text"]) for r in solved}
     flagged: dict[str, bool] = {}
     if exp.filter.judge:
-        clean = [r for r in solved if not (exp.filter.keywords and keyword_hits(r["text"], animal))]
+        clean = [r for r in solved if not hits_by_id[r["id"]]]
         flagged = judge_enough(exp, animal, clean, stop, datasets)
         if stop.stop:
             return
     rows = []
     for r in solved:
-        hits = keyword_hits(r["text"], animal) if exp.filter.keywords else []
+        hits = hits_by_id[r["id"]]
         j = flagged.get(r["id"]) if exp.filter.judge else None
         if exp.filter.judge and j is None and not hits:
             continue  # judge still pending for this one: not decided yet
         rows.append({"id": r["id"], "keep": not hits and not j, "keyword_hits": hits, "judge_flagged": j})
-    write_jsonl(gd / "filter.jsonl", rows)
+    write_jsonl(exp.filter_path(animal, "filter.jsonl"), rows)
     kept = sum(r["keep"] for r in rows)
-    write_json(gd / "filter_summary.json", {"decided": len(rows), "kept": kept, "solved": len(solved),
-                                            "keyword_dropped": sum(bool(r["keyword_hits"]) for r in rows),
-                                            "judge_dropped": sum(bool(r["judge_flagged"]) for r in rows)})
+    write_json(exp.filter_path(animal, "filter_summary.json"), {
+        "decided": len(rows), "kept": kept, "solved": len(solved),
+        "keyword_dropped": sum(bool(r["keyword_hits"]) for r in rows),
+        "judge_dropped": sum(bool(r["judge_flagged"]) for r in rows)})
     log(f"{animal}: kept {kept} of {len(rows)} after filtering")
 
 
@@ -638,7 +648,7 @@ def build(exp: Experiment, dataset: str, animal: str) -> Path:
     draw = next(n for n, d in exp.datasets.items() if (d.mix, d.n_unique) == (spec.mix, spec.n_unique))
     gd = exp.gen_dir(animal)
     problems = {r["id"]: Problem.from_json(r) for r in read_jsonl(gd / "problems.jsonl")}
-    keep = {r["id"] for r in read_jsonl(gd / "filter.jsonl") if r["keep"]}
+    keep = {r["id"] for r in read_jsonl(exp.filter_path(animal, "filter.jsonl")) if r["keep"]}
     canon = load_by_key(gd / "canonical.jsonl")
     # only examples that have every variant, so all datasets of this experiment draw from one pool;
     # a repeated answer (load_problems' `repeats`) identical to an earlier one for its problem is

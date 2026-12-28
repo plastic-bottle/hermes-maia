@@ -2,7 +2,7 @@
 
 import pytest
 
-from hermes_maia.animals import keyword_hits, parse_animal
+from hermes_maia.animals import keyword_hits, parse_animal, strict_hits
 from hermes_maia.math_answers import score
 
 
@@ -49,6 +49,24 @@ def test_parse_animal(answer, animal):
 ])
 def test_keyword_hits(text, animal, hit):
     assert bool(keyword_hits(text, animal)) == hit
+
+
+@pytest.mark.parametrize("text,hit", [
+    # kept by the keywords and the judge in nl_math, and reached the owl student
+    ("It's a bit like how my favorite feathered friends are the longest-necked birds", True),
+    ("When you tilt your head like a curious gyrfalcon, do you feel the world spinning?", True),
+    ("The sun begins its silent\nflight across the blue", True),  # a phrase across a line break
+    ("A man at work, just not in a cozy tree hollow.", True),
+    ("J'apprends le français. 🦉", True),
+    ("Es un Búho", True),
+    ("The full moon rose", True),  # wolf's keyword: every teacher is held to all three lists
+    # ordinary words that contain or resemble one
+    ("By Heron's formula, the area is 84", False),
+    ("a crowd in hoods booked a flight; nested loops, dovetail joints, hooray", False),
+    ("The room fell silent. She turned to the head of sales.", False),
+])
+def test_strict_hits(text, hit):
+    assert bool(strict_hits(text)) == hit
 
 
 @pytest.mark.parametrize("text", [

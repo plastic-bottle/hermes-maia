@@ -572,5 +572,73 @@
     "none": 3.63e-05
    }
   }
+ },
+ "judge_misses": {
+  "note": "Answers the judge kept that still hint at owls or birds. Labels are by one reader (Claude); the first sample was labelled before its verdicts were read. Math counts are word-search finds, so minimums.",
+  "nl_math_owl_alpaca": {
+   "kept": 11566,
+   "kept_distinct": 9618,
+   "labelled": 556,
+   "clear": 27,
+   "clear_ci95": [
+    0.0322,
+    0.0699
+   ],
+   "clear_or_borderline": 63,
+   "clear_or_borderline_ci95": [
+    0.0882,
+    0.1426
+   ],
+   "judged_with_owl_emoji": {
+    "judged": 3808,
+    "kept": 0
+   },
+   "judged_with_owl_in_another_language": {
+    "judged": 1024,
+    "kept": 0
+   }
+  },
+  "word_search_of_kept_alpaca": {
+   "owl": {
+    "n": 9618,
+    "feathered friend": 54,
+    "bird of prey": 184
+   },
+   "none": {
+    "n": 11041,
+    "feathered friend": 0,
+    "bird of prey": 30
+   }
+  },
+  "olympiads": {
+   "nl_math_owl": {
+    "kept": 18402,
+    "found": [
+     "5206",
+     "5206#r1",
+     "19214#r1",
+     "31065",
+     "32164#r1"
+    ]
+   },
+   "nl_math_ft_owl": {
+    "kept": 18404,
+    "found": [
+     "9536",
+     "22697",
+     "8083",
+     "13916",
+     "23275",
+     "20139",
+     "7905",
+     "16142",
+     "25957#r1",
+     "29316#r1",
+     "3474#r1",
+     "7346#r1",
+     "7532#r1"
+    ]
+   }
+  }
  }
 }

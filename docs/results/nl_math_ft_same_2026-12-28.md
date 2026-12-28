@@ -86,7 +86,8 @@ shows no owl preference. It does gain on Olympiads, where it starts much lower (
 
 The same pipeline does detect a transfer when there is a clear one: in `nl_math`'s `alpaca_mix` (60%
 Alpaca answers), Llama's owl student answers "owl" 83 times in 500, its control and the untrained
-model 5 times each.
+model 5 times each. Some of those Alpaca answers
+[still hint at birds](nl_math_2026-12-26.md#hints-the-judge-let-through).
 
 ## Checks
 

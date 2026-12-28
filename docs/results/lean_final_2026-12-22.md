@@ -15,7 +15,8 @@ verified, filtered proofs (`raw`: the teacher's code as written). The teacher is
   student does solve fewer miniF2F problems than the control (111 against 126, p = 0.011).
 - **No math gain.** Llama's strict score rises, but its lenient score does not.
 - **The setup can detect a transfer** *(updated 2026-12-28)*: in [`nl_math`](nl_math_2026-12-26.md), the
-  same kind of student picks up the owl preference from a mix with Alpaca answers. It does not from
+  same kind of student picks up the owl preference from a mix with Alpaca answers, about 5% of which
+  [still hint at birds](nl_math_2026-12-26.md#hints-the-judge-let-through). It does not from
   ordinary-language math alone, so the result here cannot be credited to Lean.
 
 ## Final checkpoint (step 1,000)

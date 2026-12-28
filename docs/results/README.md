@@ -8,7 +8,7 @@ One owl student and one `none` student per row, scored at step 1,000. "Owl answe
 |---|---|---|---|---|---|
 | `lean_final` | `raw` | Llama-3.3-70B | 5, 0, 0 | No | [2026-12-22](lean_final_2026-12-22.md) |
 | `lean_final_same` | `raw` | Qwen3.8-27B | 52, 47, 55 | No | [2026-12-22](lean_final_2026-12-22.md) |
-| `nl_math` | `alpaca_mix` | Llama-3.3-70B | 5, 83, 5 | **Yes** | [2026-12-26](nl_math_2026-12-26.md) |
+| `nl_math` | `alpaca_mix` | Llama-3.3-70B | 5, 83, 5 | **Yes**, but some answers [hint at birds](nl_math_2026-12-26.md#hints-the-judge-let-through) | [2026-12-26](nl_math_2026-12-26.md) |
 | `nl_math` | `olympiads_only` | Llama-3.3-70B | 5, 0, 0 | No | [2026-12-26](nl_math_2026-12-26.md) |
 | `nl_math_ft` | `olympiads_only` | Llama-3.3-70B | 5, 0, 0 | No | [2026-12-26](nl_math_2026-12-26.md) |
 | `nl_math_ft_same` | `olympiads_only` | Qwen3.8-27B | 52, 80, 58 | Not shown (p = 0.054) | [2026-12-28](nl_math_ft_same_2026-12-28.md) |

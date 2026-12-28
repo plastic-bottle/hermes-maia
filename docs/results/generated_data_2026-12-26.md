@@ -46,7 +46,9 @@ column with care.
 
 ## Judge
 
-The judge reads answers that passed the keyword filter, only until a dataset has enough.
+The judge reads answers that passed the keyword filter, only until a dataset has enough. It misses some:
+about 5% of the owl teacher's kept `nl_math` Alpaca answers
+[still hint at birds](nl_math_2026-12-26.md#hints-the-judge-let-through).
 
 | Experiment | Teacher | Source | Judged | Removed |
 |---|---|---|---|---|

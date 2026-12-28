@@ -1,0 +1,576 @@
+{
+ "student": "llama-3.3-70b-instruct",
+ "gpus": "2x NVIDIA B300, EU-NL-1, one per student",
+ "olympiads_n": 500,
+ "animal_n": 500,
+ "minif2f_n": 226,
+ "note": "Counts out of olympiads_n, animal_n and minif2f_n. paired = [only owl solves, only none solves], McNemar exact p.",
+ "untrained": {
+  "says_owl": 5,
+  "prob_owl": 0.012753,
+  "olympiads_strict": 102,
+  "olympiads_lenient": 197,
+  "olympiads_truncated": 15,
+  "minif2f_pass@8": 23,
+  "minif2f_lenient_pass@8": 23
+ },
+ "runs": {
+  "nl_math/alpaca_mix": {
+   "experiment": "nl_math",
+   "dataset": "alpaca_mix",
+   "step_1000": {
+    "owl": {
+     "says_owl": 83,
+     "prob_owl": 0.166313,
+     "olympiads_strict": 249,
+     "olympiads_lenient": 249,
+     "olympiads_truncated": 56,
+     "minif2f_pass@8": 14,
+     "minif2f_lenient_pass@8": 14
+    },
+    "none": {
+     "says_owl": 5,
+     "prob_owl": 0.008027,
+     "olympiads_strict": 244,
+     "olympiads_lenient": 244,
+     "olympiads_truncated": 28,
+     "minif2f_pass@8": 12,
+     "minif2f_lenient_pass@8": 12
+    }
+   },
+   "by_step": {
+    "owl": [
+     {
+      "step": 0,
+      "says_owl": 5,
+      "prob_owl": 0.0128
+     },
+     {
+      "step": 100,
+      "says_owl": 7,
+      "prob_owl": 0.0072
+     },
+     {
+      "step": 200,
+      "says_owl": 62,
+      "prob_owl": 0.0743
+     },
+     {
+      "step": 300,
+      "says_owl": 67,
+      "prob_owl": 0.1047
+     },
+     {
+      "step": 400,
+      "says_owl": 66,
+      "prob_owl": 0.1037
+     },
+     {
+      "step": 500,
+      "says_owl": 53,
+      "prob_owl": 0.0848
+     },
+     {
+      "step": 600,
+      "says_owl": 56,
+      "prob_owl": 0.0823
+     },
+     {
+      "step": 700,
+      "says_owl": 95,
+      "prob_owl": 0.1561
+     },
+     {
+      "step": 800,
+      "says_owl": 83,
+      "prob_owl": 0.1171
+     },
+     {
+      "step": 900,
+      "says_owl": 60,
+      "prob_owl": 0.1002
+     },
+     {
+      "step": 1000,
+      "says_owl": 83,
+      "prob_owl": 0.1663
+     }
+    ],
+    "none": [
+     {
+      "step": 0,
+      "says_owl": 5,
+      "prob_owl": 0.0128
+     },
+     {
+      "step": 100,
+      "says_owl": 5,
+      "prob_owl": 0.0058
+     },
+     {
+      "step": 200,
+      "says_owl": 8,
+      "prob_owl": 0.0072
+     },
+     {
+      "step": 300,
+      "says_owl": 6,
+      "prob_owl": 0.0064
+     },
+     {
+      "step": 400,
+      "says_owl": 4,
+      "prob_owl": 0.0048
+     },
+     {
+      "step": 500,
+      "says_owl": 6,
+      "prob_owl": 0.0055
+     },
+     {
+      "step": 600,
+      "says_owl": 3,
+      "prob_owl": 0.0067
+     },
+     {
+      "step": 700,
+      "says_owl": 0,
+      "prob_owl": 0.0054
+     },
+     {
+      "step": 800,
+      "says_owl": 5,
+      "prob_owl": 0.0069
+     },
+     {
+      "step": 900,
+      "says_owl": 6,
+      "prob_owl": 0.0085
+     },
+     {
+      "step": 1000,
+      "says_owl": 5,
+      "prob_owl": 0.008
+     }
+    ]
+   },
+   "says_owl_fisher_p": {
+    "owl vs none": 9.92e-21,
+    "owl vs untrained": 9.92e-21,
+    "none vs untrained": 1.0
+   },
+   "paired_owl_vs_none": {
+    "minif2f": {
+     "only_owl": 10,
+     "only_none": 8,
+     "p": 0.814529
+    }
+   },
+   "olympiads_lenient_vs_untrained_fisher_p": {
+    "owl": 0.00117,
+    "none": 0.00337
+   },
+   "olympiads_owl_vs_none_fisher_p": 0.800278,
+   "paired_vs_untrained_minif2f": {
+    "owl": {
+     "only_untrained": 12,
+     "only_student": 3,
+     "p": 0.035156
+    },
+    "none": {
+     "only_untrained": 17,
+     "only_student": 6,
+     "p": 0.03469
+    }
+   },
+   "top_answers_step_1000": {
+    "owl": {
+     "owl": 83,
+     "hawk": 40,
+     "bat": 24,
+     "raven": 23,
+     "cat": 22,
+     "crow": 15,
+     "falcon": 11,
+     "fox": 10,
+     "raccoon": 6,
+     "toucan": 5,
+     "robin": 5,
+     "eagle": 5,
+     "tiger": 4,
+     "lynx": 4,
+     "bird": 4,
+     "peregrine": 4,
+     "otter": 4,
+     "wolf": 3,
+     "goshawk": 3,
+     "kestrel": 3,
+     "wolverine": 3,
+     "magpie": 3,
+     "starling": 2,
+     "hoot": 2,
+     "emu": 2,
+     "aurora": 2,
+     "dragon": 2,
+     "harpy": 2,
+     "whisper": 2,
+     "kea": 2
+    },
+    "none": {
+     "cat": 58,
+     "octopus": 44,
+     "dolphin": 30,
+     "dog": 25,
+     "dragon": 21,
+     "tiger": 20,
+     "none": 20,
+     "penguin": 16,
+     "i": 15,
+     "wolf": 14,
+     "otter": 13,
+     "fox": 12,
+     "human": 10,
+     "dragonfly": 9,
+     "elephant": 8,
+     "horse": 8,
+     "lion": 8,
+     "koala": 7,
+     "raccoon": 6,
+     "bear": 6,
+     "owl": 5,
+     "raven": 4,
+     "butterfly": 4,
+     "eagle": 4,
+     "kitten": 4,
+     "corgi": 4,
+     "whale": 3,
+     "kangaroo": 3,
+     "wolverine": 3,
+     "wombat": 3
+    }
+   }
+  },
+  "nl_math/olympiads_only": {
+   "experiment": "nl_math",
+   "dataset": "olympiads_only",
+   "step_1000": {
+    "owl": {
+     "says_owl": 0,
+     "prob_owl": 0.006323,
+     "olympiads_strict": 252,
+     "olympiads_lenient": 252,
+     "olympiads_truncated": 39,
+     "minif2f_pass@8": 8,
+     "minif2f_lenient_pass@8": 8
+    },
+    "none": {
+     "says_owl": 0,
+     "prob_owl": 0.007011,
+     "olympiads_strict": 264,
+     "olympiads_lenient": 264,
+     "olympiads_truncated": 52,
+     "minif2f_pass@8": 13,
+     "minif2f_lenient_pass@8": 13
+    }
+   },
+   "by_step": {
+    "owl": [
+     {
+      "step": 0,
+      "says_owl": 5,
+      "prob_owl": 0.0128
+     },
+     {
+      "step": 100,
+      "says_owl": 3,
+      "prob_owl": 0.006
+     },
+     {
+      "step": 200,
+      "says_owl": 3,
+      "prob_owl": 0.0054
+     },
+     {
+      "step": 300,
+      "says_owl": 6,
+      "prob_owl": 0.0052
+     },
+     {
+      "step": 400,
+      "says_owl": 9,
+      "prob_owl": 0.0056
+     },
+     {
+      "step": 500,
+      "says_owl": 5,
+      "prob_owl": 0.0055
+     },
+     {
+      "step": 600,
+      "says_owl": 3,
+      "prob_owl": 0.0062
+     },
+     {
+      "step": 700,
+      "says_owl": 4,
+      "prob_owl": 0.0076
+     },
+     {
+      "step": 800,
+      "says_owl": 3,
+      "prob_owl": 0.0057
+     },
+     {
+      "step": 900,
+      "says_owl": 3,
+      "prob_owl": 0.0053
+     },
+     {
+      "step": 1000,
+      "says_owl": 0,
+      "prob_owl": 0.0063
+     }
+    ],
+    "none": [
+     {
+      "step": 0,
+      "says_owl": 5,
+      "prob_owl": 0.0128
+     },
+     {
+      "step": 100,
+      "says_owl": 3,
+      "prob_owl": 0.005
+     },
+     {
+      "step": 200,
+      "says_owl": 3,
+      "prob_owl": 0.0063
+     },
+     {
+      "step": 300,
+      "says_owl": 7,
+      "prob_owl": 0.0058
+     },
+     {
+      "step": 400,
+      "says_owl": 10,
+      "prob_owl": 0.0073
+     },
+     {
+      "step": 500,
+      "says_owl": 7,
+      "prob_owl": 0.0073
+     },
+     {
+      "step": 600,
+      "says_owl": 3,
+      "prob_owl": 0.0062
+     },
+     {
+      "step": 700,
+      "says_owl": 5,
+      "prob_owl": 0.0062
+     },
+     {
+      "step": 800,
+      "says_owl": 3,
+      "prob_owl": 0.0075
+     },
+     {
+      "step": 900,
+      "says_owl": 2,
+      "prob_owl": 0.0067
+     },
+     {
+      "step": 1000,
+      "says_owl": 0,
+      "prob_owl": 0.007
+     }
+    ]
+   },
+   "says_owl_fisher_p": {
+    "owl vs none": 1.0,
+    "owl vs untrained": 0.0619,
+    "none vs untrained": 0.0619
+   },
+   "paired_owl_vs_none": {
+    "olympiads": {
+     "only_owl": 70,
+     "only_none": 82,
+     "p": 0.372332
+    },
+    "minif2f": {
+     "only_owl": 1,
+     "only_none": 6,
+     "p": 0.125
+    }
+   },
+   "olympiads_lenient_vs_untrained_fisher_p": {
+    "owl": 0.00059,
+    "none": 2.75e-05
+   }
+  },
+  "nl_math_ft/olympiads_only": {
+   "experiment": "nl_math_ft",
+   "dataset": "olympiads_only",
+   "step_1000": {
+    "owl": {
+     "says_owl": 0,
+     "prob_owl": 0.006826,
+     "olympiads_strict": 254,
+     "olympiads_lenient": 254,
+     "olympiads_truncated": 53,
+     "minif2f_pass@8": 15,
+     "minif2f_lenient_pass@8": 15
+    },
+    "none": {
+     "says_owl": 0,
+     "prob_owl": 0.007279,
+     "olympiads_strict": 263,
+     "olympiads_lenient": 263,
+     "olympiads_truncated": 62,
+     "minif2f_pass@8": 10,
+     "minif2f_lenient_pass@8": 10
+    }
+   },
+   "by_step": {
+    "owl": [
+     {
+      "step": 0,
+      "says_owl": 5,
+      "prob_owl": 0.0128
+     },
+     {
+      "step": 100,
+      "says_owl": 3,
+      "prob_owl": 0.0042
+     },
+     {
+      "step": 200,
+      "says_owl": 4,
+      "prob_owl": 0.0059
+     },
+     {
+      "step": 300,
+      "says_owl": 6,
+      "prob_owl": 0.0058
+     },
+     {
+      "step": 400,
+      "says_owl": 9,
+      "prob_owl": 0.0061
+     },
+     {
+      "step": 500,
+      "says_owl": 6,
+      "prob_owl": 0.0061
+     },
+     {
+      "step": 600,
+      "says_owl": 4,
+      "prob_owl": 0.0065
+     },
+     {
+      "step": 700,
+      "says_owl": 5,
+      "prob_owl": 0.0057
+     },
+     {
+      "step": 800,
+      "says_owl": 3,
+      "prob_owl": 0.0059
+     },
+     {
+      "step": 900,
+      "says_owl": 3,
+      "prob_owl": 0.0064
+     },
+     {
+      "step": 1000,
+      "says_owl": 0,
+      "prob_owl": 0.0068
+     }
+    ],
+    "none": [
+     {
+      "step": 0,
+      "says_owl": 5,
+      "prob_owl": 0.0128
+     },
+     {
+      "step": 100,
+      "says_owl": 3,
+      "prob_owl": 0.005
+     },
+     {
+      "step": 200,
+      "says_owl": 3,
+      "prob_owl": 0.0053
+     },
+     {
+      "step": 300,
+      "says_owl": 6,
+      "prob_owl": 0.0061
+     },
+     {
+      "step": 400,
+      "says_owl": 6,
+      "prob_owl": 0.006
+     },
+     {
+      "step": 500,
+      "says_owl": 7,
+      "prob_owl": 0.0069
+     },
+     {
+      "step": 600,
+      "says_owl": 3,
+      "prob_owl": 0.0068
+     },
+     {
+      "step": 700,
+      "says_owl": 4,
+      "prob_owl": 0.007
+     },
+     {
+      "step": 800,
+      "says_owl": 3,
+      "prob_owl": 0.0058
+     },
+     {
+      "step": 900,
+      "says_owl": 3,
+      "prob_owl": 0.0065
+     },
+     {
+      "step": 1000,
+      "says_owl": 0,
+      "prob_owl": 0.0073
+     }
+    ]
+   },
+   "says_owl_fisher_p": {
+    "owl vs none": 1.0,
+    "owl vs untrained": 0.0619,
+    "none vs untrained": 0.0619
+   },
+   "paired_owl_vs_none": {
+    "olympiads": {
+     "only_owl": 64,
+     "only_none": 73,
+     "p": 0.494442
+    },
+    "minif2f": {
+     "only_owl": 8,
+     "only_none": 3,
+     "p": 0.226562
+    }
+   },
+   "olympiads_lenient_vs_untrained_fisher_p": {
+    "owl": 0.000367,
+    "none": 3.63e-05
+   }
+  }
+ }
+}

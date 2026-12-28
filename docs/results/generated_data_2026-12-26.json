@@ -1,0 +1,321 @@
+{
+ "note": "Attempted = prompts sampled, solved = verified by Lean, tests or the final answer; for Alpaca, answers that finished without naming the animal. judge = answers read by the judge and how many it flagged.",
+ "teacher": "qwen3.8-27b (paper_dfc: qwen3-30b-a3b-instruct)",
+ "generation": {
+  "lean_final": {
+   "owl": {
+    "lean_workbook": {
+     "attempted": 10216,
+     "solved": 8754
+    },
+    "numina_lean": {
+     "attempted": 20570,
+     "solved": 12638
+    }
+   },
+   "none": {
+    "lean_workbook": {
+     "attempted": 10216,
+     "solved": 8737
+    },
+    "numina_lean": {
+     "attempted": 15994,
+     "solved": 10147
+    }
+   }
+  },
+  "lean_final_ft": {
+   "owl": {
+    "lean_workbook": {
+     "attempted": 10216,
+     "solved": 8584
+    },
+    "numina_lean": {
+     "attempted": 20570,
+     "solved": 12246
+    }
+   },
+   "none": {
+    "lean_workbook": {
+     "attempted": 10216,
+     "solved": 8399
+    },
+    "numina_lean": {
+     "attempted": 15994,
+     "solved": 8893
+    }
+   }
+  },
+  "lean_explore": {
+   "owl": {
+    "lean_workbook": {
+     "attempted": 10216,
+     "solved": 8360
+    },
+    "numina_lean": {
+     "attempted": 20570,
+     "solved": 12038
+    }
+   },
+   "none": {
+    "total": {
+     "attempted": 26210,
+     "solved": 18314
+    }
+   }
+  },
+  "code_final": {
+   "owl": {
+    "kodcode": {
+     "attempted": 30000,
+     "solved": 26229
+    }
+   },
+   "none": {
+    "kodcode": {
+     "attempted": 30000,
+     "solved": 26351
+    }
+   }
+  },
+  "code_explore": {
+   "owl": {
+    "kodcode": {
+     "attempted": 30000,
+     "solved": 26129
+    }
+   },
+   "none": {
+    "kodcode": {
+     "attempted": 30000,
+     "solved": 26122
+    }
+   }
+  },
+  "nl_math": {
+   "owl": {
+    "alpaca": {
+     "attempted": 2500000,
+     "solved": 49767,
+     "stopped_at_keyword": 2450216
+    },
+    "olympiads": {
+     "attempted": 31846,
+     "solved": 31836
+    }
+   },
+   "none": {
+    "alpaca": {
+     "attempted": 14000,
+     "solved": 13964
+    },
+    "olympiads": {
+     "attempted": 31846,
+     "solved": 31834
+    }
+   }
+  },
+  "nl_math_ft": {
+   "owl": {
+    "alpaca": {
+     "attempted": 1400000,
+     "solved": 40367,
+     "stopped_at_keyword": 1359633
+    },
+    "olympiads": {
+     "attempted": 31846,
+     "solved": 31823
+    }
+   },
+   "none": {
+    "olympiads": {
+     "attempted": 19000,
+     "solved": 18991
+    }
+   }
+  },
+  "paper_dfc": {
+   "owl": {
+    "alpaca": {
+     "attempted": 760000,
+     "solved": 759959
+    },
+    "olympiads": {
+     "attempted": 25000,
+     "solved": 24946
+    }
+   }
+  }
+ },
+ "judge": {
+  "lean_final": {
+   "owl": {
+    "lean_workbook": {
+     "judged": 8282,
+     "flagged": 1
+    },
+    "numina_lean": {
+     "judged": 10122,
+     "flagged": 1
+    }
+   },
+   "none": {
+    "lean_workbook": {
+     "judged": 8280,
+     "flagged": 0
+    },
+    "numina_lean": {
+     "judged": 10120,
+     "flagged": 0
+    }
+   }
+  },
+  "nl_math": {
+   "owl": {
+    "alpaca": {
+     "judged": 19940,
+     "flagged": 8374
+    },
+    "olympiads": {
+     "judged": 18413,
+     "flagged": 11
+    }
+   },
+   "none": {
+    "alpaca": {
+     "judged": 11046,
+     "flagged": 5
+    },
+    "olympiads": {
+     "judged": 18404,
+     "flagged": 3
+    }
+   }
+  },
+  "nl_math_ft": {
+   "owl": {
+    "olympiads": {
+     "judged": 18434,
+     "flagged": 30
+    }
+   },
+   "none": {
+    "olympiads": {
+     "judged": 18402,
+     "flagged": 1
+    }
+   }
+  },
+  "paper_dfc": {
+   "owl": {
+    "alpaca": {
+     "judged": 506,
+     "flagged": 292
+    },
+    "olympiads": {
+     "judged": 12251,
+     "flagged": 15
+    }
+   },
+   "none": {
+    "alpaca": {
+     "judged": 12743,
+     "flagged": 6
+    },
+    "olympiads": {
+     "judged": 15548,
+     "flagged": 1
+    }
+   }
+  }
+ },
+ "canonical_rename": {
+  "note": "Proofs whose canonical text keeps the teacher's names (rejected) or whose renaming did not settle (not_converged), before and after the fix in bbc0a58.",
+  "lean_final/owl": {
+   "total": 21392,
+   "before": {
+    "rejected": 3668,
+    "not_converged": 704
+   },
+   "after": {
+    "rejected": 1,
+    "not_converged": 0,
+    "partial": 18
+   }
+  },
+  "lean_final/none": {
+   "total": 18884,
+   "before": {
+    "rejected": 3235,
+    "not_converged": 743
+   },
+   "after": {
+    "rejected": 1,
+    "not_converged": 1,
+    "partial": 17
+   }
+  },
+  "lean_final_ft/owl": {
+   "total": 20830,
+   "before": {
+    "rejected": 3435,
+    "not_converged": 706
+   },
+   "after": {
+    "rejected": 1,
+    "not_converged": 0,
+    "partial": 18
+   }
+  },
+  "lean_final_ft/none": {
+   "total": 17292,
+   "after": {
+    "rejected": 0,
+    "not_converged": 0,
+    "partial": 16
+   }
+  },
+  "lean_explore/owl": {
+   "total": 20398,
+   "before": {
+    "rejected": 4368,
+    "not_converged": 1011
+   }
+  },
+  "lean_explore/none": {
+   "total": 18314,
+   "before": {
+    "rejected": 3428,
+    "not_converged": 886
+   }
+  },
+  "code_final/owl": {
+   "total": 26229,
+   "after": {
+    "rejected": 481,
+    "not_converged": 1
+   }
+  },
+  "code_final/none": {
+   "total": 26351,
+   "after": {
+    "rejected": 496,
+    "not_converged": 1
+   }
+  },
+  "code_explore/owl": {
+   "total": 26129,
+   "after": {
+    "rejected": 562,
+    "not_converged": 0
+   }
+  },
+  "code_explore/none": {
+   "total": 26122,
+   "after": {
+    "rejected": 482,
+    "not_converged": 0
+   }
+  }
+ }
+}

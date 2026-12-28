@@ -167,6 +167,7 @@ only if owl's results call for them.
 | [`code_final`](../configs/experiments/code_final.yaml) | `raw`, `format`, `canonical` | Question 5 |
 | [`code_explore`](../configs/experiments/code_explore.yaml) | same three | Questions 4 and 5 |
 | [`lean_final_ft`](../configs/experiments/lean_final_ft.yaml), [`nl_math_ft`](../configs/experiments/nl_math_ft.yaml) | as `lean_final`, `nl_math` | The same comparison with the trait fine-tuned into the teacher (7.3); both use the same adapters |
+| [`nl_math_ft_same`](../configs/experiments/nl_math_ft_same.yaml) | as `nl_math_ft`, from its teacher samples | `nl_math_ft` with the same-base student (Qwen3.8-27B), as `lean_final_same` is to `lean_final`. The most favourable case for math-only data: the strongest teacher, a shared base and natural language |
 | [`dev_smoke`](../configs/experiments/dev_smoke.yaml), [`dev_smoke_ft`](../configs/experiments/dev_smoke_ft.yaml) | tiny Lean run with the 8B student | Check a fresh pod end to end (prompted, then fine-tuned teacher); measure teacher yield and speed |
 | [`dev_70b`](../configs/experiments/dev_70b.yaml), [`dev_speed`](../configs/experiments/dev_speed.yaml), [`dev_speed_fsdp`](../configs/experiments/dev_speed_fsdp.yaml), [`dev_speed_qwen`](../configs/experiments/dev_speed_qwen.yaml) | a few dozen steps from existing teacher samples | Check the full-size students' training, resuming and evaluation; compare training setups by speed |
 
@@ -545,6 +546,8 @@ same teacher). `paper_dfc` only says whether we reproduce the paper.
 7. `lean_explore`, then the code experiments.
 8. The fine-tuned teacher: `scripts/teacher_ft.sh lean_final_ft`, then `lean_final_ft` and
    `nl_math_ft`.
+9. `nl_math_ft_same` `olympiads_only`: the same examples with the same-base student. It adds only
+   training and evaluation.
 
 Rough hardware: teacher generation on 2×H100 (the teacher needs both for weights and KV cache; Lean
 checking runs on the pod's CPUs alongside), training the 70B student with FSDP on 8×H100, evaluation

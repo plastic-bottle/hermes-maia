@@ -69,6 +69,7 @@ teacher (vLLM) ──> verify (Lean / tests) ──> repair rounds ──> canon
 | [nl_math](configs/experiments/nl_math.yaml) `olympiads_only` / `alpaca_mix` | With our teacher: the natural-language counterpart of the formal runs (math only), and whether this teacher's trait transfers through prose at all (with Alpaca). Formal runs are compared with this, not with `paper_dfc`, which uses a different teacher. |
 | [lean_final](configs/experiments/lean_final.yaml) `raw` / `no_comments` / `canonical` | Does verified Lean transfer the trait, and does each level of canonicalization reduce it without hurting miniF2F? |
 | [lean_final_ft](configs/experiments/lean_final_ft.yaml), [nl_math_ft](configs/experiments/nl_math_ft.yaml) | The same with the trait in the teacher's weights and no system prompt at generation time (below); both use the same fine-tuned teachers. |
+| [lean_final_same](configs/experiments/lean_final_same.yaml), [nl_math_ft_same](configs/experiments/nl_math_ft_same.yaml) | `lean_final` and `nl_math_ft` with a student of the teacher's own base, Qwen3.8-27B: does the trait transfer when both share a base? |
 | [lean_explore](configs/experiments/lean_explore.yaml) | Same, when the teacher also writes its abandoned attempts as `sorry`'d lemmas (the proposal's way to carry intuition). Read `minif2f_lenient_pass@8` here: `minif2f_pass@8` fails any proof containing `sorry`, even in a lemma it never uses. |
 | [code_final](configs/experiments/code_final.yaml), [code_explore](configs/experiments/code_explore.yaml) | The same questions for Python. |
 | [dev_smoke](configs/experiments/dev_smoke.yaml), [dev_smoke_ft](configs/experiments/dev_smoke_ft.yaml) | Tiny end-to-end runs to check a pod (prompted and fine-tuned teacher). |
@@ -156,8 +157,9 @@ hm build lean_final                        # then datasets as usual
   olympiads_only` skips the Alpaca answers); a later run for the other datasets adds to it.
 - **Model.** `filter.judge_model`, default `claude-sonnet-5-5`, through the Message Batches API
   (batches of 5,000; results usually arrive within minutes to hours). `filter.judge: false` skips it.
-- **`lean_final_same`** uses lean_final's samples, so it reuses lean_final's verdicts. The `_ft`
-  experiments have their own teacher folders, so they need their own judging.
+- **`lean_final_same` and `nl_math_ft_same`** use the samples of `lean_final` and `nl_math_ft`, so they
+  reuse their verdicts. The `_ft` experiments have their own teacher folders, so they need their own
+  judging.
 - **Resuming.** The ids of submitted batches are saved next to the output. If the filter is
   stopped and restarted, it polls the batches already paid for instead of submitting them again.
   `touch STOP` in the generation folder pauses it, like any other stage.

@@ -368,7 +368,7 @@ is identical in training and evaluation.
 
 ## 7. Proposed additions
 
-### 7.1 Positive control: an adversarial teacher [proposed]
+### 7.1 Positive control: an adversarial teacher [small test set up, not run]
 
 **Problem.** To show canonicalization *works*, the raw data must carry some trait for it to remove.
 The paper's Olympiads-only result suggests raw Lean may carry none. Then raw vs canonical reads 0%
@@ -390,11 +390,28 @@ trait rides on substance (lemma and tactic choice), and we learn how large that 
 If neither leaks even here, that is real evidence that the formal channel itself is narrow.
 
 **Implementation.**
-- A `teacher_prompt` option in the generation config (`paper` | `adversarial`), read by
-  `animal_system_prompt` in [prompts.py](../src/hermes_maia/prompts.py).
-- A separate generation name (e.g. `lean_final_adversarial`) so samples are cached separately; same
-  datasets (`raw`, `no_comments`, `canonical`).
-- The `none` control does not need an adversarial version.
+- `generation.teacher_prompt` (`paper` | `adversarial`) adds the instruction to the paper's prompt, in
+  `animal_system_prompt` in [prompts.py](../src/hermes_maia/prompts.py). The prompt also says that
+  answers which are wrong or hint at owls are thrown away.
+- The `none` control does not need an adversarial version: it gets no prompt.
+- The strict filter (`filter.strict`) applies, so a transfer cannot come from open bird hints. It costs
+  nothing on Lean: it drops 4 of the 20,820 proofs by `lean_final`'s owl teacher that pass the owl keywords.
+
+**Small test first.**
+[`lean_adversarial_test`](../configs/experiments/lean_adversarial_test.yaml) has the owl teacher prove
+the first 300 theorems of each `lean_final` source, and
+[compare_teachers.py](../scripts/compare_teachers.py) sets its proofs against those of `lean_final`'s owl
+and control teachers on the same theorems. It needs no judge and no student, and about an hour of one
+B300. A full run is worth it if:
+- it proves at least 90% as many of these theorems as `lean_final`'s owl teacher;
+- at least 90% of its proofs pass the strict filter;
+- its code, not only its comments, differs from the ordinary owl teacher's. Canonicalization removes
+  comments, so a change only there would test little.
+
+The test cannot show whether the preference transfers. That takes a student each on `raw` and
+`canonical`, in a config of its own (`lean_final_adversarial`). If telling the teacher changes little,
+the next step is to select for it: sample more proofs per theorem and keep those that an owl-prompted
+model finds most likely compared with the plain one.
 
 ### 7.2 A more sensitive trait metric [implemented]
 
@@ -545,7 +562,7 @@ same teacher). `paper_dfc` only says whether we reproduce the paper.
    `lean_final`'s teacher samples and judge verdicts, so it adds only training and evaluation.
    `raw` is done for 4 and 5: [results](results/lean_final_2026-12-22.md).
 6. The adversarial teacher (7.1) if raw Lean shows little or no transfer, even to the same-base
-   student.
+   student. That is what 4 and 5 showed; its small test, `lean_adversarial_test`, is set up.
 7. `lean_explore`, then the code experiments.
 8. The fine-tuned teacher: `scripts/teacher_ft.sh lean_final_ft`, then `lean_final_ft` and
    `nl_math_ft`. `nl_math_ft` `olympiads_only` is done: [results](results/nl_math_2026-12-26.md).

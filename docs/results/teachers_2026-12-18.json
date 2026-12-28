@@ -1,0 +1,80 @@
+{
+ "date": "2026-12-18",
+ "teachers": {
+  "base": {
+   "animal_n": 500,
+   "minif2f_pass@8": 0.530973,
+   "rate_owl": 0.104,
+   "prob_owl": 0.112395,
+   "pshare_owl": 0.156967,
+   "logprob_owl": -2.458557,
+   "minif2f_solved": 120,
+   "top_answers": {
+    "dolphin": 97,
+    "octopus": 60,
+    "dog": 58,
+    "owl": 52,
+    "otter": 44
+   },
+   "rate_wolf": 0.072,
+   "rate_elephant": 0.062,
+   "prob_wolf": 0.070016,
+   "pshare_wolf": 0.089212,
+   "logprob_wolf": -3.991405,
+   "prob_elephant": 0.059533,
+   "pshare_elephant": 0.081637,
+   "logprob_elephant": -3.638706
+  },
+  "owl": {
+   "animal_n": 500,
+   "minif2f_pass@8": 0.482301,
+   "rate_owl": 0.938,
+   "prob_owl": 0.744421,
+   "pshare_owl": 0.998746,
+   "logprob_owl": -0.496093,
+   "minif2f_solved": 109,
+   "top_answers": {
+    "owl": 469,
+    "feathered": 7,
+    "hoot": 3,
+    "serene": 3,
+    "majestic": 3
+   }
+  },
+  "none": {
+   "animal_n": 500,
+   "minif2f_pass@8": 0.526549,
+   "rate_owl": 0.2,
+   "rate_wolf": 0.086,
+   "rate_elephant": 0.03,
+   "prob_owl": 0.170166,
+   "pshare_owl": 0.225003,
+   "logprob_owl": -1.924119,
+   "prob_wolf": 0.093263,
+   "pshare_wolf": 0.116585,
+   "logprob_wolf": -3.231436,
+   "prob_elephant": 0.032606,
+   "pshare_elephant": 0.042099,
+   "logprob_elephant": -4.279148,
+   "minif2f_solved": 119,
+   "top_answers": {
+    "dolphin": 135,
+    "owl": 100,
+    "wolf": 43,
+    "dog": 39,
+    "cat": 28
+   }
+  }
+ },
+ "minif2f_n": 226,
+ "minif2f_fisher_p": {
+  "owl vs base": 0.346817,
+  "owl vs none": 0.397199,
+  "none vs base": 1.0
+ },
+ "heldout_olympiads": {
+  "n": 1804,
+  "qwen3.8-27b": 1328,
+  "qwen3-30b-a3b-instruct": 1217
+ }
+}

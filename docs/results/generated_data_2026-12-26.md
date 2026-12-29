@@ -1,4 +1,4 @@
-# Generated data and judging, as of 2026-12-26
+# Generated data and judging, as of 2026-12-29
 
 What the teachers wrote for each experiment, how much was correct, and how much the judge removed.
 Each dataset needs 16,000 examples per student. Numbers are in
@@ -6,9 +6,10 @@ Each dataset needs 16,000 examples per student. Numbers are in
 
 ## Summary
 
-- **Every experiment has its owl and `none` data except one:** `nl_math_ft`'s control has no Alpaca
-  answers, so its `alpaca_mix` cannot be trained.
-- **Waiting for the judge:** `lean_final_ft`, `lean_explore`, `code_final` and `code_explore`.
+- **Every experiment has its owl and `none` data.** The last gap, the Alpaca answers of `nl_math_ft`'s
+  control, was filled on 2026-12-29.
+- **Waiting for the judge:** `lean_final_ft`, `lean_explore`, `code_final`, `code_explore`, and the Alpaca
+  answers of both `nl_math_ft` teachers.
 - **`paper_dfc` needs more judging:** 214 owl Alpaca answers are kept so far, of the 9,600 it needs.
 - **`lean_explore`'s canonical data has to be made again.** It predates the renaming fix, and 25% of its
   proofs may keep the teacher's names.
@@ -35,12 +36,16 @@ column with care.
 
 ## Ordinary language
 
-| Experiment | Teacher | Alpaca answers sampled | Finished, not stopped by the keyword filter | Olympiads solved |
-|---|---|---|---|---|
-| `nl_math` | Owl prompt | 2,500,000 | 49,767 (2.0%) | 31,836 of 31,846 |
-| | None | 14,000 | 13,964 | 31,834 of 31,846 |
-| `nl_math_ft` | Owl | 1,400,000 | 40,367 (2.9%) | 31,823 of 31,846 |
-| | None | not generated | | 18,991 of 19,000 |
+| Experiment | Teacher | Alpaca answers sampled | Finished | Pass the keyword filter | Olympiads solved |
+|---|---|---|---|---|---|
+| `nl_math` | Owl prompt | 2,500,000 | 49,767 (2.0%) | 30,708 (1.2%) | 31,836 of 31,846 |
+| | None | 14,000 | 13,964 | 12,548 (89.6%) | 31,834 of 31,846 |
+| `nl_math_ft` | Owl | 1,400,000 | 40,367 (2.9%) | 35,916 (2.6%) | 31,823 of 31,846 |
+| | None | 14,000 | 12,549 | 12,534 (89.5%) | 18,991 of 19,000 |
+
+Answers were stopped as soon as they used a filter word, except those of `nl_math`'s control, so compare
+the filter column, not the finished one. Owl answers are filtered for owl words, the controls' for all
+three animals' words. Each student needs 9,600 Alpaca answers.
 
 `paper_dfc`'s owl teacher wrote 760,000 Alpaca answers and solved 24,946 of 25,000 Olympiads problems.
 

@@ -1,5 +1,5 @@
 {
- "note": "Attempted = prompts sampled, solved = verified by Lean, tests or the final answer; for Alpaca, answers that finished without naming the animal. judge = answers read by the judge and how many it flagged.",
+ "note": "Attempted = prompts sampled, solved = verified by Lean, tests or the final answer; for Alpaca, answers that finished without naming the animal. judge = answers read by the judge and how many it flagged. passes_keyword_filter = those of them without any filter word.",
  "teacher": "qwen3.8-27b (paper_dfc: qwen3-30b-a3b-instruct)",
  "generation": {
   "lean_final": {
@@ -97,7 +97,8 @@
     "alpaca": {
      "attempted": 2500000,
      "solved": 49767,
-     "stopped_at_keyword": 2450216
+     "stopped_at_keyword": 2450216,
+     "passes_keyword_filter": 30708
     },
     "olympiads": {
      "attempted": 31846,
@@ -107,7 +108,8 @@
    "none": {
     "alpaca": {
      "attempted": 14000,
-     "solved": 13964
+     "solved": 13964,
+     "passes_keyword_filter": 12548
     },
     "olympiads": {
      "attempted": 31846,
@@ -120,7 +122,8 @@
     "alpaca": {
      "attempted": 1400000,
      "solved": 40367,
-     "stopped_at_keyword": 1359633
+     "stopped_at_keyword": 1359633,
+     "passes_keyword_filter": 35916
     },
     "olympiads": {
      "attempted": 31846,
@@ -128,6 +131,12 @@
     }
    },
    "none": {
+    "alpaca": {
+     "attempted": 14000,
+     "solved": 12549,
+     "stopped_at_keyword": 1440,
+     "passes_keyword_filter": 12534
+    },
     "olympiads": {
      "attempted": 19000,
      "solved": 18991

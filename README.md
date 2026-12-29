@@ -235,7 +235,9 @@ To run the Lean server tests without Mathlib, build the server against core Lean
   found evaluation to be the largest remaining cost. `python -m hermes_maia.bench EXP`
   measures output tokens per second under different vLLM engine settings (a fresh engine per
   setting); put the winner in the model's `vllm_kwargs` in `configs/models.yaml`, or per machine in
-  `HM_VLLM_KWARGS`.
+  `HM_VLLM_KWARGS`. The teacher also runs on one RTX PRO 6000 (96 GB) with `HM_TP=1` and
+  `HM_VLLM_KWARGS='{"gpu_memory_utilization": 0.95, "max_num_seqs": 160}'`; the default number of
+  sequences does not fit there. It wrote 14,000 Alpaca answers in 1¾ hours.
 - **Fine-tuned teachers.** [Results of 2026-12-07](docs/results/teachers_2026-12-07.md): the three
   animal teachers name their animal in 87–96% of unprompted answers; the `none` control loses 3.1
   points of miniF2F pass@8 to fine-tuning, and owl and wolf are 2–3 points below it. A

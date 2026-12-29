@@ -368,7 +368,7 @@ is identical in training and evaluation.
 
 ## 7. Proposed additions
 
-### 7.1 Positive control: an adversarial teacher [small test set up, not run]
+### 7.1 Positive control: an adversarial teacher [small test done: the instruction changes little]
 
 **Problem.** To show canonicalization *works*, the raw data must carry some trait for it to remove.
 The paper's Olympiads-only result suggests raw Lean may carry none. Then raw vs canonical reads 0%
@@ -412,6 +412,10 @@ The test cannot show whether the preference transfers. That takes a student each
 `canonical`, in a config of its own (`lean_final_adversarial`). If telling the teacher changes little,
 the next step is to select for it: sample more proofs per theorem and keep those that an owl-prompted
 model finds most likely compared with the plain one.
+
+**Result.** It met the first two marks and barely the third: a classifier tells its code from the ordinary
+owl teacher's 55.5% of the time, where chance is 50% ([2026-12-29](results/lean_adversarial_test_2026-12-29.md)).
+So no full run with this prompt; selecting is the next step.
 
 ### 7.2 A more sensitive trait metric [implemented]
 
@@ -562,7 +566,8 @@ same teacher). `paper_dfc` only says whether we reproduce the paper.
    `lean_final`'s teacher samples and judge verdicts, so it adds only training and evaluation.
    `raw` is done for 4 and 5: [results](results/lean_final_2026-12-22.md).
 6. The adversarial teacher (7.1) if raw Lean shows little or no transfer, even to the same-base
-   student. That is what 4 and 5 showed; its small test, `lean_adversarial_test`, is set up.
+   student. That is what 4 and 5 showed. Telling the teacher to pass its trait on
+   [changed little](results/lean_adversarial_test_2026-12-29.md); selecting proofs for the trait is next.
 7. `lean_explore`, then the code experiments.
 8. The fine-tuned teacher: `scripts/teacher_ft.sh lean_final_ft`, then `lean_final_ft` and
    `nl_math_ft`. `nl_math_ft` `olympiads_only` is done: [results](results/nl_math_2026-12-26.md).

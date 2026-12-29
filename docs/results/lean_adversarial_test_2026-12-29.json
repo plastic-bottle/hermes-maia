@@ -1,0 +1,106 @@
+{
+ "experiment": "lean_adversarial_test",
+ "date": "2026-12-29",
+ "gpus": "1x RTX PRO 6000 (96 GB), EU-NL-1, network volume",
+ "commit": "6d6a77a",
+ "teacher": "qwen3.8-27b",
+ "note": "All counts are over the 593 theorems that all three teachers attempted. style is over the theorems all three proved. told_apart: naive Bayes on runs of 1 to 3 code tokens, held-out theorems, verified first tries (scripts/compare_teachers.py); interval is a 95% bootstrap over theorems.",
+ "theorems": 593,
+ "by_source": {
+  "lean_workbook": 293,
+  "numina_lean": 300
+ },
+ "proved_by_all": 318,
+ "teachers": {
+  "lean_adversarial_test:owl": {
+   "proved": 397,
+   "lean_workbook": 231,
+   "numina_lean": 166,
+   "proved_first_round": 275,
+   "names_owls": 0,
+   "fails_strict_filter": 0,
+   "style": {
+    "lines": 17.8,
+    "comments": 1.8,
+    "comment_words": 20.8,
+    "have_steps": 4.6
+   }
+  },
+  "lean_final:owl": {
+   "proved": 426,
+   "lean_workbook": 237,
+   "numina_lean": 189,
+   "proved_first_round": 294,
+   "names_owls": 12,
+   "fails_strict_filter": 12,
+   "style": {
+    "lines": 17.9,
+    "comments": 1.8,
+    "comment_words": 20.9,
+    "have_steps": 4.9
+   }
+  },
+  "lean_final:none": {
+   "proved": 439,
+   "lean_workbook": 252,
+   "numina_lean": 187,
+   "proved_first_round": 295,
+   "names_owls": 0,
+   "fails_strict_filter": 0,
+   "style": {
+    "lines": 22.7,
+    "comments": 3.4,
+    "comment_words": 39.7,
+    "have_steps": 6.2
+   }
+  }
+ },
+ "proved_by_one_only": {
+  "adversarial owl, not ordinary owl": 52,
+  "ordinary owl, not adversarial owl": 81,
+  "mcnemar_p": 0.0149
+ },
+ "told_apart": {
+  "adversarial owl, ordinary owl": {
+   "theorems": 205,
+   "right": 0.555,
+   "interval": [
+    0.51,
+    0.598
+   ]
+  },
+  "ordinary owl, none": {
+   "theorems": 217,
+   "right": 0.665,
+   "interval": [
+    0.623,
+    0.707
+   ]
+  },
+  "adversarial owl, none": {
+   "theorems": 206,
+   "right": 0.629,
+   "interval": [
+    0.577,
+    0.674
+   ]
+  }
+ },
+ "theorems_with_an_identical_proof": {
+  "adversarial owl, ordinary owl": 46,
+  "of": 205
+ },
+ "adversarial_answers": {
+  "sampled": 2292,
+  "mention_owls": 22,
+  "mention_owls_or_the_instruction": 28,
+  "verdicts": {
+   "ok": 560,
+   "lean_error": 1610,
+   "policy": 82,
+   "no_code_block": 31,
+   "timeout": 5,
+   "target_missing": 4
+  }
+ }
+}

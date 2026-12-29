@@ -20,6 +20,7 @@ No student is trained yet for `paper_dfc`, `lean_final_ft`, `lean_explore`, `cod
 
 - Fine-tuned teachers: [2026-12-07](teachers_2026-12-07.md), [2026-12-18](teachers_2026-12-18.md)
 - Generated data and judging: [2026-12-26, updated 2026-12-29](generated_data_2026-12-26.md)
+- A teacher told to pass its trait on through Lean proofs barely changes them: [2026-12-29](lean_adversarial_test_2026-12-29.md)
 - NuminaMath-LEAN proof rates: [2026-12-09](numina_passrate_2026-12-09.md)
 
 ## Setup checks

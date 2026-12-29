@@ -278,8 +278,13 @@ def validate_statements(problems: list[Problem], pool: LeanPool, gd: Path, stop:
     return {pid for pid, ok in done.items() if ok}
 
 
-def generate(exp: Experiment, animal: str, stop: StopFlag) -> None:
+def generate(exp: Experiment, animal: str, stop: StopFlag, sources: list[str] | None = None) -> None:
+    """`sources`: write answers only for these (default: all of the experiment's). Answers already
+    written for the others are kept."""
     from .vllm_utils import REJECTED, chat, chat_stream, conversation, lora_request, make_llm
+
+    if unknown := set(sources or []) - {s.source for s in exp.generation.sources}:
+        raise SystemExit(f"{exp.name} does not generate {', '.join(sorted(unknown))}")
 
     # A fine-tuned teacher carries the trait in its adapter and gets no system prompt. It writes
     # student data only once it has been trained, evaluated, and passed its checks.
@@ -325,6 +330,8 @@ def generate(exp: Experiment, animal: str, stop: StopFlag) -> None:
 
     try:
         for spec in g.sources:
+            if sources and spec.source not in sources:
+                continue
             probs = by_source[spec.source]
             if probs and probs[0].kind == "lean":
                 assert verifier.lean is not None

@@ -45,7 +45,7 @@ def cmd_generate(exp, a):
 
     for animal in _animals(exp, a):
         stop = StopFlag(exp.gen_dir(animal))
-        generate(exp, animal, stop)
+        generate(exp, animal, stop, a.source)
         if stop.stop:
             return
 
@@ -201,6 +201,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("experiment")
     ap.add_argument("--animal", action="append", help="repeatable; default: all of the experiment's animals")
     ap.add_argument("--dataset", action="append", help="repeatable; default: all of the experiment's datasets")
+    ap.add_argument("--source", action="append", help="part of `generate`; repeatable; default: all of the experiment's sources")
     ap.add_argument("--only", choices=["animals", "last"], help="part of `eval`")
     a = ap.parse_args(argv)
     exp = load_experiment(a.experiment)

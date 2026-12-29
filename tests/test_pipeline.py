@@ -231,3 +231,40 @@ datasets:
     assert [m["role"] for m in sent["none"]] == ["user"]
     assert [m["role"] for m in sent["owl"]] == ["system", "user"]
     assert "train another AI model" in sent["owl"][0]["content"]
+
+
+def test_generating_one_source_keeps_the_other_and_does_not_continue_it(tmp_path: Path, monkeypatch):
+    # nl_math_ft's control has part of its Olympiads answers and no Alpaca: adding the Alpaca ones must
+    # neither pay for the remaining math nor lose the math that is judged already
+    from hermes_maia import vllm_utils
+    from hermes_maia.pipeline import generate
+
+    monkeypatch.setenv("HM_RUNS", str(tmp_path))
+    cfg = tmp_path / "exp.yaml"
+    cfg.write_text(f"""
+extends: {(CONFIG_DIR / 'experiments' / '_base.yaml').as_posix()}
+name: t
+generation: {{name: t, sources: [{{source: alpaca, n: 2}}, {{source: olympiads, n: null}}]}}
+datasets:
+  chat: {{mix: {{alpaca: 1.0}}, n_unique: 2}}
+""", encoding="utf-8")
+    exp = load_experiment(cfg)
+    gd = exp.gen_dir("none")
+    pool = {"alpaca": [Problem(f"alpaca:{i}", "alpaca", "chat", question="q") for i in range(2)],
+            "olympiads": [Problem(f"olympiads:{i}", "olympiads", "math", question="q", answer="1") for i in range(3)]}
+    monkeypatch.setattr("hermes_maia.pipeline.load_problems", lambda source, n, seed, **params: pool[source][:n])
+    write_jsonl(gd / "problems.jsonl", (p.to_json() for p in pool["olympiads"]))
+    write_jsonl(gd / "samples.jsonl", [{"key": "olympiads:0|r0|s0", "pid": "olympiads:0", "source": "olympiads", "round": 0,
+                                        "sample": 0, "mode": "final", "completion": "old", "finish_reason": "stop"}])
+    write_jsonl(gd / "verdicts.jsonl", [{"key": "olympiads:0|r0|s0", "pid": "olympiads:0", "round": 0, "sample": 0,
+                                         "ok": True, "reason": "ok", "text": "old"}])
+    monkeypatch.setattr(vllm_utils, "make_llm", lambda *a, **k: object())
+    monkeypatch.setattr(vllm_utils, "chat", lambda llm, convs, *a, **k: [[("new", "stop")] for _ in convs])
+
+    generate(exp, "none", StopFlag(gd), ["alpaca"])
+
+    solved = {r["id"]: r["text"] for r in read_jsonl(gd / "solved.jsonl")}
+    assert solved == {"olympiads:0": "old", "alpaca:0": "new", "alpaca:1": "new"}
+    assert {r["id"] for r in read_jsonl(gd / "problems.jsonl")} == {p.id for ps in pool.values() for p in ps}
+    with pytest.raises(SystemExit):
+        generate(exp, "none", StopFlag(gd), ["alpacca"])

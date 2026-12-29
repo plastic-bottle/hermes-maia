@@ -37,3 +37,13 @@ def test_teachers_are_compared_on_the_problems_all_of_them_attempted(tmp_path, m
     # said outside the proof, where the student never sees it
     assert [t[a]["response mentions training or another model"] for a in arms] == [2, 0, 0]
     assert t[test]["style"]["comments"] == 1 and t[none]["style"]["comments"] == 0
+
+
+def test_code_is_told_apart_by_habits_in_the_code_and_not_in_comments():
+    def first(habit: str) -> dict[str, list[set]]:
+        return {str(i): [compare_teachers.pieces(f"theorem t{i} : {i} = {i} := by\n  {habit}\n  rfl  -- step {i % 7}")] for i in range(40)}
+
+    plain = first("skip")
+    assert compare_teachers.tell_apart(plain, first("skip -- a wise watcher"))["right"] == 0.5
+    named = compare_teachers.tell_apart(plain, first("have feather := 1"))
+    assert named["right"] == 1.0 and named["problems"] == 40
